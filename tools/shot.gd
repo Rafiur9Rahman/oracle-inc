@@ -17,13 +17,23 @@ func _ready() -> void:
 	var player: CharacterBody2D = world.get_node_or_null("Player")
 	if player:
 		player.teleport(Vector2(150, 120), &"down")
+	await _frames(220)  # let Mara walk in and settle
+	_grab("shop")
 
-	await _frames(240)  # let Mara walk in and settle
+	# walk out into the Lantern Market
+	EventBus.door_entered.emit(&"lantern_market", &"from_shop", &"up")
+	await _frames(60)
+	if player:
+		player.teleport(Vector2(200, 150), &"down")
+	await _frames(20)
+	_grab("market")
 
-	var img: Image = get_tree().root.get_viewport().get_texture().get_image()
-	img.save_png("user://shot.png")
-	print("saved ", OS.get_user_data_dir(), "/shot.png")
 	get_tree().quit(0)
+
+func _grab(tag: String) -> void:
+	var img: Image = get_tree().root.get_viewport().get_texture().get_image()
+	img.save_png("user://shot_%s.png" % tag)
+	print("saved ", OS.get_user_data_dir(), "/shot_%s.png" % tag)
 
 func _frames(n: int) -> void:
 	for i in n:

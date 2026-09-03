@@ -59,8 +59,8 @@ func _location_changes_emit_once() -> void:
 	var seen: Array = []
 	var cb := func(id: StringName) -> void: seen.append(id)
 	EventBus.location_changed.connect(cb)
-	ExplorationSystem.set_location(&"shop_greybox")
-	ExplorationSystem.set_location(&"shop_greybox")  # no-op
-	ExplorationSystem.set_location(&"street_greybox")
+	ExplorationSystem.set_location(&"oracle_shop")
+	ExplorationSystem.set_location(&"oracle_shop")  # no-op
+	ExplorationSystem.set_location(&"lantern_market")
 	EventBus.location_changed.disconnect(cb)
-	_check(seen == [&"shop_greybox", &"street_greybox"], "location_changed should fire only on real changes; got %s" % [seen])
+	_check(seen == [&"oracle_shop", &"lantern_market"], "location_changed should fire only on real changes; got %s" % [seen])

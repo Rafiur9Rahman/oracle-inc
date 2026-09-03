@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/lantern_market.gd" id="1_mkt"]
+[ext_resource type="TileSet" path="res://data/tilesets/street_tileset.tres" id="2_ts"]
+
+[node name="LanternMarket" type="Node2D"]
+script = ExtResource("1_mkt")
+location_id = &"lantern_market"
+bounds = Rect2(0, 0, 416, 256)
+
+[node name="Tiles" type="TileMapLayer" parent="."]
+texture_filter = 1
+tile_set = ExtResource("2_ts")
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Spawns" type="Node2D" parent="."]

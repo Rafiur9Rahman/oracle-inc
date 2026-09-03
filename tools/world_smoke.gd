@@ -34,6 +34,7 @@ func _ready() -> void:
 	await _test_lock()
 	await _test_ledger()
 	await _test_client_arrives()
+	await _test_market_round_trip()
 	await _test_door_and_rest()
 
 	print("world_smoke: ", "OK" if ok else "FAIL")
@@ -129,6 +130,48 @@ func _test_client_arrives() -> void:
 		_fail("greeting Mara did not send her to the desk (state=%d)" % mara.state)
 	if AppointmentSystem.active_count(GameState.campaign) != 1:
 		_fail("greeting Mara did not accept her appointment")
+
+func _test_market_round_trip() -> void:
+	# out the shop's street door into the Lantern Market
+	_player.teleport(Vector2(168, 214), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"lantern_market":
+		_fail("shop street door did not lead to the market (loc=%s)" % ExplorationSystem.current_location)
+		return
+
+	# the street is walkable — step north off the entrance
+	var y0 := _player.global_position.y
+	Input.action_press(&"move_up")
+	await _frames(30)
+	Input.action_release(&"move_up")
+	if _player.global_position.y > y0 - 4.0:
+		_fail("could not walk north into the market")
+
+	# examine the notice board
+	_player.teleport(Vector2(208, 88), &"up")
+	await _frames(6)
+	var board: Node = _player.current_target()
+	if board == null or not board.has_method("interact"):
+		_fail("probe did not find the market notice board")
+	else:
+		board.interact()
+		await _frames(4)
+		if not ExplorationSystem.held_tags().has(&"dialogue"):
+			_fail("reading the notice board did not open a dialogue")
+		var box: Node = _root.get_node("Overlays/DialogueBox")
+		for i in 8:
+			if not ExplorationSystem.held_tags().has(&"dialogue"):
+				break
+			box._advance()
+			await _frames(3)
+		if ExplorationSystem.is_locked():
+			_fail("dialogue did not release after the notice board")
+
+	# back through the gap to the shop
+	_player.teleport(Vector2(200, 232), &"down")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"oracle_shop":
+		_fail("market gap door did not lead back to the shop (loc=%s)" % ExplorationSystem.current_location)
 
 func _test_door_and_rest() -> void:
 	# into the back room, rest at the bed, phase advances

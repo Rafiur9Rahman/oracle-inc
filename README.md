@@ -14,7 +14,7 @@ Top-down GBA-style pixel exploration (the player walks the shop and city;
 clients physically arrive and queue) running on top of a complete deterministic
 simulation backend.
 
-Milestones M0–M13 complete:
+Milestones M0–M14 complete:
 
 - **M0–M10** — the full simulation: content DB, deterministic prophecy scoring
   and resolution, time/resources, appointments, prophecy builder, operations +
@@ -25,6 +25,8 @@ Milestones M0–M13 complete:
   the walkable oracle shop + back room, the ledger overlay (management panels as
   an in-world menu), and the client lifecycle (a client walks in, is read for,
   reacts to her sealed prophecy, and leaves).
+- **M14** — the Lantern Market: a second walkable tiled location outside the
+  shop, same navigation standard, reached through the front door and back.
 
 ## Layout
 

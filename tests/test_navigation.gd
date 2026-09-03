@@ -10,6 +10,7 @@ func run() -> Array[String]:
 	_unreachable_target_returns_a_fallback_not_empty()
 	_seat_take_and_release()
 	await _room_nav_routes_around_the_desk()
+	await _market_nav_routes_around_a_stall()
 	return failures
 
 func _check(cond: bool, msg: String) -> void:
@@ -72,5 +73,18 @@ func _room_nav_routes_around_the_desk() -> void:
 	var desk := Rect2(108, 44, 104, 52)  # the '=' tiles, rows 3-5 / cols 7-12
 	for pt: Vector2 in path:
 		_check(not desk.has_point(pt), "route passes through the desk at %s" % pt)
+	room.queue_free()
+	await Engine.get_main_loop().process_frame
+
+func _market_nav_routes_around_a_stall() -> void:
+	var room := load("res://scenes/locations/lantern_market.tscn").instantiate() as Room
+	Engine.get_main_loop().root.add_child(room)
+	await Engine.get_main_loop().process_frame
+	# from the open street up into the walkway behind the middle stall
+	var path := room.nav_path(Vector2(196, 130), Vector2(196, 40))
+	_check(path.size() > 2, "expected a route around the market stall, got %d" % path.size())
+	var stall := Rect2(176, 48, 64, 16)  # the stall counters at row 3, cols 11-14
+	for pt: Vector2 in path:
+		_check(not stall.has_point(pt), "route passes through the stall at %s" % pt)
 	room.queue_free()
 	await Engine.get_main_loop().process_frame

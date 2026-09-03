@@ -185,6 +185,7 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 11 | Exploration foundation (top-down world) | done |
 | 12 | Walkable oracle shop + ledger overlay | done |
 | 13 | Client lifecycle (Mara Venn end to end) | done |
+| 14 | The Lantern Market — second walkable location | done |
 
 ## Exploration layer (M11)
 
@@ -218,7 +219,32 @@ The M0–M10 simulation is untouched. On top of it:
 - Input: `move_*` + `interact` registered at runtime in `Settings`
   (keyboard + gamepad), so `project.godot` stays free of `InputEvent`
   serialisation.
-- Greybox rooms (`shop_greybox`, `street_greybox`) are primitive-collision
-  placeholders; M12 replaces them with a `TileMapLayer` shop + back room.
+- Greybox rooms (`shop_greybox`, `street_greybox`) were primitive-collision
+  placeholders; superseded by the `TileMapLayer` shop + back room (M12) and the
+  Lantern Market (M14), and retired to `archive/retired_greybox/`.
 - `tools/world_smoke.tscn` drives movement / collision / door / interaction
   headless.
+
+## The Lantern Market (M14)
+
+- **`scenes/locations/lantern_market.tscn`** + **`scripts/world/lantern_market.gd`**
+  (`extends Room`) — the walkable street outside the shop, built to the same
+  standard as `oracle_shop`: a 26×16 tile grid painted from a generated `_solid`
+  map (buildings along the top, three market stalls, lamp posts and planters, a
+  4-wide gap in the bottom wall for the shop entrance), per-cell wall collision,
+  `AStarGrid2D` nav, named `SpawnPoint`s. `bounds` is 416×256 so the camera
+  scrolls. No NPCs yet — ambient townsfolk and the informant are M15.
+- **`art/tiles/street_atlas.svg`** + **`data/tilesets/street_tileset.tres`** —
+  placeholder exterior tileset, same 4×3 / 16px layout convention as the shop
+  atlas (cobbles, building face/cap, stall counter, crate, barrel, lamp,
+  planter, shop door).
+- Travel: the shop's street door now targets `lantern_market` / `from_shop`;
+  the market's bottom-gap door targets `oracle_shop` / `from_street`.
+  `game_root.LOCATIONS` gains `lantern_market` and drops `street_greybox`.
+- Three examine-interactables (produce stall, market notice board, lamp post)
+  use `Interactable` with `lines` only — no ledger route — so they surface
+  world flavour and story hooks (the missing archivist, the permit hearings)
+  through the dialogue box.
+- Tests: `test_navigation` gains a market case (route around a stall);
+  `world_smoke` gains `_test_market_round_trip` (shop → market → read the
+  notice board → back to the shop).

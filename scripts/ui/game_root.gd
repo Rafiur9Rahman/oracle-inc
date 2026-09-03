@@ -11,7 +11,7 @@ const START_LOCATION := &"oracle_shop"
 const LOCATIONS := {
 	&"oracle_shop": "res://scenes/locations/oracle_shop.tscn",
 	&"back_room": "res://scenes/locations/back_room.tscn",
-	&"street_greybox": "res://scenes/locations/street_greybox.tscn",
+	&"lantern_market": "res://scenes/locations/lantern_market.tscn",
 }
 
 var _player: CharacterBody2D

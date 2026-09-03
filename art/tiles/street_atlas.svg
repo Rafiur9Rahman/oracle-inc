@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" shape-rendering="crispEdges">
+<!-- PLACEHOLDER Lantern Market tileset. 4 cols x 3 rows of 16px tiles. Flat, original.
+     A real pixel tileset replaces this; the atlas coords below stay.
+     (0,0) cobbles          (1,0) cobbles alt       (2,0) building face   (3,0) building cap
+     (0,1) awning stripe    (1,1) stall counter     (2,1) crate           (3,1) barrel
+     (0,2) lamp post        (1,2) planter           (2,2) shop door       (3,2) void -->
+
+<!-- row 0 -->
+<rect x="0" y="0" width="16" height="16" fill="#4a4550"/><rect x="0" y="7" width="16" height="1" fill="#3c3844"/><rect x="0" y="15" width="16" height="1" fill="#332f3a"/><rect x="4" y="2" width="6" height="4" fill="#524d59"/><rect x="9" y="9" width="5" height="4" fill="#3f3b47"/>
+<rect x="16" y="0" width="16" height="16" fill="#524d5a"/><rect x="16" y="4" width="16" height="1" fill="#413c49"/><rect x="16" y="12" width="16" height="1" fill="#3a3642"/><rect x="19" y="2" width="5" height="4" fill="#5b5566"/><rect x="21" y="10" width="6" height="4" fill="#453f4d"/>
+<rect x="32" y="0" width="16" height="16" fill="#2f2b3f"/><rect x="32" y="0" width="16" height="2" fill="#3f3a54"/><rect x="32" y="0" width="1" height="16" fill="#232035"/><rect x="37" y="4" width="6" height="7" fill="#242236"/><rect x="37" y="4" width="6" height="7" fill="none" stroke="#4a4468" stroke-width="1"/>
+<rect x="48" y="0" width="16" height="16" fill="#4a4468"/><rect x="48" y="0" width="16" height="5" fill="#5f5788"/><rect x="48" y="11" width="16" height="5" fill="#3a3550"/>
+
+<!-- row 1 -->
+<rect x="0" y="16" width="16" height="16" fill="#8a3a44"/><rect x="0" y="16" width="4" height="16" fill="#ecdfc2"/><rect x="8" y="16" width="4" height="16" fill="#ecdfc2"/><rect x="0" y="16" width="16" height="2" fill="#5f2830"/>
+<rect x="16" y="16" width="16" height="16" fill="#7a5230"/><rect x="16" y="16" width="16" height="4" fill="#946638"/><rect x="16" y="20" width="16" height="1" fill="#4a3420"/><rect x="16" y="27" width="16" height="1" fill="#5f4327"/>
+<rect x="32" y="16" width="16" height="16" fill="#7d5730"/><rect x="34" y="18" width="12" height="12" fill="#6a4826"/><rect x="34" y="18" width="12" height="12" fill="none" stroke="#3a2a17" stroke-width="1"/><rect x="34" y="23" width="12" height="1" fill="#3a2a17"/><rect x="39" y="18" width="1" height="12" fill="#3a2a17"/>
+<rect x="48" y="16" width="16" height="16" fill="#4a3324"/><rect x="52" y="17" width="9" height="14" fill="#7a5636"/><rect x="52" y="17" width="9" height="14" fill="none" stroke="#3a2417" stroke-width="1"/><rect x="52" y="21" width="9" height="1" fill="#3a2417"/><rect x="52" y="27" width="9" height="1" fill="#3a2417"/>
+
+<!-- row 2 -->
+<rect x="0" y="32" width="16" height="16" fill="#4a4550"/><rect x="7" y="34" width="2" height="12" fill="#5a4f58"/><rect x="4" y="32" width="8" height="4" fill="#d6a84b"/><rect x="5" y="33" width="6" height="2" fill="#f6dc94"/><rect x="6" y="36" width="4" height="1" fill="#8a6a2e"/>
+<rect x="16" y="32" width="16" height="16" fill="#4a4550"/><rect x="20" y="35" width="9" height="10" fill="#3a5a34"/><rect x="20" y="35" width="9" height="3" fill="#4d7343"/><rect x="19" y="44" width="11" height="3" fill="#6a4a2c"/><rect x="19" y="44" width="11" height="1" fill="#835f38"/>
+<rect x="32" y="32" width="16" height="16" fill="#3a2a17"/><rect x="34" y="32" width="12" height="16" fill="#241a10"/><rect x="34" y="32" width="12" height="16" fill="none" stroke="#4a371f" stroke-width="1"/><rect x="39" y="32" width="1" height="16" fill="#4a371f"/><rect x="37" y="40" width="1" height="3" fill="#d6a84b"/>
+<rect x="48" y="32" width="16" height="16" fill="#0b0a12"/>
+</svg>

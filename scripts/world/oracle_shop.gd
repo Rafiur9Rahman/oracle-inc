@@ -72,7 +72,7 @@ func _atlas(ch: String) -> Vector2i:
 	return Vector2i(0, 0)
 
 func _furnish() -> void:
-	_door(Vector2(168, 214), &"street_greybox", &"from_shop", &"up")
+	_door(Vector2(168, 214), &"lantern_market", &"from_shop", &"up")
 	_door(Vector2(340, 120), &"back_room", &"from_shop", &"left")
 
 	_inter(Vector2(152, 88), "Open the ledger", &"prophecies")
