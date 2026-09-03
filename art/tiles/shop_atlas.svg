@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" shape-rendering="crispEdges">
+<!-- PLACEHOLDER shop tileset. 4 cols x 3 rows of 16px tiles. Flat, original.
+     A real pixel tileset replaces this; the atlas coords below stay.
+     (0,0) plank floor      (1,0) plank floor alt   (2,0) wall face     (3,0) wall cap
+     (0,1) violet rug       (1,1) rug runner        (2,1) doormat       (3,1) back-room boards
+     (0,2) window           (1,2) desk top          (2,2) shelf         (3,2) void -->
+
+<!-- row 0 -->
+<rect x="0" y="0" width="16" height="16" fill="#3a3028"/><rect x="0" y="7" width="16" height="1" fill="#2e2620"/><rect x="0" y="15" width="16" height="1" fill="#1c1814"/>
+<rect x="16" y="0" width="16" height="16" fill="#41362b"/><rect x="16" y="3" width="16" height="1" fill="#332a20"/><rect x="16" y="11" width="16" height="1" fill="#1f1a13"/>
+<rect x="32" y="0" width="16" height="16" fill="#2e2113"/><rect x="32" y="0" width="16" height="2" fill="#3a2a17"/><rect x="40" y="0" width="1" height="16" fill="#211710"/>
+<rect x="48" y="0" width="16" height="16" fill="#3a2a17"/><rect x="48" y="0" width="16" height="4" fill="#4a371f"/>
+
+<!-- row 1 -->
+<rect x="0" y="16" width="16" height="16" fill="#3a2c56"/><rect x="1" y="17" width="14" height="14" fill="none" stroke="#d6a84b" stroke-width="1" opacity="0.5"/>
+<rect x="16" y="16" width="16" height="16" fill="#43346a"/><rect x="16" y="23" width="16" height="2" fill="#d6a84b" opacity="0.5"/>
+<rect x="32" y="16" width="16" height="16" fill="#7a2f3a"/><rect x="34" y="18" width="12" height="12" fill="none" stroke="#d6a84b" stroke-width="1" opacity="0.6"/>
+<rect x="48" y="16" width="16" height="16" fill="#2a2018"/><rect x="48" y="23" width="16" height="1" fill="#1e160f"/>
+
+<!-- row 2 -->
+<rect x="0" y="32" width="16" height="16" fill="#1b2038"/><rect x="1" y="33" width="14" height="14" fill="#2a3a6a"/><rect x="8" y="33" width="1" height="14" fill="#1b2038"/><rect x="1" y="40" width="14" height="1" fill="#1b2038"/>
+<rect x="16" y="32" width="16" height="16" fill="#5b3f24"/><rect x="16" y="32" width="16" height="3" fill="#6d4d2c"/>
+<rect x="32" y="32" width="16" height="16" fill="#3a2a1a"/><rect x="34" y="34" width="12" height="3" fill="#4a3a24"/><rect x="34" y="39" width="12" height="3" fill="#4a3a24"/>
+<rect x="48" y="32" width="16" height="16" fill="#0b0a12"/>
+</svg>

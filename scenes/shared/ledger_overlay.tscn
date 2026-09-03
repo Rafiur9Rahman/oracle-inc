@@ -1,0 +1,94 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ledger_overlay.gd" id="1_lo"]
+
+[node name="LedgerOverlay" type="CanvasLayer"]
+layer = 8
+script = ExtResource("1_lo")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.043, 0.039, 0.071, 0.72)
+
+[node name="Frame" type="PanelContainer" parent="Root"]
+theme_type_variation = &"WoodPanel"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = 48.0
+offset_right = -80.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Root/Frame"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TopRow" type="HBoxContainer" parent="Root/Frame/Column"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/Frame/Column/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ledger"
+theme_override_colors/font_color = Color(0.8392, 0.6588, 0.2941, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="CloseButton" type="Button" parent="Root/Frame/Column/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Close  [Esc]"
+
+[node name="Tabs" type="HBoxContainer" parent="Root/Frame/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AppointmentsTab" type="Button" parent="Root/Frame/Column/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Appointments"
+
+[node name="PropheciesTab" type="Button" parent="Root/Frame/Column/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Prophecies"
+
+[node name="CityTab" type="Button" parent="Root/Frame/Column/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "City"
+
+[node name="CompanyTab" type="Button" parent="Root/Frame/Column/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Company"
+
+[node name="ArchiveTab" type="Button" parent="Root/Frame/Column/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Archive"
+
+[node name="ContextArea" type="MarginContainer" parent="Root/Frame/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_top = 4

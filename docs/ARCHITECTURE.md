@@ -183,7 +183,7 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 9 | Visual polish, audio hooks, accessibility | done |
 | 10 | Tests + export | done |
 | 11 | Exploration foundation (top-down world) | done |
-| 12 | Walkable oracle shop + ledger overlay | — |
+| 12 | Walkable oracle shop + ledger overlay | done |
 | 13 | Client lifecycle (Mara Venn end to end) | — |
 
 ## Exploration layer (M11)

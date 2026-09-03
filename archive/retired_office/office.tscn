@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/office.gd" id="1_of"]
+[ext_resource type="Script" path="res://archive/retired_office/office.gd" id="1_of"]
 [ext_resource type="PackedScene" path="res://scenes/shared/top_bar.tscn" id="2_tb"]
 
 [node name="Office" type="Control"]

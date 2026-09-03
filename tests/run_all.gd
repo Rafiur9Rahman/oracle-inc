@@ -19,6 +19,7 @@ const SUITES: Array[String] = [
 	"res://tests/test_save.gd",
 	"res://tests/test_playthrough.gd",
 	"res://tests/test_exploration.gd",
+	"res://tests/test_ledger_overlay.gd",
 	"res://tests/test_export_readiness.gd",
 ]
 
@@ -28,7 +29,9 @@ func _ready() -> void:
 	for path in SUITES:
 		var script := load(path) as GDScript
 		var suite: Object = script.new()
-		var failures: Array = suite.run()
+		# `await` returns a plain value straight through and waits on a coroutine,
+		# so suites may be sync or async.
+		var failures: Array = await suite.run()
 		var label := "PASS" if failures.is_empty() else "FAIL"
 		print("[%s] %s  (%d failure(s))" % [label, path.get_file(), failures.size()])
 		for msg in failures:

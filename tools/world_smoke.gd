@@ -1,85 +1,110 @@
 extends Node
-## Headless movement / collision / door / interaction check.
+## Headless check: movement / collision / doors / interaction / the ledger
+## overlay / rest-advances-time. Mounts the real game_root + oracle shop.
 ##   godot --headless res://tools/world_smoke.tscn
+
+var _root: Node
+var _player: CharacterBody2D
+var ok := true
 
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 
+func _fail(msg: String) -> void:
+	push_error("world_smoke: " + msg)
+	ok = false
+
 func _ready() -> void:
 	ContentDB.ensure_loaded()
 	GameState.new_game(11)
-
-	var root: Node = load("res://scenes/world/game_root.tscn").instantiate()
-	get_tree().root.add_child.call_deferred(root)
+	_root = load("res://scenes/world/game_root.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(_root)
 	await _frames(25)
 
-	var ok := true
-	var player: CharacterBody2D = root.get_node_or_null("Stage/World/Player")
-	if player == null:
-		push_error("world_smoke: player node not found — game_root did not mount it")
+	_player = _root.get_node_or_null("Stage/World/Player")
+	if _player == null:
+		_fail("player did not mount")
 		get_tree().quit(1)
 		return
+	if ExplorationSystem.current_location != &"oracle_shop":
+		_fail("did not start in the oracle shop")
 
-	# 1. collision — walk hard into the right wall, stay inside the room
-	Input.action_press(&"move_right")
-	await _frames(150)
-	Input.action_release(&"move_right")
-	if player.global_position.x > 356.0:
-		push_error("world_smoke: player crossed the wall (x=%.1f)" % player.global_position.x)
-		ok = false
-
-	# 2. lock — frozen while a lock is held, moves again after force_unlock
-	ExplorationSystem.push_lock(&"test")
-	var before := player.global_position
-	Input.action_press(&"move_left")
-	await _frames(40)
-	Input.action_release(&"move_left")
-	if player.global_position.distance_to(before) > 1.0:
-		push_error("world_smoke: player moved while locked")
-		ok = false
-	ExplorationSystem.force_unlock()
-	Input.action_press(&"move_left")
-	await _frames(30)
-	Input.action_release(&"move_left")
-	if player.global_position.distance_to(before) < 2.0:
-		push_error("world_smoke: player did not move after force_unlock")
-		ok = false
-
-	# 3. door — stand on the shop's street door, expect a location change + reposition
-	var from_loc := ExplorationSystem.current_location
-	player.global_position = Vector2(180, 231)
-	await _frames(90)
-	if ExplorationSystem.current_location == from_loc:
-		push_error("world_smoke: door did not change location")
-		ok = false
-	elif not root.get_node("Stage/World").get_child(0).name.begins_with("Street"):
-		push_error("world_smoke: wrong location loaded")
-		ok = false
-
-	# 4. interact — face the street notice board, the probe finds it, interact()
-	#    opens dialogue (locks), dismissing every page unlocks.
-	player.global_position = Vector2(300, 78)
-	player.facing = &"up"
-	await _frames(6)
-	var target: Node = player.current_target()
-	if target == null or not target.has_method("interact"):
-		push_error("world_smoke: the interaction probe did not find the notice board")
-		ok = false
-	else:
-		target.interact()
-		await _frames(4)
-		if not ExplorationSystem.held_tags().has(&"dialogue"):
-			push_error("world_smoke: interact did not open a locking dialogue")
-			ok = false
-		var db: Control = root.get_node("Overlays/DialogueBox")
-		for i in 8:
-			db._advance()
-			await _frames(2)
-		if ExplorationSystem.is_locked():
-			push_error("world_smoke: dialogue left movement locked")
-			ok = false
+	await _test_collision()
+	await _test_lock()
+	await _test_ledger()
+	await _test_door_and_rest()
 
 	print("world_smoke: ", "OK" if ok else "FAIL")
 	GameState.reset()
 	get_tree().quit(0 if ok else 1)
+
+func _test_collision() -> void:
+	_player.teleport(Vector2(320, 112), &"right")
+	Input.action_press(&"move_right")
+	await _frames(120)
+	Input.action_release(&"move_right")
+	if _player.global_position.x > 340.0:
+		_fail("player crossed the east wall (x=%.1f)" % _player.global_position.x)
+
+func _test_lock() -> void:
+	_player.teleport(Vector2(160, 120), &"down")
+	ExplorationSystem.push_lock(&"test")
+	var before := _player.global_position
+	Input.action_press(&"move_up")
+	await _frames(30)
+	Input.action_release(&"move_up")
+	if _player.global_position.distance_to(before) > 1.0:
+		_fail("player moved while locked")
+	ExplorationSystem.force_unlock()
+	Input.action_press(&"move_up")
+	await _frames(20)
+	Input.action_release(&"move_up")
+	if _player.global_position.distance_to(before) < 2.0:
+		_fail("player did not move after force_unlock")
+
+func _test_ledger() -> void:
+	# face the notice board (56,40); probe finds it; interact opens the ledger
+	_player.teleport(Vector2(56, 58), &"up")
+	await _frames(6)
+	var t: Node = _player.current_target()
+	if t == null or not t.has_method("interact"):
+		_fail("probe did not find the notice board")
+		return
+	t.interact()
+	await _frames(6)
+	if not ExplorationSystem.held_tags().has(&"menu"):
+		_fail("opening the ledger did not lock movement")
+	var overlay := _root.get_node_or_null("LedgerOverlay")
+	if overlay == null:
+		_fail("ledger overlay not mounted")
+		return
+	if overlay.get_node("Root/Frame/Column/ContextArea").get_child_count() == 0:
+		_fail("ledger opened with no panel")
+	overlay.close()
+	await _frames(4)
+	if ExplorationSystem.is_locked():
+		_fail("closing the ledger left movement locked")
+
+func _test_door_and_rest() -> void:
+	# into the back room, rest at the bed, phase advances
+	var phase0 := GameState.campaign.phase
+	var week0 := GameState.campaign.week
+	_player.teleport(Vector2(336, 120), &"right")  # onto the back-room door
+	await _frames(70)
+	if ExplorationSystem.current_location != &"back_room":
+		_fail("back-room door did not transition")
+		return
+	_player.teleport(Vector2(56, 60), &"up")
+	await _frames(6)
+	var bed: Node = _player.current_target()
+	if bed == null:
+		_fail("probe did not find the bed")
+		return
+	bed.interact()
+	await _frames(200)
+	var advanced := GameState.campaign.week != week0 or GameState.campaign.phase != phase0
+	if not advanced:
+		_fail("resting at the bed did not advance the phase")
+	if ExplorationSystem.held_tags().has(&"cutscene"):
+		_fail("rest left a cutscene lock held")

@@ -1,17 +1,22 @@
 extends Control
 ## Hosts the pixel-art world (a 320x180 SubViewport, integer-scaled and centred)
-## and the crisp UI overlay layer. Replaces office.tscn as the post-menu scene.
+## and the crisp UI overlay layer. The post-menu scene.
 
 const BASE := Vector2(320, 180)
 const PLAYER := preload("res://scenes/player/player.tscn")
-const START_LOCATION := &"shop_greybox"
+const LEDGER_OVERLAY := preload("res://scenes/shared/ledger_overlay.tscn")
+const RESOLUTION_DIALOG := preload("res://scenes/resolution/resolution_dialog.tscn")
+const EVENT_DIALOG := preload("res://scenes/event/event_dialog.tscn")
+const START_LOCATION := &"oracle_shop"
 const LOCATIONS := {
-	&"shop_greybox": "res://scenes/locations/shop_greybox.tscn",
+	&"oracle_shop": "res://scenes/locations/oracle_shop.tscn",
+	&"back_room": "res://scenes/locations/back_room.tscn",
 	&"street_greybox": "res://scenes/locations/street_greybox.tscn",
 }
 
 var _player: CharacterBody2D
 var _room: Room
+var _ledger: CanvasLayer = null
 
 func _ready() -> void:
 	if GameState.campaign == null:
@@ -19,8 +24,19 @@ func _ready() -> void:
 		return
 
 	ExplorationSystem.reset()
+	AppointmentSystem.open_week(GameState.campaign)
 	get_tree().root.size_changed.connect(_fit_stage)
+
 	EventBus.door_entered.connect(_on_door)
+	EventBus.ledger_requested.connect(_open_ledger)
+	EventBus.build_prophecy_requested.connect(_open_builder)
+	EventBus.rest_requested.connect(_on_rest)
+	EventBus.scenario_ended.connect(_on_scenario_ended)
+	EventBus.phase_advanced.connect(func(_w: int, _p: int) -> void:
+		AppointmentSystem.open_week(GameState.campaign))
+
+	add_child(RESOLUTION_DIALOG.instantiate())
+	add_child(EVENT_DIALOG.instantiate())
 
 	_player = PLAYER.instantiate()
 	%World.add_child(_player)
@@ -39,9 +55,9 @@ func _load_location(location_id: StringName, spawn_id: StringName) -> void:
 	if _room != null:
 		_room.queue_free()
 	var scene: PackedScene = load(LOCATIONS[location_id])
-	_room = scene.instantiate()
+	_room = scene.instantiate() as Room
 	%World.add_child(_room)
-	%World.move_child(_room, 0)  # player stays drawn on top
+	%World.move_child(_room, 0)
 
 	var sp := _room.spawn(spawn_id)
 	if sp != null:
@@ -56,14 +72,12 @@ func _load_location(location_id: StringName, spawn_id: StringName) -> void:
 	cam.limit_bottom = int(_room.bounds.end.y)
 	cam.reset_smoothing()
 	cam.force_update_scroll()
-
 	ExplorationSystem.set_location(location_id)
 
 func _on_door(location_id: StringName, spawn_id: StringName, _facing: StringName) -> void:
 	if ExplorationSystem.held_tags().has(&"transition"):
 		return
 	ExplorationSystem.push_lock(&"transition")
-
 	if Settings.reduced_motion:
 		_load_location(location_id, spawn_id)
 	else:
@@ -74,5 +88,41 @@ func _on_door(location_id: StringName, spawn_id: StringName, _facing: StringName
 		var back := create_tween()
 		back.tween_property(%Fade, "color:a", 0.0, 0.16)
 		await back.finished
-
 	ExplorationSystem.pop_lock(&"transition")
+
+func _open_ledger(route: StringName) -> void:
+	_ensure_ledger()
+	_ledger.open(route)
+
+func _open_builder(client_id: StringName) -> void:
+	_ensure_ledger()
+	_ledger.open_builder(client_id)
+
+func _ensure_ledger() -> void:
+	if _ledger != null and is_instance_valid(_ledger):
+		return
+	_ledger = LEDGER_OVERLAY.instantiate()
+	add_child(_ledger)
+	_ledger.tree_exited.connect(func() -> void: _ledger = null)
+
+func _on_rest() -> void:
+	if ExplorationSystem.is_locked() or GameState.campaign.ended:
+		return
+	ExplorationSystem.push_lock(&"cutscene")
+	if not Settings.reduced_motion:
+		var t := create_tween()
+		t.tween_property(%Fade, "color:a", 1.0, 0.25)
+		await t.finished
+	TimeSystem.advance_phase(GameState.campaign)
+	if not Settings.reduced_motion:
+		await get_tree().create_timer(0.3).timeout
+		var b := create_tween()
+		b.tween_property(%Fade, "color:a", 0.0, 0.25)
+		await b.finished
+	else:
+		%Fade.color.a = 0.0
+	ExplorationSystem.pop_lock(&"cutscene")
+
+func _on_scenario_ended(_ending_id: StringName) -> void:
+	get_tree().create_timer(0.15).timeout.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/ending/ending_screen.tscn"))

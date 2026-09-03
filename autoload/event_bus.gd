@@ -70,3 +70,10 @@ signal interaction_prompt_changed(text: String)
 signal door_entered(location_id: StringName, spawn_id: StringName, facing: StringName)
 ## Something wants a dialogue box shown. Holds a &"dialogue" lock until dismissed.
 signal dialogue_requested(lines: PackedStringArray, speaker: String)
+## An interactable wants a ledger-overlay tab opened (appointments/prophecies/
+## city/company/archive). game_root mounts the overlay.
+signal ledger_requested(route: StringName)
+## The player rested / closed up — fade and advance one phase.
+signal rest_requested
+## The shop OPEN/CLOSED sign was flipped.
+signal shop_open_changed(is_open: bool)
