@@ -31,10 +31,9 @@ static func advance_phase(campaign: Campaign) -> bool:
 	if campaign.ended:
 		return false
 
-	# Activity during the phase just finished (resolutions, events) may have
-	# pushed suspicion past the point of no return.
-	if _hard_fail(campaign):
-		_end(campaign, &"exposed_fraud")
+	# Activity since the last phase (an event choice, a late resolution) may
+	# already have ended the campaign.
+	if _check_ending(campaign):
 		return false
 
 	campaign.phase += 1
@@ -44,22 +43,38 @@ static func advance_phase(campaign: Campaign) -> bool:
 		_begin_week(campaign)
 		EventBus.week_advanced.emit(campaign.week)
 
+	if _check_ending(campaign):  # e.g. week rolled past the last week
+		return false
+
 	# TimeSystem owns the phase sequence: it runs the scheduled work each phase
 	# (design doc §18 "TimeSystem ... triggers scheduled events").
+	if campaign.phase == Phase.MORNING_INTELLIGENCE:
+		EventSystem.tick(campaign)
 	OperationSystem.resolve_due(campaign)
 	if campaign.phase == Phase.RESOLUTION:
 		ResolutionSystem.resolve_week(campaign)
 	if campaign.phase == Phase.EVENING:
+		StaffSystem.run_evening(campaign)
 		OperationSystem.decay_evidence(campaign)
+		EndingSystem.track_insolvency(campaign)
 
 	EventBus.phase_advanced.emit(campaign.week, campaign.phase)
-
-	if _hard_fail(campaign):
-		_end(campaign, &"exposed_fraud")
-	elif campaign.week > campaign.total_weeks:
-		_end(campaign, &"scenario_complete")
-
+	_check_ending(campaign)
 	return not campaign.ended
+
+## Public: the office calls this after resolving an event so a fatal choice
+## ends the campaign immediately.
+static func check_ending(campaign: Campaign) -> void:
+	_check_ending(campaign)
+
+static func _check_ending(campaign: Campaign) -> bool:
+	if campaign.ended:
+		return true
+	var ending := EndingSystem.check(campaign)
+	if String(ending).is_empty():
+		return false
+	_end(campaign, ending)
+	return true
 
 ## Convenience: run to the end of the current week.
 static func advance_to_next_week(campaign: Campaign) -> void:
@@ -77,13 +92,9 @@ static func _begin_week(campaign: Campaign) -> void:
 	campaign.company.action_points = refill
 	EventBus.resources_changed.emit(campaign.company.snapshot())
 
-static func _hard_fail(campaign: Campaign) -> bool:
-	var limit := 100
-	if ContentDB.scenario != null:
-		limit = ContentDB.scenario.lose_suspicion
-	return campaign.company.suspicion >= limit
-
 static func _end(campaign: Campaign, ending_id: StringName) -> void:
+	if campaign.ended:
+		return
 	campaign.ended = true
 	campaign.ending_id = ending_id
 	EventBus.scenario_ended.emit(ending_id)

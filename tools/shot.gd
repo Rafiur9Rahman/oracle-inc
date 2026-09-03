@@ -35,6 +35,9 @@ func _ready() -> void:
 			OperationSystem.run(camp, &"bribe_official", camp.prophecies[0].id)
 			office._show_tab(&"city")
 		"company":
+			camp.company.coin = 300
+			OfficeSystem.upgrade(camp)
+			StaffSystem.hire_watcher(camp)
 			camp.phase = TimeSystem.Phase.OPERATIONS
 			OperationSystem.run(camp, &"forge_letter", camp.prophecies[0].id)
 			TimeSystem.advance_phase(camp)
@@ -48,6 +51,23 @@ func _ready() -> void:
 				g += 1
 			if what == "archive":
 				office._show_tab(&"archive")
+		"event":
+			camp.company.suspicion = 22
+			camp.phase = TimeSystem.Phase.EVENING
+			TimeSystem.advance_phase(camp)  # -> next week Morning Intelligence -> event tick
+		"ending":
+			camp.company.credibility = 55
+			camp.company.suspicion = 8
+			camp.week = camp.total_weeks
+			var g2 := 0
+			while not camp.ended and g2 < 30:
+				var pe := EventSystem.pending(camp)
+				if not String(pe).is_empty():
+					EventSystem.apply_choice(camp, pe, StringName(ContentDB.event(pe).choices[0]["id"]))
+					TimeSystem.check_ending(camp)
+					continue
+				TimeSystem.advance_phase(camp)
+				g2 += 1
 	for i in 15:
 		await get_tree().process_frame
 

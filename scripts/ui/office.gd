@@ -9,6 +9,7 @@ const OPERATIONS_PANEL := preload("res://scenes/operations/operations_panel.tscn
 const COMPANY_PANEL := preload("res://scenes/company/company_panel.tscn")
 const ARCHIVE_PANEL := preload("res://scenes/archive/archive_panel.tscn")
 const RESOLUTION_DIALOG := preload("res://scenes/resolution/resolution_dialog.tscn")
+const EVENT_DIALOG := preload("res://scenes/event/event_dialog.tscn")
 const PLACEHOLDER_PANEL := preload("res://scenes/shared/placeholder_panel.tscn")
 const TABS: Array[StringName] = [&"appointments", &"prophecies", &"city", &"company", &"archive"]
 
@@ -21,6 +22,7 @@ func _ready() -> void:
 
 	AppointmentSystem.open_week(GameState.campaign)
 	add_child(RESOLUTION_DIALOG.instantiate())
+	add_child(EVENT_DIALOG.instantiate())
 
 	for t in TABS:
 		_tab_button(t).pressed.connect(_show_tab.bind(t))
@@ -28,10 +30,12 @@ func _ready() -> void:
 	%MenuButton.pressed.connect(_on_menu)
 
 	EventBus.phase_advanced.connect(_on_phase_advanced)
-	EventBus.scenario_ended.connect(func(_id: StringName) -> void: _refresh_chrome())
+	EventBus.scenario_ended.connect(_on_scenario_ended)
 	EventBus.appointments_changed.connect(_refresh_chrome)
 	EventBus.build_prophecy_requested.connect(_open_builder)
 	EventBus.prophecy_sealed.connect(func(_id: StringName) -> void: _refresh_chrome())
+	EventBus.event_triggered.connect(func(_id: StringName) -> void: _refresh_chrome())
+	EventBus.event_resolved.connect(func(_id: StringName, _c: StringName) -> void: _refresh_chrome())
 
 	_show_tab(&"appointments")
 	_refresh_chrome()
@@ -72,21 +76,31 @@ func _open_builder(client_id: StringName) -> void:
 	builder.setup(client_id)
 	builder.finished.connect(func() -> void: _show_tab(&"prophecies"))
 
+func _on_scenario_ended(_ending_id: StringName) -> void:
+	_refresh_chrome()
+	get_tree().create_timer(0.05).timeout.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/ending/ending_screen.tscn"))
+
 func _refresh_chrome() -> void:
 	var c := GameState.campaign
 	var active := AppointmentSystem.active_count(c)
 	_tab_button(&"appointments").text = "Appointments" if active == 0 else "Appointments (%d)" % active
+	var event_pending := not String(EventSystem.pending(c)).is_empty()
 	if c.ended:
 		%AdvanceButton.disabled = true
-		%AdvanceButton.text = "Scenario ended: %s" % String(c.ending_id).capitalize()
+		%AdvanceButton.text = "Scenario ended"
+	elif event_pending:
+		%AdvanceButton.disabled = true
+		%AdvanceButton.text = "Attend to your visitor…"
 	else:
 		%AdvanceButton.disabled = false
 		var next_phase := (c.phase + 1) % TimeSystem.PHASE_COUNT
 		%AdvanceButton.text = "Advance  ▸  %s" % TimeSystem.phase_name(next_phase)
 
 func _on_advance() -> void:
-	if not GameState.campaign.ended:
-		TimeSystem.advance_phase(GameState.campaign)
+	var c := GameState.campaign
+	if not c.ended and String(EventSystem.pending(c)).is_empty():
+		TimeSystem.advance_phase(c)
 
 func _on_menu() -> void:
 	GameState.reset()

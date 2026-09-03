@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ContentLibrary" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
 [ext_resource type="Script" path="res://scripts/models/event_def.gd" id="def"]
@@ -7,37 +7,132 @@
 script = ExtResource("def")
 id = &"rook_takes_notice"
 title = "A Careful Visitor"
-body = "Investigator Elian Rook takes the client's chair without being asked. He does not want a prophecy. He wants to talk about the last one — the one that came true so precisely. He turns his hat in his hands and watches your face, not your cards. \"Remarkable work,\" he says. \"I only wonder how a person gets so lucky, so often.\""
-priority = 10
-cooldown_weeks = 0
+body = "Investigator Elian Rook takes the client's chair without being asked. He does not want a prophecy. He wants to talk about the last one — the one that came true so precisely. He turns his hat in his hands and watches your face, not your cards. \"Remarkable work,\" he says. \"I only wonder how a person gets so lucky, so often. Humour me. Walk me through your method.\""
+priority = 20
 one_shot = true
 trigger_conditions = [{
 "key": "suspicion",
 "op": ">=",
-"value": 25
+"value": 18
 }]
 choices = [{
 "id": "answer_plainly",
-"label": "Answer his questions plainly",
+"label": "Explain your method, plainly and at length",
 "effects": {
-"suspicion": -5,
-"credibility": -2
+"suspicion": -6,
+"credibility": -2,
+"set_flags": {
+"rook_stage": 1
+}
 }
 }, {
 "id": "give_nothing",
 "label": "Offer him tea and nothing else",
 "effects": {
-"suspicion": 4
+"suspicion": 4,
+"set_flags": {
+"rook_stage": 1
+}
 }
 }, {
 "id": "misdirect",
-"label": "Point him at a rival oracle",
+"label": "Point him gently at the Golden Seer",
 "effects": {
 "suspicion": -2,
-"insight": -1
+"insight": -1,
+"set_flags": {
+"rook_stage": 1
+}
+}
+}]
+
+[sub_resource type="Resource" id="rook_interviews"]
+script = ExtResource("def")
+id = &"rook_interviews"
+title = "Questions on the Row"
+body = "Rook has been on Tallow Row for two days. He has spoken to a harbourmaster's clerk, a candlemaker, and a woman who sweeps the temple steps. None of them said anything damning. All of them mentioned it to you afterwards, which was surely his intent. He leaves a note at the stall: \"I find I have more questions, not fewer. Perhaps we can be useful to one another.\""
+priority = 25
+one_shot = true
+cooldown_weeks = 1
+trigger_conditions = [{
+"key": "flag:rook_stage",
+"op": ">=",
+"value": 1
+}, {
+"key": "suspicion",
+"op": ">=",
+"value": 24
+}]
+choices = [{
+"id": "cooperate",
+"label": "Give him a small, true thing he can verify",
+"effects": {
+"suspicion": -7,
+"credibility": 1,
+"set_flags": {
+"rook_stage": 2
+}
+}
+}, {
+"id": "stonewall",
+"label": "Tell him to bring a writ or stop wasting your candles",
+"effects": {
+"suspicion": 6,
+"set_flags": {
+"rook_stage": 2
+}
+}
+}, {
+"id": "buy_him",
+"label": "Name a figure. See if he flinches. (−45 coin)",
+"effects": {
+"coin": -45,
+"suspicion": -10,
+"set_flags": {
+"rook_stage": 3
+}
+}
+}]
+
+[sub_resource type="Resource" id="rook_moves"]
+script = ExtResource("def")
+id = &"rook_moves"
+title = "Rook Makes His Case"
+body = "He comes at the busiest hour, when the market is loud and there are witnesses. He lays three things on your table: a copy of a ledger entry, a letter in a hand very like your own, and a list of dates. \"I don't need all of it to be true,\" he says quietly. \"I need enough. And I have enough.\" The crowd has started to notice. This is the moment it turns one way or the other."
+priority = 40
+one_shot = true
+trigger_conditions = [{
+"key": "flag:rook_stage",
+"op": ">=",
+"value": 2
+}, {
+"key": "suspicion",
+"op": ">=",
+"value": 50
+}]
+choices = [{
+"id": "discredit",
+"label": "Produce your own evidence that he is a paid man (−35 coin)",
+"effects": {
+"coin": -35,
+"suspicion": -22,
+"credibility": -3
+}
+}, {
+"id": "half_confession",
+"label": "Admit to a small deception, loudly, before he can name a large one",
+"effects": {
+"suspicion": -35,
+"credibility": -16
+}
+}, {
+"id": "call_bluff",
+"label": "Tell him to read it all out, here, now",
+"effects": {
+"suspicion": 18
 }
 }]
 
 [resource]
 script = ExtResource("lib")
-entries = Array[Resource]([SubResource("rook_takes_notice")])
+entries = Array[Resource]([SubResource("rook_takes_notice"), SubResource("rook_interviews"), SubResource("rook_moves")])

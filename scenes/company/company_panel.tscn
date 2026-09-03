@@ -11,45 +11,65 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_co")
 
-[node name="Column" type="VBoxContainer" parent="."]
+[node name="Scroll" type="ScrollContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Column" type="VBoxContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="Header" type="Label" parent="Column"]
+[node name="Header" type="Label" parent="Scroll/Column"]
 layout_mode = 2
 text = "The company"
 theme_override_font_sizes/font_size = 22
 
-[node name="Finances" type="Label" parent="Column"]
+[node name="Finances" type="Label" parent="Scroll/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Coin —  Insight —  Credibility —  Suspicion —"
+text = "Coin —"
 
-[node name="EvidenceLabel" type="Label" parent="Column"]
+[node name="OfficeLine" type="Label" parent="Scroll/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6118, 0.5373, 0.3961, 1)
+
+[node name="UpgradeButton" type="Button" parent="Scroll/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Upgrade"
+
+[node name="StaffLabel" type="Label" parent="Scroll/Column"]
+layout_mode = 2
+text = "Staff"
+theme_override_colors/font_color = Color(0.8392, 0.6588, 0.2941, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Staff" type="VBoxContainer" parent="Scroll/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HireButton" type="Button" parent="Scroll/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Hire a Watcher"
+
+[node name="EvidenceLabel" type="Label" parent="Scroll/Column"]
 layout_mode = 2
 text = "Investigation"
 theme_override_colors/font_color = Color(0.8392, 0.6588, 0.2941, 1)
 theme_override_font_sizes/font_size = 16
 
-[node name="Scroll" type="ScrollContainer" parent="Column"]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Evidence" type="VBoxContainer" parent="Column/Scroll"]
+[node name="Evidence" type="VBoxContainer" parent="Scroll/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_constants/separation = 6
-
-[node name="Note" type="Label" parent="Column"]
-unique_name_in_owner = true
-layout_mode = 2
-autowrap_mode = 3
-theme_override_colors/font_color = Color(0.6118, 0.5373, 0.3961, 1)
-theme_override_font_sizes/font_size = 13

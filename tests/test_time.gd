@@ -47,7 +47,8 @@ func _full_scenario_terminates_without_softlock() -> void:
 	_check(c.ended, "the scenario never ended (soft-lock)")
 	_check(steps <= _scenario().weeks * TimeSystem.PHASE_COUNT + TimeSystem.PHASE_COUNT,
 		"scenario took an unreasonable %d phases to end" % steps)
-	_check(c.ending_id == &"scenario_complete", "unexpected ending id: %s" % c.ending_id)
+	_check(c.ending_id in [&"trusted_oracle", &"forgotten_street_teller"],
+		"unexpected end-of-run ending id: %s" % c.ending_id)
 
 	var w := c.week
 	var p := c.phase

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/ending_def.gd" id="def"]
+
+[sub_resource type="Resource" id="trusted_oracle"]
+script = ExtResource("def")
+id = &"trusted_oracle"
+title = "Oracle to the Merchant Houses"
+is_success = true
+body = "Seven weeks, and the Lantern Market has decided what you are. The Merchant Compact keeps a chair for you now. They bring their disputes before they bring them to court, and they pay in advance. Nobody says the word 'fraud' — not because it isn't true, but because it is no longer useful to anyone. You have made yourself part of how the city works. The ledger your mentor left is nearly full. There is room for a few more lines."
+
+[sub_resource type="Resource" id="forgotten_street_teller"]
+script = ExtResource("def")
+id = &"forgotten_street_teller"
+title = "A Forgotten Street Teller"
+is_success = false
+body = "You survived the seven weeks. That is all you did. The stall is still yours, the candles still burn, and once in a while someone drops a coin and asks a small question. But the merchant houses send their servants elsewhere, and the name on everyone's lips is another oracle's. You were never caught. You were simply never believed enough to matter. The ledger stays where it is, half its pages blank."
+
+[sub_resource type="Resource" id="exposed_fraud"]
+script = ExtResource("def")
+id = &"exposed_fraud"
+title = "Exposed as a Fraud"
+is_success = false
+body = "It comes apart in an afternoon. A ledger entry, a witness, a letter in the wrong hand — and then the Watch at the door and a crowd behind them. Whatever you truly predicted no longer matters; the city has seen the strings. The stall is boarded over by evening. Somewhere, Investigator Rook is writing a very tidy report."
+
+[sub_resource type="Resource" id="bankrupt"]
+script = ExtResource("def")
+id = &"bankrupt"
+title = "The Candles Go Out"
+is_success = false
+body = "You were never exposed. You were just never solvent. Wages, bribes, a fast sloop here and a forged seal there — and the coin ran out faster than the belief came in. The chandler takes the last of the furniture against the debt. A prophecy, it turns out, is only as good as the purse behind it."
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("trusted_oracle"), SubResource("forgotten_street_teller"), SubResource("exposed_fraud"), SubResource("bankrupt")])

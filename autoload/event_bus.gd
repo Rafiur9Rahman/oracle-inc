@@ -50,5 +50,11 @@ signal operation_scheduled(operation_id: StringName)
 signal operation_resolved(operation_id: StringName)
 signal evidence_changed
 
+# --- Narrative / staff / office (M7) ---------------------------------
+signal event_triggered(event_id: StringName)
+signal event_resolved(event_id: StringName, choice_id: StringName)
+signal staff_changed
+signal office_upgraded(tier_id: StringName)
+
 # --- Accessibility (M9, declared early so UI can bind now) --------------
 signal reduced_motion_changed(enabled: bool)

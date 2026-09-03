@@ -1,0 +1,61 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/event_dialog.gd" id="1_ev"]
+
+[node name="EventDialog" type="CanvasLayer"]
+layer = 11
+script = ExtResource("1_ev")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0431, 0.0392, 0.0706, 0.9)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Frame" type="PanelContainer" parent="Root/Center"]
+theme_type_variation = &"ParchmentPanel"
+custom_minimum_size = Vector2(660, 0)
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Root/Center/Frame"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/Center/Frame/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Event"
+theme_override_colors/font_color = Color(0.1608, 0.1451, 0.1686, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="Body" type="Label" parent="Root/Center/Frame/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+text = "…"
+theme_override_colors/font_color = Color(0.1608, 0.1451, 0.1686, 1)
+
+[node name="Choices" type="VBoxContainer" parent="Root/Center/Frame/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
