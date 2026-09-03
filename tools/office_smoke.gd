@@ -45,11 +45,17 @@ func _ready() -> void:
 		push_error("office_smoke: prophecy not recorded")
 		ok = false
 
-	TimeSystem.advance_phase(GameState.campaign)
+	# run the week forward through resolution
+	var guard := 0
+	while not GameState.campaign.ended and GameState.campaign.prophecies[0].status == &"sealed" and guard < 40:
+		TimeSystem.advance_phase(GameState.campaign)
+		await get_tree().process_frame
+		guard += 1
+	if GameState.campaign.prophecies[0].status != &"resolved":
+		push_error("office_smoke: prophecy never resolved")
+		ok = false
+	office._show_tab(&"archive")
 	await get_tree().process_frame
-
-	if not AppointmentSystem.decisions_open(GameState.campaign):
-		pass  # still phase 1 after one advance, decisions remain open — fine
 
 	print("office_smoke: ", "OK" if ok else "FAIL")
 	GameState.reset()

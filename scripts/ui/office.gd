@@ -7,6 +7,8 @@ const PROPHECIES_PANEL := preload("res://scenes/prophecy_builder/prophecies_pane
 const PROPHECY_BUILDER := preload("res://scenes/prophecy_builder/prophecy_builder_panel.tscn")
 const OPERATIONS_PANEL := preload("res://scenes/operations/operations_panel.tscn")
 const COMPANY_PANEL := preload("res://scenes/company/company_panel.tscn")
+const ARCHIVE_PANEL := preload("res://scenes/archive/archive_panel.tscn")
+const RESOLUTION_DIALOG := preload("res://scenes/resolution/resolution_dialog.tscn")
 const PLACEHOLDER_PANEL := preload("res://scenes/shared/placeholder_panel.tscn")
 const TABS: Array[StringName] = [&"appointments", &"prophecies", &"city", &"company", &"archive"]
 
@@ -18,6 +20,7 @@ func _ready() -> void:
 		return
 
 	AppointmentSystem.open_week(GameState.campaign)
+	add_child(RESOLUTION_DIALOG.instantiate())
 
 	for t in TABS:
 		_tab_button(t).pressed.connect(_show_tab.bind(t))
@@ -51,6 +54,7 @@ func _show_tab(t: StringName) -> void:
 		&"prophecies": panel = PROPHECIES_PANEL.instantiate()
 		&"city": panel = OPERATIONS_PANEL.instantiate()
 		&"company": panel = COMPANY_PANEL.instantiate()
+		&"archive": panel = ARCHIVE_PANEL.instantiate()
 		_:
 			panel = PLACEHOLDER_PANEL.instantiate()
 			panel.set_tab(t)

@@ -171,7 +171,7 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 3 | Client appointment flow | done |
 | 4 | Prophecy builder + scoring UI | done |
 | 5 | Operations + evidence | done |
-| 6 | Resolution breakdown | — |
+| 6 | Resolution breakdown | done |
 | 7 | Investigator chain, Watcher, upgrade, endings | — |
 | 8 | Save/load, settings, menus | — |
 | 9 | Visual polish, audio hooks, accessibility | — |

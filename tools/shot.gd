@@ -39,6 +39,15 @@ func _ready() -> void:
 			OperationSystem.run(camp, &"forge_letter", camp.prophecies[0].id)
 			TimeSystem.advance_phase(camp)
 			office._show_tab(&"company")
+		"resolution", "archive":
+			camp.phase = TimeSystem.Phase.OPERATIONS
+			OperationSystem.run(camp, &"bribe_official", camp.prophecies[0].id)
+			var g := 0
+			while camp.prophecies[0].status == &"sealed" and g < 30:
+				TimeSystem.advance_phase(camp)
+				g += 1
+			if what == "archive":
+				office._show_tab(&"archive")
 	for i in 15:
 		await get_tree().process_frame
 

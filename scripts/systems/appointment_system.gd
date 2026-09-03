@@ -84,10 +84,15 @@ static func _pending_for(c: Campaign, client_id: StringName) -> Appointment:
 			return a
 	return null
 
-## Is this client already on the books (pending or accepted)? Rejected / fulfilled
-## clients are not, so they can be re-offered on a later scheduled week.
+## Should this client NOT get a fresh offer this week? True if they are still on
+## the books (pending or accepted) OR were already dealt with this same week.
+## Rejected / fulfilled clients from an earlier week can be re-offered later.
 static func _in_play(c: Campaign, client_id: StringName) -> bool:
 	for a: Appointment in c.appointments:
-		if a.client_id == client_id and (a.is_pending() or a.status == &"accepted"):
+		if a.client_id != client_id:
+			continue
+		if a.is_pending() or a.status == &"accepted":
+			return true
+		if a.offered_week == c.week:
 			return true
 	return false
