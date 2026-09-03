@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 160">
+  <ellipse cx="95" cy="150" rx="88" ry="9" fill="#000000" opacity="0.12"/>
+  <!-- posts -->
+  <rect x="16" y="42" width="9" height="102" fill="#6b3f2a" stroke="#241a38" stroke-width="3"/>
+  <rect x="165" y="42" width="9" height="102" fill="#6b3f2a" stroke="#241a38" stroke-width="3"/>
+  <!-- counter -->
+  <rect x="8" y="108" width="174" height="34" fill="#8a5236" stroke="#241a38" stroke-width="3"/>
+  <rect x="8" y="108" width="174" height="9" fill="#a5673f"/>
+  <!-- awning -->
+  <path d="M4 40 H186 V52 Q162 66 138 54 Q114 42 90 54 Q66 66 42 54 Q22 46 4 54 Z" fill="#5b3f8a" stroke="#241a38" stroke-width="3"/>
+  <path d="M42 54 Q41 46 44 40 H66 Q65 50 66 54 Q54 62 42 54 Z" fill="#e8b84b"/>
+  <path d="M90 54 Q89 46 90 40 H114 Q113 50 114 54 Q102 62 90 54 Z" fill="#e8b84b"/>
+  <path d="M138 54 Q137 46 136 40 H158 Q159 50 162 54 Q150 62 138 54 Z" fill="#e8b84b"/>
+  <!-- hanging crystal sign -->
+  <line x1="95" y1="52" x2="95" y2="70" stroke="#241a38" stroke-width="2"/>
+  <circle cx="95" cy="82" r="12" fill="#a9dbe0" stroke="#241a38" stroke-width="3"/>
+  <path d="M90 77 q-3 5 0 10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+</svg>

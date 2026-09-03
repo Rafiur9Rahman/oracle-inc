@@ -1,0 +1,114 @@
+Oracle Inc. — Version 0.1
+=========================
+
+GOAL OF THIS VERSION
+--------------------
+Prove ONE idea in miniature: a prophecy is a bet you then spend money to rig.
+Everything else from the main Idea doc (spies, astrology, kings, suspicion
+networks, progression tiers) is deliberately cut and comes later. 0.1 is a
+finishable slice you can play on a phone today.
+
+
+THE CORE LOOP (one round)
+-------------------------
+1. A customer appears and asks about something (ships, harvest, marriage, battle).
+2. You choose how bold your prophecy is: Vague, Confident, or Precise.
+3. You choose one action to rig the outcome: Do Nothing, Nudge, or Force.
+4. It resolves (weighted dice roll).
+5. Reputation, Suspicion and Wealth move.
+6. Repeat for 10 rounds, then an ending based on final stats.
+
+
+BALANCE — ALL OF IT LIVES IN ONE CONSTANTS FILE
+----------------------------------------------
+Prophecy boldness sets base odds and payoff:
+
+  Vague      85% base   win: +20 gold / +3 rep    loss: -3 rep
+  Confident  60% base   win: +40 gold / +7 rep    loss: -6 rep
+  Precise    35% base   win: +80 gold / +15 rep   loss: -12 rep
+
+Action modifies the odds:
+
+  Do Nothing   +0%    free       +0 suspicion
+  Nudge       +20%    -15 gold   +5 suspicion
+  Force       +40%    -35 gold   +12 suspicion
+
+Rules:
+  - Success chance capped at 95%.
+  - Any failure also adds +10 suspicion (a wrong prophecy makes people talk).
+
+The tension: Precise pays huge but sits at 35%. To make it safe you Force it to
+75%, draining gold and spiking suspicion. Grinding safe Vague prophecies keeps
+you clean but reputation barely climbs. That trade is the game.
+
+
+START STATE / FAIL / WIN
+------------------------
+Start: 20 reputation, 0 suspicion, 50 gold, round 1 of 10.
+
+Instant loss: suspicion reaches 100 -> exposed as a fraud, game over.
+
+Otherwise at round 10 the ending tiers off reputation:
+  < 30      forgotten street teller
+  30 - 60   respected local oracle
+  60 - 85   oracle to the merchant houses
+  85+       whispered advisor to kings
+
+
+SCREENS (mobile, vertical, four)
+--------------------------------
+1. Title    — game name + Start button.
+2. Round    — status bar (Rep / Suspicion / Wealth / Round X of 10),
+              customer card in the middle (emoji + their request),
+              then the two choice steps as rows of buttons.
+3. Resolution popup — success or failure, one line of flavour, the stat changes.
+4. End      — ending title, final stats, Play Again.
+
+No sprites. Emoji for customers, CSS panels and icons for everything else.
+
+
+CONTENT TRICK
+-------------
+Nudge and Force stay generic under the hood (just "+20%" and "+40%"), but each
+customer type relabels them with its own words.
+  Ships:   Nudge = "bribe the harbourmaster"
+           Force = "hire a fast sloop to tow them in"
+  Harvest: same maths, different strings.
+Entire content budget for 0.1: ~6 customer templates, a few strings each.
+Writeable in an evening.
+
+
+DATA SHAPE
+----------
+type Boldness = 'vague' | 'confident' | 'precise';
+type Action   = 'nothing' | 'nudge' | 'force';
+
+interface Customer {
+  name: string;
+  emoji: string;
+  request: string;       // "My ships are late. Will they return before winter?"
+  nudgeLabel: string;    // "Bribe the harbourmaster"
+  forceLabel: string;    // "Hire a fast sloop to tow them in"
+  successText: string;   // shown when the prophecy comes true
+  failText: string;
+}
+
+interface GameState {
+  reputation: number;    // start 20
+  suspicion: number;     // start 0
+  wealth: number;        // start 50
+  round: number;         // 1..10
+}
+
+Tuning values (odds, costs, payouts) are split OUT of this into one constants
+file. Most important structural decision in the build: balance lives in one place
+so it can be tweaked constantly once playable.
+
+
+OPEN QUESTIONS / NOTES
+----------------------
+- What happens if you can't afford Nudge/Force? (Probably: button disabled.)
+- Does wealth do anything on its own yet, or is it just a resource for actions?
+- Customer requests are currently flavour only — every customer plays identically.
+  Fine for 0.1; a later version could give types different odds or risks.
+- No save state needed; a run is 10 rounds and a few minutes.

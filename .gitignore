@@ -1,0 +1,10 @@
+# Godot 4 editor & import cache
+.godot/
+/android/
+/build/
+/exports/
+*.tmp
+
+# OS
+Thumbs.db
+.DS_Store

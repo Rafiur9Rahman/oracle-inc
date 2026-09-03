@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 38">
+  <ellipse cx="15" cy="35" rx="9" ry="2.5" fill="#000000" opacity="0.15"/>
+  <!-- cloak -->
+  <path d="M6 19 Q15 13 24 19 L25 32 Q15 35 5 32 Z" fill="#2f7d7d" stroke="#20304a" stroke-width="1.6"/>
+  <!-- belt -->
+  <rect x="6" y="25" width="18" height="2.6" fill="#e8b84b"/>
+  <!-- hood -->
+  <path d="M6 17 Q15 2 24 17 Q15 21 6 17 Z" fill="#3a9a9a" stroke="#20304a" stroke-width="1.6"/>
+  <!-- face -->
+  <circle cx="15" cy="15" r="4.6" fill="#d29b76"/>
+  <path d="M9 13.5 Q15 6 21 13.5 Q15 11.5 9 13.5 Z" fill="#3a9a9a"/>
+  <circle cx="13" cy="15.5" r="1" fill="#20304a"/>
+  <circle cx="17" cy="15.5" r="1" fill="#20304a"/>
+</svg>

@@ -1,0 +1,214 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/prophecy_overlay.gd" id="1_ov"]
+[ext_resource type="Texture2D" path="res://art/oracle.svg" id="2_oracle"]
+
+[node name="PropheticOverlay" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_ov")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.08, 0.82)
+
+[node name="MarginContainer" type="MarginContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Root/MarginContainer"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/MarginContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="StatBar" type="Label" parent="Root/MarginContainer/ScrollContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rep 20   Susp 0   Gold 50   Customer 1/10"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14
+
+[node name="OraclePortrait" type="TextureRect" parent="Root/MarginContainer/ScrollContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+texture = ExtResource("2_oracle")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CustomerCard" type="PanelContainer" parent="Root/MarginContainer/ScrollContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+
+[node name="CardMargin" type="MarginContainer" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/CustomerCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="CardVBox" type="VBoxContainer" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/CustomerCard/CardMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CustomerEmoji" type="Label" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/CustomerCard/CardMargin/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "?"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 44
+
+[node name="CustomerName" type="Label" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/CustomerCard/CardMargin/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Customer"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+
+[node name="CustomerRequest" type="Label" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/CustomerCard/CardMargin/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Their request appears here."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Prompt" type="Label" parent="Root/MarginContainer/ScrollContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "How bold is your prophecy?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BoldnessRow" type="HBoxContainer" parent="Root/MarginContainer/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VagueButton" type="Button" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/BoldnessRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Vague"
+
+[node name="ConfidentButton" type="Button" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/BoldnessRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Confident"
+
+[node name="PreciseButton" type="Button" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/BoldnessRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Precise"
+
+[node name="ActionColumn" type="VBoxContainer" parent="Root/MarginContainer/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NothingButton" type="Button" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+autowrap_mode = 2
+text = "Do nothing"
+
+[node name="NudgeButton" type="Button" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+autowrap_mode = 2
+text = "Nudge"
+
+[node name="ForceButton" type="Button" parent="Root/MarginContainer/ScrollContainer/VBoxContainer/ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+autowrap_mode = 2
+text = "Force"
+
+[node name="ResolutionPanel" type="Panel" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="Root/ResolutionPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.08, 0.11, 1)
+
+[node name="Margin" type="MarginContainer" parent="Root/ResolutionPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="ResultVBox" type="VBoxContainer" parent="Root/ResolutionPanel/Margin"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="ResultTitle" type="Label" parent="Root/ResolutionPanel/Margin/ResultVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "The prophecy holds."
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 26
+
+[node name="ResultFlavour" type="Label" parent="Root/ResolutionPanel/Margin/ResultVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Flavour text."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ResultStats" type="Label" parent="Root/ResolutionPanel/Margin/ResultVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reputation +0     Gold +0     Suspicion +0"
+horizontal_alignment = 1
+
+[node name="ContinueButton" type="Button" parent="Root/ResolutionPanel/Margin/ResultVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Continue"

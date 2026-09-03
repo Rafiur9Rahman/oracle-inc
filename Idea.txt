@@ -1,0 +1,42 @@
+Oracle Inc.
+ 
+You run a fortune-telling business, but you secretly manipulate the world to make your predictions come true.
+ 
+You begin as a street fortune teller in an ancient city and gradually become the adviser controlling kings, merchants and entire nations.
+ 
+Core gameplay loop
+ 
+1. A customer asks for a prediction.
+2. You gather information using spies, rumours and observation.
+3. You construct a prophecy.
+4. The customer pays depending on its confidence and importance.
+5. You influence events so the prophecy becomes true.
+6. Correct predictions increase your reputation.
+7. Failed predictions create suspicion and potentially expose you as a fraud.
+ 
+For example:
+ 
+“The merchant’s ships will return before winter.”
+ 
+You could:
+ 
+* Bribe the harbourmaster to prioritise them
+* Hire faster sailors
+* Sabotage a competing merchant
+* Change the prediction through forged records
+* Take the risk and do nothing
+ 
+Your prediction therefore becomes a mission you must engineer.
+ 
+Progression
+ 
+You move through increasingly powerful positions:
+ 
+* Street fortune teller
+* Private oracle
+* Merchant adviser
+* Royal court prophet
+* Religious institution
+* International network of influence
+ 
+You unlock:

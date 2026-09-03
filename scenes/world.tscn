@@ -1,0 +1,214 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
+[ext_resource type="Texture2D" path="res://art/player.svg" id="3_ptex"]
+[ext_resource type="Texture2D" path="res://art/oracle.svg" id="4_oracle"]
+[ext_resource type="Texture2D" path="res://art/stall.svg" id="5_stall"]
+[ext_resource type="Texture2D" path="res://art/house.svg" id="6_house"]
+[ext_resource type="Texture2D" path="res://art/tree.svg" id="7_tree"]
+[ext_resource type="Texture2D" path="res://art/fountain.svg" id="8_fount"]
+
+[sub_resource type="RectangleShape2D" id="rect_house"]
+size = Vector2(240, 170)
+
+[sub_resource type="CircleShape2D" id="circ_stall"]
+radius = 150.0
+
+[sub_resource type="RectangleShape2D" id="rect_stallblock"]
+size = Vector2(360, 150)
+
+[sub_resource type="CapsuleShape2D" id="cap_player"]
+radius = 15.0
+height = 34.0
+
+[sub_resource type="RectangleShape2D" id="rect_fount"]
+size = Vector2(190, 90)
+
+[node name="World" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_world")
+
+[node name="Ground" type="Polygon2D" parent="."]
+z_index = -20
+color = Color(0.847, 0.725, 0.545, 1)
+polygon = PackedVector2Array(-400, -400, 1800, -400, 1800, 1400, -400, 1400)
+
+[node name="PathV" type="Polygon2D" parent="."]
+z_index = -19
+color = Color(0.788, 0.659, 0.471, 1)
+polygon = PackedVector2Array(630, -400, 770, -400, 770, 1400, 630, 1400)
+
+[node name="PathH" type="Polygon2D" parent="."]
+z_index = -19
+color = Color(0.788, 0.659, 0.471, 1)
+polygon = PackedVector2Array(-400, 430, 1800, 430, 1800, 570, -400, 570)
+
+[node name="House1" type="StaticBody2D" parent="."]
+position = Vector2(240, 180)
+y_sort_enabled = true
+
+[node name="Sprite2D" type="Sprite2D" parent="House1"]
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("6_house")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="House1"]
+position = Vector2(0, 40)
+shape = SubResource("rect_house")
+
+[node name="House2" type="StaticBody2D" parent="."]
+position = Vector2(1160, 180)
+y_sort_enabled = true
+
+[node name="Sprite2D" type="Sprite2D" parent="House2"]
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("6_house")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="House2"]
+position = Vector2(0, 40)
+shape = SubResource("rect_house")
+
+[node name="House3" type="StaticBody2D" parent="."]
+position = Vector2(240, 820)
+y_sort_enabled = true
+
+[node name="Sprite2D" type="Sprite2D" parent="House3"]
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("6_house")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="House3"]
+position = Vector2(0, 40)
+shape = SubResource("rect_house")
+
+[node name="House4" type="StaticBody2D" parent="."]
+position = Vector2(1160, 820)
+y_sort_enabled = true
+
+[node name="Sprite2D" type="Sprite2D" parent="House4"]
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("6_house")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="House4"]
+position = Vector2(0, 40)
+shape = SubResource("rect_house")
+
+[node name="Fountain" type="StaticBody2D" parent="."]
+position = Vector2(700, 540)
+y_sort_enabled = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Fountain"]
+scale = Vector2(2.0, 2.0)
+texture = ExtResource("8_fount")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Fountain"]
+position = Vector2(0, 20)
+shape = SubResource("rect_fount")
+
+[node name="Tree1" type="Sprite2D" parent="."]
+position = Vector2(110, 470)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("7_tree")
+
+[node name="Tree2" type="Sprite2D" parent="."]
+position = Vector2(1290, 470)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("7_tree")
+
+[node name="Tree3" type="Sprite2D" parent="."]
+position = Vector2(110, 790)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("7_tree")
+
+[node name="Tree4" type="Sprite2D" parent="."]
+position = Vector2(1300, 180)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("7_tree")
+
+[node name="Tree5" type="Sprite2D" parent="."]
+position = Vector2(470, 90)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("7_tree")
+
+[node name="Tree6" type="Sprite2D" parent="."]
+position = Vector2(930, 90)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("7_tree")
+
+[node name="Tree7" type="Sprite2D" parent="."]
+position = Vector2(500, 910)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("7_tree")
+
+[node name="Tree8" type="Sprite2D" parent="."]
+position = Vector2(940, 910)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("7_tree")
+
+[node name="OracleStall" type="Area2D" parent="."]
+position = Vector2(700, 250)
+y_sort_enabled = true
+
+[node name="OracleSprite" type="Sprite2D" parent="OracleStall"]
+position = Vector2(0, -66)
+scale = Vector2(1.7, 1.7)
+texture = ExtResource("4_oracle")
+
+[node name="StallSprite" type="Sprite2D" parent="OracleStall"]
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("5_stall")
+
+[node name="AreaCollision" type="CollisionShape2D" parent="OracleStall"]
+position = Vector2(0, 40)
+shape = SubResource("circ_stall")
+
+[node name="Blocker" type="StaticBody2D" parent="OracleStall"]
+position = Vector2(0, 40)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OracleStall/Blocker"]
+shape = SubResource("rect_stallblock")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(700, 770)
+y_sort_enabled = true
+motion_mode = 1
+script = ExtResource("2_player")
+
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+scale = Vector2(1.9, 1.9)
+texture = ExtResource("3_ptex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, 8)
+shape = SubResource("cap_player")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+limit_left = -300
+limit_top = -300
+limit_right = 1700
+limit_bottom = 1400
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="WorldStats" type="Label" parent="UI"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 8.0
+offset_bottom = 34.0
+grow_horizontal = 2
+text = "Rep 20    Susp 0    Gold 50    Customer 1 / 10"
+horizontal_alignment = 1
+
+[node name="InteractHint" type="Label" parent="UI"]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -42.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Press  E  or  Space  —  consult the Oracle"
+horizontal_alignment = 1
