@@ -57,6 +57,13 @@ func _ready() -> void:
 	office._show_tab(&"archive")
 	await get_tree().process_frame
 
+	# pause menu opens and closes without error
+	var pm := office.get_node("PauseMenu")
+	pm.open()
+	await get_tree().process_frame
+	pm.close()
+	await get_tree().process_frame
+
 	print("office_smoke: ", "OK" if ok else "FAIL")
 	GameState.reset()
 	var d := DirAccess.open("user://saves")

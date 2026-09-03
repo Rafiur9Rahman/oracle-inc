@@ -25,6 +25,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 EventBus="*res://autoload/event_bus.gd"
 GameState="*res://autoload/game_state.gd"
 SaveManager="*res://autoload/save_manager.gd"
+Settings="*res://autoload/settings.gd"
 
 [display]
 

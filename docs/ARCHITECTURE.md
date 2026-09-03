@@ -173,6 +173,6 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 5 | Operations + evidence | done |
 | 6 | Resolution breakdown | done |
 | 7 | Investigator chain, Watcher, upgrade, endings | done |
-| 8 | Save/load, settings, menus | — |
+| 8 | Save/load, settings, menus | done |
 | 9 | Visual polish, audio hooks, accessibility | — |
 | 10 | Tests + export | — |

@@ -37,7 +37,8 @@ func _on_continue() -> void:
 	get_tree().change_scene_to_file("res://scenes/office/office.tscn")
 
 func _on_settings() -> void:
-	%SettingsNote.visible = true
+	SettingsScreen.return_to = "res://scenes/main_menu/main_menu.tscn"
+	get_tree().change_scene_to_file("res://scenes/settings/settings_screen.tscn")
 
 func _on_quit() -> void:
 	get_tree().quit()

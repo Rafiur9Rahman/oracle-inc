@@ -65,12 +65,22 @@ func write(slot: StringName, payload: Dictionary) -> bool:
 	f.store_string(text)
 	f.close()
 
+	# temp -> (keep previous as .bak) -> final. If a crash lands between the two
+	# renames, read() falls back to the .bak.
+	var bak_path := final_path + ".bak"
 	if FileAccess.file_exists(final_path):
-		DirAccess.remove_absolute(final_path)
+		if FileAccess.file_exists(bak_path):
+			DirAccess.remove_absolute(bak_path)
+		DirAccess.rename_absolute(final_path, bak_path)
 	var err := DirAccess.rename_absolute(tmp_path, final_path)
 	if err != OK:
+		# put the previous file back
+		if FileAccess.file_exists(bak_path):
+			DirAccess.rename_absolute(bak_path, final_path)
 		save_failed.emit(slot, "rename failed (err %d)" % err)
 		return false
+	if FileAccess.file_exists(bak_path):
+		DirAccess.remove_absolute(bak_path)
 
 	save_written.emit(slot)
 	return true
@@ -89,19 +99,51 @@ func autosave(payload: Dictionary) -> void:
 # --- Read -------------------------------------------------------------
 
 ## Returns the migrated campaign dictionary, or {} if missing/unreadable.
+## Falls back to the .bak if the primary file is corrupt.
 func read(slot: StringName) -> Dictionary:
-	var path := _path(str(slot))
+	var primary := _path(str(slot))
+	var d := _read_file(primary)
+	if not d.is_empty():
+		return d
+	var bak := primary + ".bak"
+	if FileAccess.file_exists(bak):
+		push_warning("SaveManager: %s unreadable; recovering from .bak" % primary)
+		return _read_file(bak)
+	return {}
+
+func _read_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var text := FileAccess.get_file_as_string(path)
 	var parsed: Variant = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
-		push_warning("SaveManager: %s is not valid JSON; ignoring." % path)
+		push_warning("SaveManager: %s is not valid JSON" % path)
 		return {}
 	var wrapped: Dictionary = Serializer.from_primitive(parsed)
-	var save_data: Dictionary = wrapped.get("data", {})
-	var from_version := int(wrapped.get("schema_version", 1))
-	return migrate(save_data, from_version)
+	if not (wrapped.get("data") is Dictionary):
+		return {}
+	return migrate(wrapped["data"], int(wrapped.get("schema_version", 1)))
+
+## Slot summaries for a save/load UI, newest first.
+func list_detailed() -> Array:
+	var rows: Array = []
+	for slot in _slot_files():
+		var raw := _read_file(_path(slot))
+		var camp: Dictionary = raw
+		rows.append({
+			"slot": slot,
+			"modified": FileAccess.get_modified_time(_path(slot)),
+			"week": int(camp.get("week", (camp.get("campaign", {}) as Dictionary).get("week", 0))),
+			"empty": raw.is_empty(),
+		})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["modified"] > b["modified"])
+	return rows
+
+func delete(slot: StringName) -> void:
+	for suffix: String in ["", ".bak", ".tmp"]:
+		var p: String = _path(str(slot)) + suffix
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
 
 ## Entry point for save migrations. Steps a save's `data` payload up one schema
 ## version at a time until it matches the current one.

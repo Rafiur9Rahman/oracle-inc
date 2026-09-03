@@ -10,6 +10,7 @@ const COMPANY_PANEL := preload("res://scenes/company/company_panel.tscn")
 const ARCHIVE_PANEL := preload("res://scenes/archive/archive_panel.tscn")
 const RESOLUTION_DIALOG := preload("res://scenes/resolution/resolution_dialog.tscn")
 const EVENT_DIALOG := preload("res://scenes/event/event_dialog.tscn")
+const PAUSE_MENU := preload("res://scenes/shared/pause_menu.tscn")
 const PLACEHOLDER_PANEL := preload("res://scenes/shared/placeholder_panel.tscn")
 const TABS: Array[StringName] = [&"appointments", &"prophecies", &"city", &"company", &"archive"]
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	AppointmentSystem.open_week(GameState.campaign)
 	add_child(RESOLUTION_DIALOG.instantiate())
 	add_child(EVENT_DIALOG.instantiate())
+	add_child(PAUSE_MENU.instantiate())
 
 	for t in TABS:
 		_tab_button(t).pressed.connect(_show_tab.bind(t))
