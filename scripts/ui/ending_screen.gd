@@ -20,6 +20,7 @@ func _ready() -> void:
 
 	%MenuButton.pressed.connect(_to_menu)
 	%NewGameButton.pressed.connect(_new_game)
+	Fx.fade_in(self)
 	%MenuButton.grab_focus()
 
 func _to_menu() -> void:

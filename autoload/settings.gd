@@ -32,6 +32,7 @@ func set_reduced_motion(v: bool) -> void:
 func set_high_contrast(v: bool) -> void:
 	high_contrast = v
 	save_to_disk()
+	_apply_high_contrast()
 	high_contrast_changed.emit(v)
 
 func set_interface_scale(v: float) -> void:
@@ -90,8 +91,24 @@ func save_to_disk() -> void:
 func apply() -> void:
 	_apply_scale()
 	_apply_window()
+	_apply_high_contrast()
 	EventBus.reduced_motion_changed.emit(reduced_motion)
 	high_contrast_changed.emit(high_contrast)
+
+## High contrast: brighter body/muted text and heavier interactive outlines.
+## Mutates the shared project theme; a screen already on-screen picks it up on
+## its next rebuild.
+func _apply_high_contrast() -> void:
+	var theme := load("res://data/theme/oracle_theme.tres") as Theme
+	if theme == null:
+		return
+	theme.set_color(&"font_color", &"Label",
+		Color(0.95, 0.92, 0.85) if high_contrast else Color(0.8471, 0.7882, 0.6471))
+	theme.set_color(&"font_color", &"Muted",
+		Color(0.86, 0.8, 0.66) if high_contrast else Color(0.6118, 0.5373, 0.3961))
+	var focus := theme.get_stylebox(&"focus", &"Button") as StyleBoxFlat
+	if focus != null:
+		focus.set_border_width_all(3 if high_contrast else 2)
 
 func _apply_scale() -> void:
 	var w := get_window()

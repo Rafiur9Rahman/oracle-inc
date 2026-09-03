@@ -36,7 +36,7 @@ func _add_entry(p: ProphecyInstance) -> void:
 	col.add_child(sentence)
 
 	var verdict := Label.new()
-	verdict.text = "%s   ·   week %d" % [String(p.report.get("verdict", "")).to_upper(), p.due_week]
+	verdict.text = "%s   ·   week %d" % [ResolutionReport.verdict_label(StringName(p.report.get("verdict", ""))), p.due_week]
 	verdict.add_theme_color_override("font_color", Color(0.8392, 0.6588, 0.2941))
 	col.add_child(verdict)
 

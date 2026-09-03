@@ -6,6 +6,14 @@ extends RefCounted
 
 const VERDICTS := [&"exact", &"interpretive", &"partial", &"fail", &"exposed"]
 
+## Colour + symbol, so a verdict never reads by colour alone (design doc §15).
+const VERDICT_ICON := {
+	&"exact": "✦", &"interpretive": "❈", &"partial": "◑", &"fail": "✕", &"exposed": "‼",
+}
+
+static func verdict_label(verdict: StringName) -> String:
+	return "%s  %s" % [VERDICT_ICON.get(verdict, "•"), String(verdict).to_upper()]
+
 var prophecy_id: StringName = &""
 var base_probability: float = 0.0
 ## Ordered. Each: {"label": String, "delta": float, "running": float}

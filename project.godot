@@ -26,6 +26,8 @@ EventBus="*res://autoload/event_bus.gd"
 GameState="*res://autoload/game_state.gd"
 SaveManager="*res://autoload/save_manager.gd"
 Settings="*res://autoload/settings.gd"
+Fx="*res://autoload/fx.gd"
+AudioManager="*res://autoload/audio_manager.gd"
 
 [display]
 

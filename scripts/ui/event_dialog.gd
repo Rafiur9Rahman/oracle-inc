@@ -26,6 +26,7 @@ func _show(event_id: StringName) -> void:
 		b.pressed.connect(_choose.bind(event_id, StringName(ch.get("id", ""))))
 		%Choices.add_child(b)
 	%Root.show()
+	Fx.fade_in(%Root, 0.2)
 	if %Choices.get_child_count() > 0:
 		%Choices.get_child(0).grab_focus()
 

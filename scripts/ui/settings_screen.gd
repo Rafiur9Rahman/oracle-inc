@@ -25,6 +25,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file(return_to))
 
 	_build_rebinds()
+	Fx.fade_in(self)
 	%BackButton.grab_focus()
 
 func _update_scale_label(v: float) -> void:

@@ -9,6 +9,7 @@ func _ready() -> void:
 
 	%ContinueButton.disabled = not SaveManager.has_any_save()
 	%SettingsNote.visible = false
+	Fx.fade_in(self)
 	%NewGameButton.grab_focus()
 
 func _on_new_game() -> void:

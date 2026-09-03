@@ -41,6 +41,7 @@ func _ready() -> void:
 
 	_show_tab(&"appointments")
 	_refresh_chrome()
+	Fx.fade_in(self, 0.2)
 	_tab_button(&"appointments").grab_focus()
 
 func _tab_button(t: StringName) -> Button:

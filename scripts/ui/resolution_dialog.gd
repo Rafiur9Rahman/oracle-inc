@@ -50,7 +50,7 @@ func _show(prophecy_id: StringName, report: Dictionary) -> void:
 	%Roll.text = "The dice fell at %d against a %d%% chance." % [roll, final_p]
 
 	var verdict := StringName(report.get("verdict", "fail"))
-	%Verdict.text = String(verdict).to_upper()
+	%Verdict.text = ResolutionReport.verdict_label(verdict)
 	%Verdict.add_theme_color_override("font_color", VERDICT_COLOUR.get(verdict, Color.WHITE))
 
 	%Deltas.text = "Credibility %+d      Suspicion %+d      Coin %+d      Insight %+d" % [
@@ -59,6 +59,8 @@ func _show(prophecy_id: StringName, report: Dictionary) -> void:
 	]
 
 	%Root.show()
+	Fx.fade_in(%Root, 0.18)
+	Fx.pulse(%Verdict, 1.08)
 	%ContinueButton.grab_focus()
 
 func _find(prophecy_id: StringName) -> ProphecyInstance:

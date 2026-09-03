@@ -174,5 +174,5 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 6 | Resolution breakdown | done |
 | 7 | Investigator chain, Watcher, upgrade, endings | done |
 | 8 | Save/load, settings, menus | done |
-| 9 | Visual polish, audio hooks, accessibility | — |
+| 9 | Visual polish, audio hooks, accessibility | done |
 | 10 | Tests + export | — |

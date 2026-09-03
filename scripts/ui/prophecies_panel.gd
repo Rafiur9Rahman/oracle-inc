@@ -69,7 +69,7 @@ func _add_prophecy_row(p: ProphecyInstance) -> void:
 
 	if not p.report.is_empty():
 		var verdict := Label.new()
-		verdict.text = "Verdict: %s" % String(p.report.get("verdict", "")).to_upper()
+		verdict.text = "Verdict: %s" % ResolutionReport.verdict_label(StringName(p.report.get("verdict", "")))
 		verdict.add_theme_color_override("font_color", Color(0.8392, 0.6588, 0.2941))
 		col.add_child(verdict)
 
