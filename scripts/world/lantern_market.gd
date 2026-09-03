@@ -9,6 +9,7 @@ const ROWS := 16
 
 const DOOR := preload("res://scenes/world/door.tscn")
 const INTER := preload("res://scenes/world/interactable.tscn")
+const INFORMANT := preload("res://scenes/npcs/informant.tscn")
 
 const A_COBBLE := Vector2i(0, 0)
 const A_COBBLE_ALT := Vector2i(1, 0)
@@ -26,6 +27,14 @@ var _solid: Dictionary = {}
 
 ## The 4-wide gap in the bottom wall that leads back to the shop.
 const GAP := [11, 12, 13, 14]
+
+## Home cells for the ambient street NPCs (MarketNpcSystem). Each must be open
+## cobbles — see _lay_out() for what is solid.
+const AMBIENT_HOMES := [Vector2i(8, 10), Vector2i(16, 7), Vector2i(20, 11)]
+
+## Where the street informant loiters (M15b). Open cobbles against the east edge,
+## reachable straight up column 23 from the open street.
+const INFORMANT_CELL := Vector2i(23, 11)
 
 func _ready() -> void:
 	_lay_out()
@@ -99,6 +108,16 @@ func _furnish() -> void:
 
 	_spawn(Vector2(gap_x, (ROWS - 4) * T + T * 0.5), &"from_shop", "up")
 	_spawn(Vector2(12 * T, 9 * T), &"start", "down")
+
+	for i in AMBIENT_HOMES.size():
+		var m := Marker2D.new()
+		m.name = "ambient_%d" % i
+		m.position = Vector2(AMBIENT_HOMES[i]) * T + Vector2(T, T) * 0.5
+		$AmbientSpawns.add_child(m)
+
+	var informant := INFORMANT.instantiate()
+	informant.position = Vector2(INFORMANT_CELL) * T + Vector2(T, T) * 0.5
+	add_child(informant)
 
 func _examine(pos: Vector2, label: String, body: String) -> void:
 	var i := INTER.instantiate()

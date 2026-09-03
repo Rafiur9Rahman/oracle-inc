@@ -15,6 +15,13 @@ systems. Names are past-tense facts.
 | `resources_changed` | `snapshot: Dictionary` | `Campaign.spend` / `Campaign.grant` / `TimeSystem._begin_week` | `top_bar`; later HUD widgets | coin / insight / action_points / credibility / suspicion changed |
 | `appointments_changed` | — | `AppointmentSystem` (accept/reject/postpone) | `office` (tab count), `appointments_panel` (rebuild) | The player decided on a client |
 | `reduced_motion_changed` | `enabled: bool` | settings screen (M9) | every screen running transitions | Accessibility toggle flipped |
+| `informant_requested` | — | `Informant.interact` (M15b) | `game_root` (mounts the informant panel) | Player spoke to the street informant |
+| `informant_intel_bought` | `prophecy_id: StringName` | `InformantSystem.buy_intel` (M15b) | `informant_panel`, `prophecies_panel` (rebuild) | A prophecy dossier was purchased |
+
+> The table above is not exhaustive — the M11+ exploration/NPC signals are
+> documented inline in `autoload/event_bus.gd`. `informant_requested` is a
+> command-style signal (like `ledger_requested` / `build_prophecy_requested`):
+> the UI shell, not a system, consumes it, and it changes no simulation rules.
 
 ## Conventions
 

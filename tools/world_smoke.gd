@@ -35,6 +35,8 @@ func _ready() -> void:
 	await _test_ledger()
 	await _test_client_arrives()
 	await _test_market_round_trip()
+	await _test_market_ambient()
+	await _test_informant()
 	await _test_door_and_rest()
 
 	print("world_smoke: ", "OK" if ok else "FAIL")
@@ -172,6 +174,93 @@ func _test_market_round_trip() -> void:
 	await _frames(70)
 	if ExplorationSystem.current_location != &"oracle_shop":
 		_fail("market gap door did not lead back to the shop (loc=%s)" % ExplorationSystem.current_location)
+
+func _test_market_ambient() -> void:
+	# M15a: the Lantern Market is populated with strolling ambient NPCs that keep
+	# to the walkable street and never wall off the player.
+	_player.teleport(Vector2(168, 214), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"lantern_market":
+		_fail("could not reach the market for the ambient-NPC check")
+		return
+	var market: Node = _root.get_node("Stage/World").get_child(0)
+	var crowd: Array = market.get_children().filter(func(n: Node) -> bool: return n is AmbientNpc)
+	if crowd.size() != 3:
+		_fail("market did not spawn 3 ambient NPCs (got %d)" % crowd.size())
+		return
+	for step in 180:
+		await get_tree().process_frame
+		for n: Node2D in crowd:
+			if not market.is_walkable(market.cell_of(n.global_position)):
+				_fail("ambient NPC left the walkable street at %s" % market.cell_of(n.global_position))
+				return
+	# the player can still push through where an NPC stands (NPCs are on layer 16)
+	var npc: Node2D = crowd[0]
+	_player.teleport(npc.global_position + Vector2(0, 10), &"up")
+	var y0 := _player.global_position.y
+	Input.action_press(&"move_up")
+	await _frames(40)
+	Input.action_release(&"move_up")
+	if _player.global_position.y > y0 - 4.0:
+		_fail("an ambient NPC blocked the player")
+	# leave via the gap so the next test starts from the shop
+	_player.teleport(Vector2(200, 232), &"down")
+	await _frames(70)
+
+func _test_informant() -> void:
+	# M15b: into the market, seal a prophecy, buy its dossier from the informant.
+	_player.teleport(Vector2(168, 214), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"lantern_market":
+		_fail("could not reach the market for the informant check")
+		return
+	var market: Node = _root.get_node("Stage/World").get_child(0)
+	var informant: Node = null
+	for ch in market.get_children():
+		if ch is Informant:
+			informant = ch
+	if informant == null:
+		_fail("the informant did not spawn in the market")
+		return
+
+	# something to buy intel about
+	GameState.campaign.company.coin = 50
+	var tmpl: StringName = ProphecyBuilder.templates_for(&"mara_venn")[0]
+	var draft := ProphecyBuilder.new_draft(tmpl, &"mara_venn", GameState.campaign.week)
+	draft.deadline_id = ContentDB.template(tmpl).permitted_deadlines[0]
+	draft.confidence_id = &"omen"
+	ProphecyBuilder.seal(GameState.campaign, draft)
+	var pid: StringName = GameState.campaign.prophecies[-1].id
+
+	_player.teleport(informant.global_position + Vector2(0, 12), &"up")
+	await _frames(6)
+	var t: Node = _player.current_target()
+	if t == null or not t.has_method("interact"):
+		_fail("probe did not find the informant")
+		return
+	t.interact()
+	await _frames(6)
+	if not ExplorationSystem.held_tags().has(&"menu"):
+		_fail("talking to the informant did not lock movement")
+	var panel := _root.get_node_or_null("InformantPanel")
+	if panel == null:
+		_fail("informant panel not mounted")
+		return
+	var buys: Array = panel.find_children("", "Button", true, false).filter(
+		func(b: Button) -> bool: return b.text.begins_with("Buy"))
+	if buys.is_empty():
+		_fail("informant panel offered no dossier to buy")
+	else:
+		buys[0].pressed.emit()
+		await _frames(4)
+		if not InformantSystem.has_dossier(GameState.campaign, pid):
+			_fail("buying from the informant did not record the dossier")
+	panel.close()
+	await _frames(4)
+	if ExplorationSystem.is_locked():
+		_fail("closing the informant panel left movement locked")
+	_player.teleport(Vector2(200, 232), &"down")
+	await _frames(70)
 
 func _test_door_and_rest() -> void:
 	# into the back room, rest at the bed, phase advances

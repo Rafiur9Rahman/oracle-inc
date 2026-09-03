@@ -7,6 +7,7 @@ const PLAYER := preload("res://scenes/player/player.tscn")
 const LEDGER_OVERLAY := preload("res://scenes/shared/ledger_overlay.tscn")
 const RESOLUTION_DIALOG := preload("res://scenes/resolution/resolution_dialog.tscn")
 const EVENT_DIALOG := preload("res://scenes/event/event_dialog.tscn")
+const INFORMANT_PANEL := preload("res://scenes/dialogue/informant_panel.tscn")
 const START_LOCATION := &"oracle_shop"
 const LOCATIONS := {
 	&"oracle_shop": "res://scenes/locations/oracle_shop.tscn",
@@ -17,6 +18,7 @@ const LOCATIONS := {
 var _player: CharacterBody2D
 var _room: Room
 var _ledger: CanvasLayer = null
+var _informant_panel: CanvasLayer = null
 
 func _ready() -> void:
 	if GameState.campaign == null:
@@ -29,6 +31,7 @@ func _ready() -> void:
 
 	EventBus.door_entered.connect(_on_door)
 	EventBus.ledger_requested.connect(_open_ledger)
+	EventBus.informant_requested.connect(_open_informant)
 	EventBus.build_prophecy_requested.connect(_open_builder)
 	EventBus.rest_requested.connect(_on_rest)
 	EventBus.scenario_ended.connect(_on_scenario_ended)
@@ -77,6 +80,7 @@ func _load_location(location_id: StringName, spawn_id: StringName) -> void:
 	cam.force_update_scroll()
 	ExplorationSystem.set_location(location_id)
 	NPCScheduleSystem.populate(GameState.campaign, _room)
+	MarketNpcSystem.populate(GameState.campaign, _room)
 
 func _on_door(location_id: StringName, spawn_id: StringName, _facing: StringName) -> void:
 	if ExplorationSystem.held_tags().has(&"transition"):
@@ -108,6 +112,13 @@ func _ensure_ledger() -> void:
 	_ledger = LEDGER_OVERLAY.instantiate()
 	add_child(_ledger)
 	_ledger.tree_exited.connect(func() -> void: _ledger = null)
+
+func _open_informant() -> void:
+	if _informant_panel != null and is_instance_valid(_informant_panel):
+		return
+	_informant_panel = INFORMANT_PANEL.instantiate()
+	add_child(_informant_panel)
+	_informant_panel.tree_exited.connect(func() -> void: _informant_panel = null)
 
 func _on_rest() -> void:
 	if ExplorationSystem.is_locked() or GameState.campaign.ended:

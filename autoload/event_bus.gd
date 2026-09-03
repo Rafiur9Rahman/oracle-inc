@@ -84,3 +84,9 @@ signal dialogue_dismissed
 signal client_arrived(client_id: StringName)
 signal client_departed(client_id: StringName)
 signal client_state_changed(client_id: StringName, state: StringName)
+
+# --- Informant (Informant / InformantSystem, M15b) -------------------
+## The player spoke to the street informant. game_root mounts the informant panel.
+signal informant_requested
+## A prophecy dossier was bought — its hidden reading is now visible in the ledger.
+signal informant_intel_bought(prophecy_id: StringName)

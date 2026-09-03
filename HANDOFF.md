@@ -4,7 +4,7 @@ _Last updated: 2026-09-03_
 
 ## Where we are
 
-**Milestones M0–M14 complete, committed, and pushed.**
+**Milestones M0–M14 complete, committed, and pushed. M15a + M15b complete, NOT yet committed.**
 Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master` · HEAD = `M14: the Lantern Market`.
 
 - **M0–M10** — the full deterministic simulation backend (menu-driven originally,
@@ -21,9 +21,26 @@ Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master`
 - **M14** — the Lantern Market: a second walkable tiled location outside the
   shop, same nav standard, reached through the front door and back. Three
   examine-interactables plant story hooks (missing archivist, permit hearings).
+- **M15a** — ambient street life: `AmbientNpc` (IDLE↔WALKING wander FSM, local
+  RNG, walls-only collision, no save state) spawned into the Lantern Market by
+  `MarketNpcSystem`; `Room.is_walkable()`; nearest-facing interaction pick
+  (`Player.nearest_interactable`, replaces first-overlap).
+- **M15b** — the street informant: a nameless `Informant` (Area2D) fixed in the
+  Lantern Market sells a **prophecy dossier** (`InformantSystem`, `INTEL_COST`
+  coin, one per prophecy, stored in `flags["dossiers"]`). `informant_panel`
+  overlay lists eligible (sealed, unresolved) prophecies with buy buttons;
+  `prophecies_panel` then shows a Difficulty/Exposure/odds block for bought
+  prophecies. Not Orso — he stays a scheduled client. See `docs/ARCHITECTURE.md`
+  §§"Ambient street life (M15a)" / "The street informant + prophecy dossiers".
 
-**Test status:** 17 headless suites green (`res://tests/run_all.tscn`) +
-`res://tools/world_smoke.tscn` green.
+**Test status:** 18 headless suites green (`res://tests/run_all.tscn` — new
+`test_informant.gd`; M15a adds 2 cases to `test_navigation`) +
+`res://tools/world_smoke.tscn` green (adds `_test_market_ambient`,
+`_test_informant`).
+
+> **Gotcha:** new `class_name` scripts aren't visible to headless
+> `run_all.tscn` until the class cache is rebuilt. After adding one, run
+> `"$GODOT" --headless --editor --quit-after 200` once before the tests.
 
 ## Character art — DONE
 
@@ -51,19 +68,28 @@ and shouldn't be imported directly. Options discussed:
 **The user said "wait, don't do anything yet" on this.** Do not touch the
 environment art or start an art pass until they choose.
 
-## Candidate next work (M15) — not started
+## Open follow-ups (not blocking)
 
-Populate the Lantern Market: a lightweight ambient NPC (standing/wandering,
-distinct from the appointment-driven `ClientActor`) and an informant who trades
-a rumour for a lead — the first wiring of the world into the intel side of the
-loop. Confirm scope with the user before building.
+- **Ambient NPC placeholder art** — three tinted Mara sheets read as "three
+  Maras". Concept-art request logged: 1–2 generic townsfolk walkcycles + the
+  cloaked informant, to `Oracle inc concept art/NPC_ASSET_NOTES_v01.md` spec.
+  Drop-in via a `SHEETS`-style map when they land.
+- **Dossier odds are live, not snapshotted** — the block recomputes
+  `ProphecySystem.estimate` each time the tab is drawn, so buying "the word"
+  and then running an operation shows the new odds for free. If that reads as
+  too generous, snapshot the reading into `flags["dossiers"]` at buy time.
+- **Code-health #4/#5** from the M15 pre-review are still open (defensive
+  nav-cell clear on despawn; `ClientActor._greeting` dead ternary + hardcoded
+  Mara line). Neither was in M15 scope.
+- Captain Orso Vale's loyal-informant-vs-smuggler arc (design doc §Characters)
+  is untouched — a later dedicated milestone, not this nameless street contact.
 
 ## How to work here
 
-- **Stop for review after each milestone.** State goal + acceptance criteria,
-  implement the smallest slice, run the existing tests + new movement/nav
-  tests, report what changed, then stop. (The earlier "keep going after each
-  step" was overridden by the M11–M13 brief.)
+- **Stop for review after each milestone** — *except* the user explicitly
+  authorised running M15a → M15b back to back without a sign-off gate between
+  them. Still: state goal + acceptance criteria, smallest slice, run all tests,
+  report what changed.
 - **Do not** restart the project, replace the architecture, or discard the
   prophecy / operation / evidence / event / ending / settings / save / testing
   systems. The M0–M10 simulation stays as the backend, untouched.
@@ -82,8 +108,9 @@ Godot 4.7.2 is not on PATH:
 ```sh
 GODOT=~/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe
 "$GODOT" --headless --import                       # after adding/changing assets
-"$GODOT" --headless res://tests/run_all.tscn        # 17 suites, exit 0 = pass
-"$GODOT" --headless res://tools/world_smoke.tscn    # movement / doors / clients
+"$GODOT" --headless --editor --quit-after 200      # after adding a new class_name (rebuilds the class cache)
+"$GODOT" --headless res://tests/run_all.tscn        # 18 suites, exit 0 = pass
+"$GODOT" --headless res://tools/world_smoke.tscn    # movement / doors / clients / informant
 "$GODOT" res://tools/shot.tscn                      # windowed shop+market screenshots -> user://
 ```
 
@@ -104,6 +131,8 @@ router should auto-load the relevant Godot skills when you start a task.
 | Player | `scripts/player/player.gd` + `scenes/player/player.tscn` |
 | Rooms | `scripts/world/room.gd` (nav), `oracle_shop.gd`, `back_room.gd`, `lantern_market.gd` |
 | Client FSM | `scripts/world/client_actor.gd`, `scripts/systems/npc_schedule_system.gd` |
+| Ambient NPCs | `scripts/world/ambient_npc.gd`, `scripts/systems/market_npc_system.gd` |
+| Informant | `scripts/world/informant.gd`, `scripts/systems/informant_system.gd`, `scripts/ui/informant_panel.gd` |
 | Movement lock | `scripts/systems/exploration_system.gd` (static lock stack) |
 | Ledger overlay | `scripts/ui/ledger_overlay.gd` + `scenes/shared/ledger_overlay.tscn` |
 | Interactables / doors | `scripts/world/interactable.gd`, `door.gd` |

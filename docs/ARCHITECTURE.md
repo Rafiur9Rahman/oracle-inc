@@ -186,6 +186,8 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 12 | Walkable oracle shop + ledger overlay | done |
 | 13 | Client lifecycle (Mara Venn end to end) | done |
 | 14 | The Lantern Market — second walkable location | done |
+| 15a | Ambient street life + nearest-facing interaction pick | done |
+| 15b | The street informant + prophecy dossiers | done |
 
 ## Exploration layer (M11)
 
@@ -233,7 +235,7 @@ The M0–M10 simulation is untouched. On top of it:
   map (buildings along the top, three market stalls, lamp posts and planters, a
   4-wide gap in the bottom wall for the shop entrance), per-cell wall collision,
   `AStarGrid2D` nav, named `SpawnPoint`s. `bounds` is 416×256 so the camera
-  scrolls. No NPCs yet — ambient townsfolk and the informant are M15.
+  scrolls. Ambient townsfolk arrive in M15a (below); the informant in M15b.
 - **`art/tiles/street_atlas.svg`** + **`data/tilesets/street_tileset.tres`** —
   placeholder exterior tileset, same 4×3 / 16px layout convention as the shop
   atlas (cobbles, building face/cap, stall counter, crate, barrel, lamp,
@@ -248,3 +250,73 @@ The M0–M10 simulation is untouched. On top of it:
 - Tests: `test_navigation` gains a market case (route around a stall);
   `world_smoke` gains `_test_market_round_trip` (shop → market → read the
   notice board → back to the shop).
+
+## Ambient street life (M15a)
+
+- **`scripts/world/ambient_npc.gd`** + **`scenes/npcs/ambient_npc.tscn`**
+  (`AmbientNpc`, `extends CharacterBody2D`) — a nameless market-goer. Two-state
+  FSM (IDLE ↔ WALKING): idle a random `IDLE_MIN..IDLE_MAX` seconds, then stroll
+  to a random walkable cell within `WANDER_RADIUS` of a home anchor, following an
+  `AStarGrid2D` path via `Room.nav_path`. Collision layer 16 / mask 1 — walls
+  only, never blocks the player (same contract as `ClientActor`). Not
+  interactable, holds **no** campaign state.
+  - **Determinism:** wander draws from a *local* `RandomNumberGenerator` seeded
+    in `setup()` (`MarketNpcSystem._seed_for`), never `campaign.rng` — the sim's
+    determinism contract must not depend on background-NPC step counts.
+  - Placeholder art: tints the Mara sheet (low saturation, varied value) like
+    `ClientActor`'s unmapped-client fallback. Generic-townsfolk walkcycles are a
+    concept-art request (see `Oracle inc concept art/NPC_ASSET_NOTES_v01.md`).
+- **`scripts/systems/market_npc_system.gd`** (`MarketNpcSystem`) — the
+  market-side parallel to `NPCScheduleSystem`. `populate(campaign, room)` is
+  called from `game_root._load_location` for every location; it no-ops unless
+  `room.location_id == &"lantern_market"`, then instances one `AmbientNpc` per
+  marker under the room's `AmbientSpawns` node. Idempotent (bails if the room
+  already holds an `AmbientNpc`). Ambient NPCs are **not** saved — a load simply
+  rebuilds the roster from `lantern_market.gd`'s `AMBIENT_HOMES`.
+- **`Room.is_walkable(cell)`** — new helper: inside the nav region and not solid
+  (static + temp). Used by the wander target picker.
+- **Nearest-facing interaction pick** — `Player.nearest_interactable(probe_pos,
+  areas)` (static, pure) replaces `_refresh_target`'s first-overlap scan: of the
+  interactables overlapping the probe, the one closest to the probe point wins,
+  so clustered objects (informant + examinables, M15b) disambiguate by where the
+  player is looking. `player.gd` gains `class_name Player`.
+- Tests: `test_navigation` gains `_interaction_pick_prefers_the_nearest` (pure)
+  and `_ambient_npcs_wander_and_stay_walkable` (spawns the crowd, 600 physics
+  frames, asserts every NPC stays on a walkable cell and at least one strolls,
+  and that re-`populate` does not duplicate). `world_smoke` gains
+  `_test_market_ambient` (crowd present, stays on the street, never walls off
+  the player).
+
+## The street informant + prophecy dossiers (M15b)
+
+The first wiring of the walkable world into the prophecy/intel loop.
+
+- **`scripts/world/informant.gd`** + **`scenes/npcs/informant.tscn`**
+  (`Informant`, `extends Area2D`, layer 4) — a nameless cloaked informant fixed
+  at `lantern_market.gd`'s `INFORMANT_CELL`. `get_prompt()` / `interact()` like
+  any `Interactable`; `interact()` just emits `EventBus.informant_requested`.
+  **Deliberately not Captain Orso Vale** — he is a scheduled *client* in
+  `data/scenario/lantern_market.tres` (weeks 2/3/6) and cannot also stand here.
+- **`scripts/systems/informant_system.gd`** (`InformantSystem`) — pure logic on a
+  `Campaign`. `eligible_prophecies` = sealed + unresolved. `can_buy` /
+  `buy_intel(campaign, prophecy_id)` spend `INTEL_COST` coin (named const) via
+  `campaign.spend`, append the id to `flags["dossiers"]` (a plain string list,
+  save-native), and emit `informant_intel_bought`. One dossier per prophecy.
+- **`scripts/ui/informant_panel.gd`** + **`scenes/dialogue/informant_panel.tscn`**
+  — a `CanvasLayer` overlay (parchment, like `event_dialog`) that holds a
+  `&"menu"` movement lock while open and frees it on close/Esc. Lists the
+  eligible prophecies with a per-row "Buy the word (N coin)" button (disabled +
+  tooltip when `can_buy` fails); rebuilds on `informant_intel_bought` /
+  `resources_changed`. `game_root` mounts it on `informant_requested`, tracked in
+  `_informant_panel` the same way as `_ledger`.
+- **Dossier readout** — `prophecies_panel.gd._add_dossier` renders, for a
+  prophecy in `flags["dossiers"]`, a violet block under the row: Difficulty band
+  + Exposure band (from `ProphecyBuilder.reading`, so the banding matches the
+  builder) + live `ProphecySystem.estimate` odds. This is data the Prophecies
+  tab otherwise drops after sealing; the pre-seal builder reading is unchanged.
+- **Signals** — `EventBus.informant_requested` (command, mirrors
+  `ledger_requested`) and `informant_intel_bought(prophecy_id)` (fact).
+- Tests: `test_informant.gd` (new, in `run_all` — eligibility, cost,
+  once-per-prophecy, broke, resolved-excluded, save round-trip); `world_smoke`
+  gains `_test_informant` (seal → talk → panel locks → buy → dossier recorded →
+  close unlocks).

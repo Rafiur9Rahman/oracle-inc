@@ -17,3 +17,5 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Spawns" type="Node2D" parent="."]
+
+[node name="AmbientSpawns" type="Node2D" parent="."]

@@ -7,6 +7,7 @@ func _ready() -> void:
 	EventBus.appointments_changed.connect(_rebuild)
 	EventBus.phase_advanced.connect(func(_w: int, _p: int) -> void: _rebuild())
 	EventBus.prophecy_resolved.connect(func(_id: StringName, _r: Dictionary) -> void: _rebuild())
+	EventBus.informant_intel_bought.connect(func(_id: StringName) -> void: _rebuild())
 	_rebuild()
 
 func _rebuild() -> void:
@@ -72,5 +73,32 @@ func _add_prophecy_row(p: ProphecyInstance) -> void:
 		verdict.text = "Verdict: %s" % ResolutionReport.verdict_label(StringName(p.report.get("verdict", "")))
 		verdict.add_theme_color_override("font_color", Color(0.8392, 0.6588, 0.2941))
 		col.add_child(verdict)
+	elif InformantSystem.has_dossier(GameState.campaign, p.id):
+		_add_dossier(col, p)
 
 	%List.add_child(frame)
+
+## The informant's dossier: the reading the ledger otherwise drops after sealing —
+## Difficulty and Exposure as bands (never raw decimals, §15), plus the current
+## odds. Only shown for a prophecy the player has paid the informant for.
+func _add_dossier(col: VBoxContainer, p: ProphecyInstance) -> void:
+	var world := GameState.campaign.world_view()
+	var bands := {}
+	for r in ProphecyBuilder.reading(p, world):
+		bands[r["name"]] = r["band"]
+	var odds := int(round(ProphecySystem.estimate(p, world) * 100.0))
+
+	col.add_child(HSeparator.new())
+	var head := Label.new()
+	head.text = "The word around town"
+	head.add_theme_color_override("font_color", Color(0.5647, 0.4392, 0.7))
+	head.add_theme_font_size_override("font_size", 13)
+	col.add_child(head)
+
+	var body := Label.new()
+	body.text = "Difficulty %s   ·   Exposure %s   ·   odds now ≈ %d%%" % [
+		bands.get("Difficulty", "?"), bands.get("Exposure risk", "?"), odds,
+	]
+	body.add_theme_color_override("font_color", Color(0.5647, 0.4392, 0.7))
+	body.add_theme_font_size_override("font_size", 13)
+	col.add_child(body)

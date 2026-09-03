@@ -45,6 +45,12 @@ func set_temp_solid(c: Vector2i, solid: bool) -> void:
 	if _astar.region.size != Vector2i.ZERO and _astar.is_in_boundsv(c):
 		_astar.set_point_solid(c, solid)
 
+## True if `c` is inside the nav region and currently free (static + temp solids).
+func is_walkable(c: Vector2i) -> bool:
+	return (_astar.region.size != Vector2i.ZERO
+		and _astar.is_in_boundsv(c)
+		and not _astar.is_point_solid(c))
+
 func register_seats(cells: Array) -> void:
 	_seats.assign(cells)
 

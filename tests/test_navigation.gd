@@ -11,6 +11,8 @@ func run() -> Array[String]:
 	_seat_take_and_release()
 	await _room_nav_routes_around_the_desk()
 	await _market_nav_routes_around_a_stall()
+	_interaction_pick_prefers_the_nearest()
+	await _ambient_npcs_wander_and_stay_walkable()
 	return failures
 
 func _check(cond: bool, msg: String) -> void:
@@ -88,3 +90,58 @@ func _market_nav_routes_around_a_stall() -> void:
 		_check(not stall.has_point(pt), "route passes through the stall at %s" % pt)
 	room.queue_free()
 	await Engine.get_main_loop().process_frame
+
+func _interaction_pick_prefers_the_nearest() -> void:
+	# M15a: the probe picks the closest interactable, not the first one it sees.
+	var near := Interactable.new()
+	near.position = Vector2(10, 0)
+	var far := Interactable.new()
+	far.position = Vector2(40, 0)
+	var probe := Vector2(6, 0)
+	_check(Player.nearest_interactable(probe, [far, near]) == near,
+		"nearest_interactable should return the closer object regardless of order")
+	_check(Player.nearest_interactable(probe, [near, far]) == near,
+		"nearest_interactable should be order-independent")
+	_check(Player.nearest_interactable(probe, []) == null,
+		"nearest_interactable of nothing should be null")
+	var plain := Area2D.new()  # no interact() method -> ignored
+	_check(Player.nearest_interactable(probe, [plain]) == null,
+		"nearest_interactable should skip areas with no interact()")
+	near.free()
+	far.free()
+	plain.free()
+
+func _ambient_npcs_wander_and_stay_walkable() -> void:
+	# M15a: MarketNpcSystem spawns the crowd; each NPC strolls but never ends a
+	# frame standing in a wall or off the nav grid.
+	GameState.new_game(4242)
+	var room := load("res://scenes/locations/lantern_market.tscn").instantiate() as Room
+	Engine.get_main_loop().root.add_child(room)
+	await Engine.get_main_loop().process_frame
+
+	MarketNpcSystem.populate(GameState.campaign, room)
+	var crowd: Array = room.get_children().filter(func(n: Node) -> bool: return n is AmbientNpc)
+	_check(crowd.size() == 3, "expected 3 ambient NPCs, got %d" % crowd.size())
+
+	MarketNpcSystem.populate(GameState.campaign, room)  # idempotent
+	var after: int = room.get_children().filter(func(n: Node) -> bool: return n is AmbientNpc).size()
+	_check(after == 3, "re-populating a room should not duplicate the crowd (got %d)" % after)
+
+	var starts: Array = crowd.map(func(n: Node2D) -> Vector2: return n.global_position)
+	var moved := false
+	# physics_frame (not process_frame) so sim time advances a fixed 1/60s a step,
+	# regardless of how fast the headless idle loop spins.
+	for step in 600:
+		await Engine.get_main_loop().physics_frame
+		for n: Node2D in crowd:
+			var cell := room.cell_of(n.global_position)
+			_check(room.is_walkable(cell), "an ambient NPC stood on a solid/out-of-bounds cell %s" % cell)
+		for i in crowd.size():
+			if crowd[i].global_position.distance_to(starts[i]) > 10.0:
+				moved = true
+
+	_check(moved, "no ambient NPC strolled anywhere over 600 physics frames")
+
+	room.queue_free()
+	await Engine.get_main_loop().process_frame
+	GameState.reset()

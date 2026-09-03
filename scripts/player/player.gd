@@ -1,3 +1,4 @@
+class_name Player
 extends CharacterBody2D
 ## The Oracle. Free movement with four-direction facing. Frozen whenever
 ## ExplorationSystem holds a lock (dialogue, menu, cutscene, transition).
@@ -50,6 +51,22 @@ func _unhandled_input(event: InputEvent) -> void:
 func current_target() -> Node:
 	return _target
 
+## Of the areas overlapping the probe, the interactable closest to the probe
+## point (which sits just ahead of the player in the facing direction). Static
+## and pure so the pick is unit-testable without a physics frame. Ties break on
+## iteration order, which is stable for a given frame.
+static func nearest_interactable(probe_pos: Vector2, areas: Array) -> Node:
+	var best: Node = null
+	var best_d := INF
+	for a in areas:
+		if not (a is Node2D) or not a.has_method(&"interact"):
+			continue
+		var d := probe_pos.distance_squared_to((a as Node2D).global_position)
+		if d < best_d:
+			best_d = d
+			best = a
+	return best
+
 func teleport(pos: Vector2, face: StringName) -> void:
 	global_position = pos.round()
 	facing = face
@@ -71,11 +88,7 @@ func _apply_frame() -> void:
 	_sprite.frame = int(ROW[facing]) * 3 + col
 
 func _refresh_target() -> void:
-	var best: Node = null
-	for area in _probe.get_overlapping_areas():
-		if area.has_method("interact"):
-			best = area
-			break
+	var best := nearest_interactable(_probe.global_position, _probe.get_overlapping_areas())
 	if best == _target:
 		return
 	_target = best
