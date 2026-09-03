@@ -4,8 +4,8 @@ _Last updated: 2026-09-03_
 
 ## Where we are
 
-**Milestones M0–M14 complete, committed, and pushed. M15a + M15b complete, NOT yet committed.**
-Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master` · HEAD = `M14: the Lantern Market`.
+**Milestones M0–M15 complete and committed. M15 not yet pushed.**
+Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master` · HEAD = `M15: ambient street life + the street informant` (`8b4d6d9`).
 
 - **M0–M10** — the full deterministic simulation backend (menu-driven originally,
   now headless): ContentDB, prophecy scoring + resolution, time/resources,
