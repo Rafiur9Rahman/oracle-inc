@@ -1,0 +1,53 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/dialogue_box.gd" id="1_db"]
+
+[node name="DialogueBox" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_db")
+
+[node name="Frame" type="PanelContainer" parent="."]
+theme_type_variation = &"ParchmentPanel"
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -176.0
+offset_right = -48.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Column" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Speaker" type="Label" parent="Frame/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Speaker"
+theme_override_colors/font_color = Color(0.5451, 0.2196, 0.1922, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Text" type="Label" parent="Frame/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+autowrap_mode = 3
+text = "…"
+theme_override_colors/font_color = Color(0.1608, 0.1451, 0.1686, 1)
+theme_override_font_sizes/font_size = 19
+
+[node name="Hint" type="Label" parent="Frame/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+text = "▾ close"
+theme_override_colors/font_color = Color(0.6118, 0.5373, 0.3961, 1)
+theme_override_font_sizes/font_size = 13

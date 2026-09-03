@@ -34,6 +34,6 @@ func _new_game() -> void:
 	GameState.new_game(int(rng.randi()) | (int(rng.randi()) << 32))
 	if GameState.active:
 		EventBus.game_started.emit(GameState.seed_value)
-		get_tree().change_scene_to_file("res://scenes/office/office.tscn")
+		get_tree().change_scene_to_file("res://scenes/world/game_root.tscn")
 	else:
 		_to_menu()

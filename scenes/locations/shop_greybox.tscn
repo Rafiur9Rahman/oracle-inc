@@ -1,0 +1,92 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room.gd" id="1_room"]
+[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="3_door"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactable.tscn" id="4_int"]
+
+[sub_resource type="RectangleShape2D" id="wall_h"]
+size = Vector2(360, 10)
+
+[sub_resource type="RectangleShape2D" id="wall_v"]
+size = Vector2(10, 240)
+
+[sub_resource type="RectangleShape2D" id="desk"]
+size = Vector2(96, 24)
+
+[node name="ShopGreybox" type="Node2D"]
+script = ExtResource("1_room")
+location_id = &"shop_greybox"
+bounds = Rect2(0, 0, 360, 240)
+
+[node name="WallFrame" type="Polygon2D" parent="."]
+color = Color(0.3, 0.21, 0.14, 1)
+polygon = PackedVector2Array(0, 0, 360, 0, 360, 240, 0, 240)
+
+[node name="Floor" type="Polygon2D" parent="."]
+color = Color(0.235, 0.2, 0.16, 1)
+polygon = PackedVector2Array(8, 8, 352, 8, 352, 232, 8, 232)
+
+[node name="Rug" type="Polygon2D" parent="."]
+position = Vector2(150, 118)
+color = Color(0.29, 0.22, 0.42, 0.5)
+polygon = PackedVector2Array(-46, -18, 46, -18, 46, 18, -46, 18)
+
+[node name="DeskVisual" type="Polygon2D" parent="."]
+position = Vector2(180, 100)
+color = Color(0.42, 0.26, 0.17, 1)
+polygon = PackedVector2Array(-48, -12, 48, -12, 48, 12, -48, 12)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="Walls"]
+position = Vector2(180, 3)
+shape = SubResource("wall_h")
+
+[node name="Bottom" type="CollisionShape2D" parent="Walls"]
+position = Vector2(180, 237)
+shape = SubResource("wall_h")
+
+[node name="Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3, 120)
+shape = SubResource("wall_v")
+
+[node name="Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(357, 120)
+shape = SubResource("wall_v")
+
+[node name="Desk" type="CollisionShape2D" parent="Walls"]
+position = Vector2(180, 100)
+shape = SubResource("desk")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Spawns"]
+position = Vector2(180, 150)
+script = ExtResource("2_spawn")
+facing = "down"
+
+[node name="from_street" type="Marker2D" parent="Spawns"]
+position = Vector2(180, 214)
+script = ExtResource("2_spawn")
+facing = "up"
+
+[node name="ToStreet" parent="." instance=ExtResource("3_door")]
+position = Vector2(180, 230)
+target_location = &"street_greybox"
+target_spawn = &"from_shop"
+enter_facing = &"up"
+
+[node name="Ledger" parent="." instance=ExtResource("4_int")]
+position = Vector2(196, 100)
+prompt = "Read the ledger"
+speaker = "The ledger"
+lines = "A prediction is merely a future insufficiently encouraged.\n\n(The rest of the ledger — and the real screens behind it — arrive in Milestone 12.)"
+
+[node name="Sign" parent="." instance=ExtResource("4_int")]
+position = Vector2(40, 40)
+prompt = "Read the sign"
+speaker = ""
+lines = "FORTUNES — ONE COIN"

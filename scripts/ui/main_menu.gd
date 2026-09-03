@@ -19,7 +19,7 @@ func _on_new_game() -> void:
 		%SettingsNote.visible = true
 		return
 	EventBus.game_started.emit(GameState.seed_value)
-	get_tree().change_scene_to_file("res://scenes/office/office.tscn")
+	get_tree().change_scene_to_file("res://scenes/world/game_root.tscn")
 
 func _on_continue() -> void:
 	var slot := SaveManager.newest_slot()
@@ -35,7 +35,7 @@ func _on_continue() -> void:
 		return
 	GameState.active = true
 	EventBus.game_loaded.emit(slot)
-	get_tree().change_scene_to_file("res://scenes/office/office.tscn")
+	get_tree().change_scene_to_file("res://scenes/world/game_root.tscn")
 
 func _on_settings() -> void:
 	SettingsScreen.return_to = "res://scenes/main_menu/main_menu.tscn"

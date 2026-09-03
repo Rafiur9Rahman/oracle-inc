@@ -1,0 +1,78 @@
+extends Control
+## Hosts the pixel-art world (a 320x180 SubViewport, integer-scaled and centred)
+## and the crisp UI overlay layer. Replaces office.tscn as the post-menu scene.
+
+const BASE := Vector2(320, 180)
+const PLAYER := preload("res://scenes/player/player.tscn")
+const START_LOCATION := &"shop_greybox"
+const LOCATIONS := {
+	&"shop_greybox": "res://scenes/locations/shop_greybox.tscn",
+	&"street_greybox": "res://scenes/locations/street_greybox.tscn",
+}
+
+var _player: CharacterBody2D
+var _room: Room
+
+func _ready() -> void:
+	if GameState.campaign == null:
+		get_tree().change_scene_to_file("res://scenes/main_menu/main_menu.tscn")
+		return
+
+	ExplorationSystem.reset()
+	get_tree().root.size_changed.connect(_fit_stage)
+	EventBus.door_entered.connect(_on_door)
+
+	_player = PLAYER.instantiate()
+	%World.add_child(_player)
+	_load_location(START_LOCATION, &"start")
+	_fit_stage.call_deferred()
+	Fx.fade_in(self, 0.25)
+
+func _fit_stage() -> void:
+	var win := Vector2(get_window().size)
+	var k := maxi(1, mini(int(win.x / BASE.x), int(win.y / BASE.y)))
+	%Stage.stretch_shrink = k
+	%Stage.size = BASE * k
+	%Stage.position = ((win - BASE * k) * 0.5).round()
+
+func _load_location(location_id: StringName, spawn_id: StringName) -> void:
+	if _room != null:
+		_room.queue_free()
+	var scene: PackedScene = load(LOCATIONS[location_id])
+	_room = scene.instantiate()
+	%World.add_child(_room)
+	%World.move_child(_room, 0)  # player stays drawn on top
+
+	var sp := _room.spawn(spawn_id)
+	if sp != null:
+		_player.teleport(sp.global_position, StringName(sp.facing))
+	else:
+		_player.teleport(_room.bounds.get_center(), &"down")
+
+	var cam: Camera2D = _player.get_node(^"Camera2D")
+	cam.limit_left = int(_room.bounds.position.x)
+	cam.limit_top = int(_room.bounds.position.y)
+	cam.limit_right = int(_room.bounds.end.x)
+	cam.limit_bottom = int(_room.bounds.end.y)
+	cam.reset_smoothing()
+	cam.force_update_scroll()
+
+	ExplorationSystem.set_location(location_id)
+
+func _on_door(location_id: StringName, spawn_id: StringName, _facing: StringName) -> void:
+	if ExplorationSystem.held_tags().has(&"transition"):
+		return
+	ExplorationSystem.push_lock(&"transition")
+
+	if Settings.reduced_motion:
+		_load_location(location_id, spawn_id)
+	else:
+		var out := create_tween()
+		out.tween_property(%Fade, "color:a", 1.0, 0.16)
+		await out.finished
+		_load_location(location_id, spawn_id)
+		var back := create_tween()
+		back.tween_property(%Fade, "color:a", 0.0, 0.16)
+		await back.finished
+
+	ExplorationSystem.pop_lock(&"transition")

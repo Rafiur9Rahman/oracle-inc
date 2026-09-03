@@ -66,18 +66,19 @@ func _settings_persist_across_reload() -> void:
 	var rm0 := Settings.reduced_motion
 	var sc0 := Settings.interface_scale
 
+	var key0 := Settings.key_for(&"pause_menu")
 	Settings.set_reduced_motion(true)
 	Settings.set_interface_scale(1.25)
-	Settings.rebind(&"advance_phase", KEY_ENTER)
+	Settings.rebind(&"pause_menu", KEY_BACKSPACE)
 
 	Settings.load_from_disk()
 	_check(Settings.reduced_motion == true, "reduced_motion did not persist")
 	_check(absf(Settings.interface_scale - 1.25) < 0.001, "interface_scale did not persist")
-	_check(Settings.key_for(&"advance_phase") == KEY_ENTER, "key rebind did not persist")
+	_check(Settings.key_for(&"pause_menu") == KEY_BACKSPACE, "key rebind did not persist")
 
 	Settings.set_reduced_motion(rm0)
 	Settings.set_interface_scale(sc0)
-	Settings.rebind(&"advance_phase", KEY_SPACE)
+	Settings.rebind(&"pause_menu", key0)
 
 func _list_detailed_shape() -> void:
 	_clear()

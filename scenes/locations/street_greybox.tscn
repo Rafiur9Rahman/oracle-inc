@@ -1,0 +1,65 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room.gd" id="1_room"]
+[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="3_door"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactable.tscn" id="4_int"]
+
+[sub_resource type="RectangleShape2D" id="wall_h"]
+size = Vector2(400, 10)
+
+[sub_resource type="RectangleShape2D" id="wall_v"]
+size = Vector2(10, 200)
+
+[node name="StreetGreybox" type="Node2D"]
+script = ExtResource("1_room")
+location_id = &"street_greybox"
+bounds = Rect2(0, 0, 400, 200)
+
+[node name="Cobbles" type="Polygon2D" parent="."]
+color = Color(0.16, 0.15, 0.19, 1)
+polygon = PackedVector2Array(8, 8, 392, 8, 392, 192, 8, 192)
+
+[node name="ShopFront" type="Polygon2D" parent="."]
+position = Vector2(200, 40)
+color = Color(0.17, 0.13, 0.26, 1)
+polygon = PackedVector2Array(-60, -28, 60, -28, 60, 20, -60, 20)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="Walls"]
+position = Vector2(200, 3)
+shape = SubResource("wall_h")
+
+[node name="Bottom" type="CollisionShape2D" parent="Walls"]
+position = Vector2(200, 197)
+shape = SubResource("wall_h")
+
+[node name="Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3, 100)
+shape = SubResource("wall_v")
+
+[node name="Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(397, 100)
+shape = SubResource("wall_v")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="from_shop" type="Marker2D" parent="Spawns"]
+position = Vector2(200, 78)
+script = ExtResource("2_spawn")
+facing = "down"
+
+[node name="ToShop" parent="." instance=ExtResource("3_door")]
+position = Vector2(200, 62)
+target_location = &"shop_greybox"
+target_spawn = &"from_street"
+enter_facing = &"up"
+
+[node name="Notice" parent="." instance=ExtResource("4_int")]
+position = Vector2(300, 60)
+prompt = "Read the notice board"
+speaker = "Notice board"
+lines = "LANTERN MARKET — this way.\n\nThe market street, the bakery and the harbour become walkable in later milestones. For now: proof that the door works."

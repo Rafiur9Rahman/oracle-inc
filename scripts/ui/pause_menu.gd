@@ -37,7 +37,7 @@ func _on_save() -> void:
 
 func _on_settings() -> void:
 	get_tree().paused = false
-	SettingsScreen.return_to = "res://scenes/office/office.tscn"
+	SettingsScreen.return_to = "res://scenes/world/game_root.tscn"
 	get_tree().change_scene_to_file("res://scenes/settings/settings_screen.tscn")
 
 func _on_menu() -> void:

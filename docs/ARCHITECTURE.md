@@ -182,3 +182,36 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 8 | Save/load, settings, menus | done |
 | 9 | Visual polish, audio hooks, accessibility | done |
 | 10 | Tests + export | done |
+| 11 | Exploration foundation (top-down world) | done |
+| 12 | Walkable oracle shop + ledger overlay | — |
+| 13 | Client lifecycle (Mara Venn end to end) | — |
+
+## Exploration layer (M11)
+
+The M0–M10 simulation is untouched. On top of it:
+
+- **Pixel pipeline** — the world renders into a 320×180 `SubViewport`
+  (`snap_2d_*`, nearest filter) inside `game_root.tscn`, integer-scaled and
+  centred by `_fit_stage()`. UI overlays render crisp at window resolution on a
+  sibling `CanvasLayer`. `main_menu` / `ending_screen` / `pause_menu` now route
+  to `game_root.tscn` (the menu-driven `office.tscn` is orphaned, retired in M12).
+- **`scenes/player/player.tscn`** — `CharacterBody2D`, free movement with
+  four-direction facing, `Sprite2D` atlas (placeholder `player_placeholder.svg`,
+  4×4 frames), an `Area2D` probe that finds the interactable it faces. Frozen
+  whenever `ExplorationSystem.is_locked()`.
+- **`ExplorationSystem`** (static, like ContentDB) — a movement-lock **stack**
+  (tags: dialogue / menu / cutscene / transition / event) and the current
+  location id. `force_unlock()` is the safety net; `test_exploration` asserts
+  control is always restored.
+- **`scripts/world/`** — `room.gd` (camera bounds + named `SpawnPoint`s),
+  `door.gd` (walk-on → `EventBus.door_entered` → `game_root` swaps location with
+  a reduced-motion-aware fade), `interactable.gd` (`get_prompt()` + `interact()`;
+  M11 shows a dialogue line, M12 routes to the real panels).
+- **`dialogue_box`** (parchment, bottom) holds a `&"dialogue"` lock while open.
+- Input: `move_*` + `interact` registered at runtime in `Settings`
+  (keyboard + gamepad), so `project.godot` stays free of `InputEvent`
+  serialisation.
+- Greybox rooms (`shop_greybox`, `street_greybox`) are primitive-collision
+  placeholders; M12 replaces them with a `TileMapLayer` shop + back room.
+- `tools/world_smoke.tscn` drives movement / collision / door / interaction
+  headless.

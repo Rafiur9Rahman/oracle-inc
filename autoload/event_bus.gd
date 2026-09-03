@@ -58,3 +58,15 @@ signal office_upgraded(tier_id: StringName)
 
 # --- Accessibility (M9, declared early so UI can bind now) --------------
 signal reduced_motion_changed(enabled: bool)
+
+# --- Exploration (M11) --------------------------------------------------
+## The player entered a different walkable location.
+signal location_changed(location_id: StringName)
+## Movement/interaction lock state flipped (dialogue, menu, cutscene, transition).
+signal movement_lock_changed(locked: bool)
+## Contextual interaction prompt text; "" hides it.
+signal interaction_prompt_changed(text: String)
+## The player walked onto a door tile.
+signal door_entered(location_id: StringName, spawn_id: StringName, facing: StringName)
+## Something wants a dialogue box shown. Holds a &"dialogue" lock until dismissed.
+signal dialogue_requested(lines: PackedStringArray, speaker: String)

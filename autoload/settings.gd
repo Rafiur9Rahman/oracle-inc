@@ -5,7 +5,17 @@ extends Node
 const PATH := "user://settings.cfg"
 const DEFAULT_KEYS := {
 	&"pause_menu": KEY_ESCAPE,
-	&"advance_phase": KEY_SPACE,
+}
+
+## Exploration actions — keyboard + gamepad, not exposed in the rebind UI for the
+## slice. Registered at runtime so project.godot stays free of the fragile
+## InputEvent serialisation.
+const GAME_ACTIONS := {
+	&"move_up":    {"keys": [KEY_W, KEY_UP],    "buttons": [JOY_BUTTON_DPAD_UP],    "axis": [JOY_AXIS_LEFT_Y, -1.0]},
+	&"move_down":  {"keys": [KEY_S, KEY_DOWN],  "buttons": [JOY_BUTTON_DPAD_DOWN],  "axis": [JOY_AXIS_LEFT_Y, 1.0]},
+	&"move_left":  {"keys": [KEY_A, KEY_LEFT],  "buttons": [JOY_BUTTON_DPAD_LEFT],  "axis": [JOY_AXIS_LEFT_X, -1.0]},
+	&"move_right": {"keys": [KEY_D, KEY_RIGHT], "buttons": [JOY_BUTTON_DPAD_RIGHT], "axis": [JOY_AXIS_LEFT_X, 1.0]},
+	&"interact":   {"keys": [KEY_E, KEY_SPACE, KEY_ENTER], "buttons": [JOY_BUTTON_A]},
 }
 
 var reduced_motion: bool = false
@@ -19,8 +29,29 @@ func _ready() -> void:
 	for action in DEFAULT_KEYS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
+	_register_game_actions()
 	load_from_disk()
 	apply()
+
+func _register_game_actions() -> void:
+	for action: StringName in GAME_ACTIONS:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.35)
+		InputMap.action_erase_events(action)
+		var spec: Dictionary = GAME_ACTIONS[action]
+		for kc in spec.get("keys", []):
+			var ev := InputEventKey.new()
+			ev.physical_keycode = kc
+			InputMap.action_add_event(action, ev)
+		for btn in spec.get("buttons", []):
+			var jb := InputEventJoypadButton.new()
+			jb.button_index = btn
+			InputMap.action_add_event(action, jb)
+		if spec.has("axis"):
+			var jm := InputEventJoypadMotion.new()
+			jm.axis = spec["axis"][0]
+			jm.axis_value = spec["axis"][1]
+			InputMap.action_add_event(action, jm)
 
 # --- values -------------------------------------------------------------
 
