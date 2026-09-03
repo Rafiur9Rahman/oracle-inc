@@ -19,6 +19,7 @@ const LIBRARIES := {
 	&"clients": "res://data/clients/clients.tres",
 	&"operations": "res://data/operations/operations.tres",
 	&"events": "res://data/events/events.tres",
+	&"office_tiers": "res://data/office/office_tiers.tres",
 }
 const SCENARIO_PATH := "res://data/scenario/lantern_market.tres"
 
@@ -78,6 +79,7 @@ static func template(id: StringName) -> ProphecyTemplateDef: return _lookup(&"te
 static func client(id: StringName) -> ClientDef:        return _lookup(&"clients", id) as ClientDef
 static func operation(id: StringName) -> OperationDef:  return _lookup(&"operations", id) as OperationDef
 static func event(id: StringName) -> EventDef:          return _lookup(&"events", id) as EventDef
+static func office_tier(id: StringName) -> OfficeTierDef: return _lookup(&"office_tiers", id) as OfficeTierDef
 
 static func ids(bucket: StringName) -> Array:
 	return (_index.get(bucket, {}) as Dictionary).keys()
@@ -90,6 +92,8 @@ static func all(bucket: StringName) -> Array:
 static func validate() -> Array[String]:
 	_require_nonempty(&"confidence")
 	_require_nonempty(&"templates")
+	if _lookup(&"office_tiers", &"market_stall") == null:
+		errors.append("[office_tiers] the starting tier 'market_stall' is missing")
 
 	for t: ProphecyTemplateDef in all(&"templates"):
 		_ref(&"templates", t.id, &"subjects", t.subject_id, "subject_id")

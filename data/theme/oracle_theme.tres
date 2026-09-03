@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=6 format=3]
+[gd_resource type="Theme" load_steps=7 format=3]
 
 ; Oracle Inc. base theme — placeholder greybox styling.
 ; Palette (design doc §14): indigo #111322, midnight #1B2038, parchment #D8C9A5,
@@ -82,6 +82,18 @@ content_margin_top = 16.0
 content_margin_right = 18.0
 content_margin_bottom = 16.0
 
+[sub_resource type="StyleBoxFlat" id="panel_wood"]
+bg_color = Color(0.1059, 0.1255, 0.2196, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1608, 0.1451, 0.1686, 1)
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
 [resource]
 default_font_size = 18
 Button/colors/font_color = Color(0.8471, 0.7882, 0.6471, 1)
@@ -97,3 +109,5 @@ Button/styles/disabled = SubResource("btn_normal")
 Label/colors/font_color = Color(0.8471, 0.7882, 0.6471, 1)
 ParchmentPanel/base_type = &"PanelContainer"
 ParchmentPanel/styles/panel = SubResource("panel_parchment")
+WoodPanel/base_type = &"PanelContainer"
+WoodPanel/styles/panel = SubResource("panel_wood")

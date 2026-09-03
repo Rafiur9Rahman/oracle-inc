@@ -18,20 +18,23 @@ func _on_new_game() -> void:
 		%SettingsNote.visible = true
 		return
 	EventBus.game_started.emit(GameState.seed_value)
-	get_tree().change_scene_to_file("res://scenes/shared/game_placeholder.tscn")
+	get_tree().change_scene_to_file("res://scenes/office/office.tscn")
 
 func _on_continue() -> void:
 	var slot := SaveManager.newest_slot()
 	if String(slot).is_empty():
 		return
-	var campaign := SaveManager.read(slot)
-	if campaign.is_empty():
+	var save_data := SaveManager.read(slot)
+	if save_data.is_empty():
 		push_warning("Continue: newest save could not be read.")
 		return
-	GameState.from_dict(campaign)
+	GameState.from_dict(save_data)
+	if GameState.campaign == null:
+		push_warning("Continue: save had no campaign.")
+		return
 	GameState.active = true
 	EventBus.game_loaded.emit(slot)
-	get_tree().change_scene_to_file("res://scenes/shared/game_placeholder.tscn")
+	get_tree().change_scene_to_file("res://scenes/office/office.tscn")
 
 func _on_settings() -> void:
 	%SettingsNote.visible = true

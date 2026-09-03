@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/top_bar.gd" id="1_tb"]
+
+[node name="TopBar" type="PanelContainer"]
+theme_type_variation = &"WoodPanel"
+script = ExtResource("1_tb")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Date" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Week 1 / 7      Morning intelligence"
+
+[node name="Resources" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+text = "Coin 40       Insight 0       Actions 3"
+
+[node name="Stats" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+text = "Credibility 20       Suspicion 0"

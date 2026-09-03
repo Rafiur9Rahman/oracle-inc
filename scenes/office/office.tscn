@@ -1,0 +1,86 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/office.gd" id="1_of"]
+[ext_resource type="PackedScene" path="res://scenes/shared/top_bar.tscn" id="2_tb"]
+
+[node name="Office" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_of")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" parent="Layout" instance=ExtResource("2_tb")]
+layout_mode = 2
+
+[node name="ContextArea" type="MarginContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="BottomBar" type="PanelContainer" parent="Layout"]
+theme_type_variation = &"WoodPanel"
+layout_mode = 2
+
+[node name="Tabs" type="HBoxContainer" parent="Layout/BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AppointmentsTab" type="Button" parent="Layout/BottomBar/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Appointments"
+
+[node name="PropheciesTab" type="Button" parent="Layout/BottomBar/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Prophecies"
+
+[node name="CityTab" type="Button" parent="Layout/BottomBar/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "City"
+
+[node name="CompanyTab" type="Button" parent="Layout/BottomBar/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Company"
+
+[node name="ArchiveTab" type="Button" parent="Layout/BottomBar/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Archive"
+
+[node name="Spacer" type="Control" parent="Layout/BottomBar/Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MenuButton" type="Button" parent="Layout/BottomBar/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Menu"
+
+[node name="AdvanceButton" type="Button" parent="Layout/BottomBar/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Advance"

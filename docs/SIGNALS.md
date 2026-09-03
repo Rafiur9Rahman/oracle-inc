@@ -12,7 +12,8 @@ systems. Names are past-tense facts.
 | `phase_advanced` | `week: int, phase: int` | `TimeSystem.advance_phase` | `SaveManager` (autosave), `game_placeholder`; later HUD / EventSystem / OperationSystem | A phase boundary crossed (phase 0..5) |
 | `week_advanced` | `week: int` | `TimeSystem.advance_phase` (on rollover) | `game_placeholder`; later HUD / appointment refresh | First phase of a new week, after AP refill |
 | `scenario_ended` | `outcome_id: StringName` | `TimeSystem._end` (M2 stub; `EndingSystem` refines in M7) | `game_placeholder`; later ending screen | Week 7 completed, or `suspicion >= lose_suspicion` |
-| `resources_changed` | `snapshot: Dictionary` | `Campaign.spend` / `Campaign.grant` / `TimeSystem._begin_week` | `game_placeholder`; later top bar / HUD | coin / insight / action_points / credibility / suspicion changed |
+| `resources_changed` | `snapshot: Dictionary` | `Campaign.spend` / `Campaign.grant` / `TimeSystem._begin_week` | `top_bar`; later HUD widgets | coin / insight / action_points / credibility / suspicion changed |
+| `appointments_changed` | — | `AppointmentSystem` (accept/reject/postpone) | `office` (tab count), `appointments_panel` (rebuild) | The player decided on a client |
 | `reduced_motion_changed` | `enabled: bool` | settings screen (M9) | every screen running transitions | Accessibility toggle flipped |
 
 ## Conventions

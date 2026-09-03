@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/office_tier_def.gd" id="def"]
+
+[sub_resource type="Resource" id="market_stall"]
+script = ExtResource("def")
+id = &"market_stall"
+display = "Market stall"
+appointment_slots = 1
+staff_slots = 0
+upgrade_cost = 0
+description = "A cracked crystal lens, three candles, and a hand-painted sign. One client at a time, and the whole street can hear you."
+
+[sub_resource type="Resource" id="back_room_parlour"]
+script = ExtResource("def")
+id = &"back_room_parlour"
+display = "Back-room parlour"
+appointment_slots = 2
+staff_slots = 1
+upgrade_cost = 120
+description = "A curtained room behind a spice merchant's shop. Privacy, a second chair, and a desk for your first employee."
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("market_stall"), SubResource("back_room_parlour")])

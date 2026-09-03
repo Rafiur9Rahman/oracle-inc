@@ -1,0 +1,71 @@
+extends Control
+## The office: persistent top bar, a swappable context area, five ledger tabs,
+## and the advance-phase control. Only the Appointments tab is functional in M3.
+
+const APPOINTMENTS_PANEL := preload("res://scenes/appointment/appointments_panel.tscn")
+const PLACEHOLDER_PANEL := preload("res://scenes/shared/placeholder_panel.tscn")
+const TABS: Array[StringName] = [&"appointments", &"prophecies", &"city", &"company", &"archive"]
+
+var _current: StringName = &"appointments"
+
+func _ready() -> void:
+	if GameState.campaign == null:
+		get_tree().change_scene_to_file("res://scenes/main_menu/main_menu.tscn")
+		return
+
+	AppointmentSystem.open_week(GameState.campaign)
+
+	for t in TABS:
+		_tab_button(t).pressed.connect(_show_tab.bind(t))
+	%AdvanceButton.pressed.connect(_on_advance)
+	%MenuButton.pressed.connect(_on_menu)
+
+	EventBus.phase_advanced.connect(_on_phase_advanced)
+	EventBus.scenario_ended.connect(func(_id: StringName) -> void: _refresh_chrome())
+	EventBus.appointments_changed.connect(_refresh_chrome)
+
+	_show_tab(&"appointments")
+	_refresh_chrome()
+	_tab_button(&"appointments").grab_focus()
+
+func _tab_button(t: StringName) -> Button:
+	return get_node("%" + String(t).capitalize() + "Tab")
+
+func _on_phase_advanced(_w: int, _p: int) -> void:
+	AppointmentSystem.open_week(GameState.campaign)
+	_refresh_chrome()
+
+func _show_tab(t: StringName) -> void:
+	_current = t
+	for child in %ContextArea.get_children():
+		child.queue_free()
+	var panel: Control
+	if t == &"appointments":
+		panel = APPOINTMENTS_PANEL.instantiate()
+	else:
+		panel = PLACEHOLDER_PANEL.instantiate()
+		panel.set_tab(t)
+	%ContextArea.add_child(panel)
+	for tab in TABS:
+		_tab_button(tab).button_pressed = (tab == t)
+
+func _refresh_chrome() -> void:
+	var c := GameState.campaign
+	var active := AppointmentSystem.active_count(c)
+	_tab_button(&"appointments").text = "Appointments" if active == 0 else "Appointments (%d)" % active
+	if c.ended:
+		%AdvanceButton.disabled = true
+		%AdvanceButton.text = "Scenario ended: %s" % String(c.ending_id).capitalize()
+	else:
+		%AdvanceButton.disabled = false
+		var next_phase := (c.phase + 1) % TimeSystem.PHASE_COUNT
+		%AdvanceButton.text = "Advance  ▸  %s" % TimeSystem.phase_name(next_phase)
+
+func _on_advance() -> void:
+	if not GameState.campaign.ended:
+		TimeSystem.advance_phase(GameState.campaign)
+
+func _on_menu() -> void:
+	GameState.reset()
+	EventBus.returned_to_menu.emit()
+	get_tree().change_scene_to_file("res://scenes/main_menu/main_menu.tscn")

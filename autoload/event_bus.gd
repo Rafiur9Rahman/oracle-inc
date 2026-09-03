@@ -33,5 +33,9 @@ signal scenario_ended(outcome_id: StringName)
 ## {coin, insight, action_points, credibility, suspicion}.
 signal resources_changed(snapshot: Dictionary)
 
+# --- Appointments (AppointmentSystem, M3) ------------------------------
+## A client was accepted / postponed / rejected. Listeners re-read the campaign.
+signal appointments_changed
+
 # --- Accessibility (M9, declared early so UI can bind now) --------------
 signal reduced_motion_changed(enabled: bool)

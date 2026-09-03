@@ -11,6 +11,7 @@ const SUITES: Array[String] = [
 	"res://tests/test_prophecy.gd",
 	"res://tests/test_resources.gd",
 	"res://tests/test_time.gd",
+	"res://tests/test_appointments.gd",
 ]
 
 func _ready() -> void:

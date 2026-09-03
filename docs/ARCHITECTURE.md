@@ -132,6 +132,28 @@ adding a category = one line in `ContentDB.LIBRARIES`.
   autosave for any active, non-ended campaign. Schema is **v2**; `migrate()`
   steps a save up one version at a time and has a working `_migrate_1_to_2`.
 
+## UI shell & appointments (M3)
+
+- **`scenes/office/office.tscn`** — the game's home screen: a `top_bar`
+  (date/phase · resources · stats, reads `GameState.campaign`, refreshes on
+  EventBus), a `%ContextArea` that swaps panels, five toggle-button ledger tabs,
+  and the advance-phase control. New Game / Continue route here; opening it with
+  no campaign bounces to the menu.
+- Only **Appointments** is a real panel; the other four instance
+  `placeholder_panel` (clearly badged, names the milestone they arrive in).
+- **`AppointmentSystem`** (static, pure) — `open_week()` (idempotent) makes sure
+  every scheduled + postponed client has a pending `Appointment`; `accept()`
+  respects `capacity()` (office tier — market stall = 1 slot); `reject()` /
+  `postpone()` don't consume slots; `decisions_open()` closes them once the
+  phase passes APPOINTMENTS. Emits `EventBus.appointments_changed`; UI rebuilds.
+- **`OfficeTierDef`** content (`data/office/office_tiers.tres`) — `market_stall`
+  (start) and `back_room_parlour` (the M7 upgrade). `Campaign.office_tier`.
+- Reusable greybox components in `scenes/shared/`: `top_bar`, `portrait`
+  (initials on a name-hashed colour), `placeholder_panel`.
+- UI integration smoke: `tools/office_smoke.tscn` mounts the office headless,
+  switches every tab, accepts a client, advances a phase — fails on any broken
+  node path or wiring.
+
 ## Testing
 
 - Plain headless suites, no plugin. `RefCounted` scripts exposing
@@ -145,8 +167,8 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 |---|---|---|
 | 0 | Foundations & repo hygiene | done |
 | 1 | Data models + simulation harness | done |
-| 2 | Time, resources, deterministic state | in review |
-| 3 | Client appointment flow | — |
+| 2 | Time, resources, deterministic state | done |
+| 3 | Client appointment flow | in review |
 | 4 | Prophecy builder + scoring UI | — |
 | 5 | Operations + evidence | — |
 | 6 | Resolution breakdown | — |

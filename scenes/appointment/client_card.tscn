@@ -1,0 +1,87 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/client_card.gd" id="1_cc"]
+[ext_resource type="PackedScene" path="res://scenes/shared/portrait.tscn" id="2_pt"]
+
+[node name="ClientCard" type="PanelContainer"]
+theme_type_variation = &"WoodPanel"
+script = ExtResource("1_cc")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Portrait" parent="Row" instance=ExtResource("2_pt")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Body" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="TitleRow" type="HBoxContainer" parent="Row/Body"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Row/Body/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Client Name"
+theme_override_font_sizes/font_size = 20
+
+[node name="Status" type="Label" parent="Row/Body/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "OFFERED"
+theme_override_colors/font_color = Color(0.8392, 0.6588, 0.2941, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="Occupation" type="Label" parent="Row/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "occupation · district"
+theme_override_colors/font_color = Color(0.6118, 0.5373, 0.3961, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Request" type="Label" parent="Row/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "“public request”"
+autowrap_mode = 3
+
+[node name="MetaRow" type="HBoxContainer" parent="Row/Body"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Budget" type="Label" parent="Row/Body/MetaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Budget  ●●○○○"
+theme_override_font_sizes/font_size = 14
+
+[node name="Tolerance" type="Label" parent="Row/Body/MetaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Wants  something in between"
+theme_override_font_sizes/font_size = 14
+
+[node name="Buttons" type="HBoxContainer" parent="Row/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Accept" type="Button" parent="Row/Body/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Accept"
+
+[node name="Postpone" type="Button" parent="Row/Body/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Postpone"
+
+[node name="Reject" type="Button" parent="Row/Body/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reject"
