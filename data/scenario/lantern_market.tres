@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ScenarioDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/scenario_def.gd" id="def"]
+
+[resource]
+script = ExtResource("def")
+id = &"lantern_market"
+display = "Lantern Market — Seven Weeks"
+weeks = 7
+start_coin = 40
+start_insight = 0
+start_action_points = 3
+start_credibility = 20
+start_suspicion = 0
+action_points_per_week = 3
+win_credibility = 45
+win_max_suspicion = 60
+lose_suspicion = 100
+appearance_schedule = [{
+"week": 1,
+"clients": [&"mara_venn", &"toma_scrivener"]
+}, {
+"week": 2,
+"clients": [&"toma_scrivener", &"captain_orso"]
+}, {
+"week": 3,
+"clients": [&"captain_orso", &"lady_seraphine"]
+}, {
+"week": 4,
+"clients": [&"mara_venn", &"lady_seraphine", &"elian_rook"]
+}, {
+"week": 5,
+"clients": [&"lady_seraphine", &"toma_scrivener"]
+}, {
+"week": 6,
+"clients": [&"mara_venn", &"captain_orso", &"elian_rook"]
+}, {
+"week": 7,
+"clients": [&"lady_seraphine", &"elian_rook"]
+}]

@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/operation_def.gd" id="def"]
+
+[sub_resource type="Resource" id="gather_information"]
+script = ExtResource("def")
+id = &"gather_information"
+display = "Gather information"
+coin_cost = 6
+action_cost = 1
+duration_phases = 0
+base_success_chance = 0.9
+evidence_type = &"none"
+suspicion_risk = 0.03
+probability_effect = 0.06
+relevant_skill = &"sight"
+
+[sub_resource type="Resource" id="spread_rumour"]
+script = ExtResource("def")
+id = &"spread_rumour"
+display = "Spread a rumour"
+coin_cost = 10
+action_cost = 1
+duration_phases = 1
+base_success_chance = 0.8
+evidence_type = &"rumour_pattern"
+suspicion_risk = 0.12
+probability_effect = 0.14
+relevant_skill = &"tongue"
+
+[sub_resource type="Resource" id="bribe_official"]
+script = ExtResource("def")
+id = &"bribe_official"
+display = "Bribe a minor official"
+coin_cost = 30
+action_cost = 1
+duration_phases = 1
+base_success_chance = 0.75
+evidence_type = &"financial"
+suspicion_risk = 0.22
+probability_effect = 0.26
+relevant_skill = &"hand"
+
+[sub_resource type="Resource" id="forge_letter"]
+script = ExtResource("def")
+id = &"forge_letter"
+display = "Forge a letter"
+coin_cost = 18
+action_cost = 1
+duration_phases = 1
+base_success_chance = 0.7
+evidence_type = &"document"
+suspicion_risk = 0.28
+probability_effect = 0.22
+relevant_skill = &"hand"
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("gather_information"), SubResource("spread_rumour"), SubResource("bribe_official"), SubResource("forge_letter")])

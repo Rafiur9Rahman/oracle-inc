@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/client_def.gd" id="def"]
+
+[sub_resource type="Resource" id="mara_venn"]
+script = ExtResource("def")
+id = &"mara_venn"
+display_name = "Mara Venn"
+occupation = "baker"
+district = &"lantern_market"
+faction = &"merchant_compact"
+wealth = 2
+trust = 0.55
+courage = 0.4
+greed = 0.35
+scepticism = 0.3
+vagueness_tolerance = 0.6
+requestable_templates = Array[StringName]([&"market_permit", &"the_fever_breaks", &"the_debt_forgiven"])
+public_request = "Will the magistrate grant my market permit before winter?"
+
+[sub_resource type="Resource" id="elian_rook"]
+script = ExtResource("def")
+id = &"elian_rook"
+display_name = "Investigator Elian Rook"
+occupation = "city investigator"
+district = &"crown_district"
+faction = &"city_watch"
+wealth = 3
+trust = 0.2
+courage = 0.7
+greed = 0.2
+scepticism = 0.9
+vagueness_tolerance = 0.2
+requestable_templates = Array[StringName]([&"seat_on_the_council", &"fall_of_a_rival", &"market_permit"])
+public_request = "Predict something for me, oracle. I should like to check your work."
+
+[sub_resource type="Resource" id="captain_orso"]
+script = ExtResource("def")
+id = &"captain_orso"
+display_name = "Captain Orso Vale"
+occupation = "harbour captain"
+district = &"the_harbour"
+faction = &"harbour_union"
+wealth = 3
+trust = 0.5
+courage = 0.6
+greed = 0.5
+scepticism = 0.4
+vagueness_tolerance = 0.5
+requestable_templates = Array[StringName]([&"safe_voyage", &"harbour_omen"])
+public_request = "My brother's ship is three weeks late. Tell me she still floats."
+
+[sub_resource type="Resource" id="lady_seraphine"]
+script = ExtResource("def")
+id = &"lady_seraphine"
+display_name = "Lady Seraphine Dey"
+occupation = "noble widow"
+district = &"gilded_heights"
+faction = &"noble_houses"
+wealth = 5
+trust = 0.35
+courage = 0.5
+greed = 0.6
+scepticism = 0.6
+vagueness_tolerance = 0.35
+requestable_templates = Array[StringName]([&"advantageous_match", &"a_public_shaming", &"seat_on_the_council"])
+public_request = "Which of my daughter's suitors will still be standing by the full moon?"
+
+[sub_resource type="Resource" id="toma_scrivener"]
+script = ExtResource("def")
+id = &"toma_scrivener"
+display_name = "Toma the Scrivener"
+occupation = "copyist"
+district = &"lantern_market"
+faction = &""
+wealth = 2
+trust = 0.5
+courage = 0.45
+greed = 0.4
+scepticism = 0.45
+vagueness_tolerance = 0.55
+requestable_templates = Array[StringName]([&"grain_gambit", &"the_debt_forgiven", &"the_fever_breaks"])
+public_request = "Grain is dear this month. Will it get dearer? I have coin to place."
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("mara_venn"), SubResource("elian_rook"), SubResource("captain_orso"), SubResource("lady_seraphine"), SubResource("toma_scrivener")])

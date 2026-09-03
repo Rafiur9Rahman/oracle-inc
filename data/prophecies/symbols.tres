@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/symbol_def.gd" id="def"]
+
+[sub_resource type="Resource" id="red_bird"]
+script = ExtResource("def")
+id = &"red_bird"
+display = "a red bird will mark the hour"
+flexibility_add = 0.28
+drama_add = 0.15
+
+[sub_resource type="Resource" id="broken_wheel"]
+script = ExtResource("def")
+id = &"broken_wheel"
+display = "a broken wheel will be seen at the gate"
+flexibility_add = 0.24
+drama_add = 0.18
+
+[sub_resource type="Resource" id="guttering_candle"]
+script = ExtResource("def")
+id = &"guttering_candle"
+display = "a candle will gutter though there is no wind"
+flexibility_add = 0.3
+drama_add = 0.12
+
+[sub_resource type="Resource" id="northern_star"]
+script = ExtResource("def")
+id = &"northern_star"
+display = "the northern star will burn brighter"
+flexibility_add = 0.26
+drama_add = 0.16
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("red_bird"), SubResource("broken_wheel"), SubResource("guttering_candle"), SubResource("northern_star")])

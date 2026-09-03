@@ -78,6 +78,39 @@ archive/toy_prototype/   the pre-design prototype (also git tag `toy-prototype`)
 - Atomicity is temp-file + replace. Windows can't rename onto an existing file,
   so the target is removed first — M8 hardens this with a `.bak` generation.
 
+## Content model (M1)
+
+Static content is authored as `.tres` `ContentLibrary` files (one per category,
+inline sub-resources), loaded by `ContentDB` from a fixed path list — no
+directory scanning, so it is export-safe. Adding an entry = editing a `.tres`;
+adding a category = one line in `ContentDB.LIBRARIES`.
+
+- `ContentDB.ensure_loaded()` at boot; `ContentDB.errors` lists every broken
+  cross-reference (offending id + field + file). The game surfaces these instead
+  of hitting a null later.
+- Definition classes: `OutcomeDef`, `SubjectDef`, `DeadlineDef`, `ConditionDef`,
+  `SymbolDef`, `ConfidenceDef`, `ProphecyTemplateDef`, `ClientDef`,
+  `OperationDef`, `EventDef`, `ScenarioDef`. `ClientDef` / `OperationDef` /
+  `EventDef` are stubs filled out in M3 / M5 / M7.
+- The 10 supported prophecy combinations are concrete `ProphecyTemplateDef`
+  rows (fixed subject + outcome; player picks deadline / condition / symbol /
+  confidence within the template's permitted pools).
+
+## Prophecy system (M1)
+
+`ProphecySystem` is static and pure (no nodes, no autoloads, no global RNG).
+
+- `score(instance, world) -> ProphecyQualities` — the seven qualities.
+- `resolve(instance, world, rng) -> ResolutionReport` — **consumes exactly
+  `RNG_DRAWS` (4) values from `rng` in a fixed order before any branch**, so the
+  verdict never changes how far the stream advances. Same instance + world + rng
+  state ⇒ identical `ResolutionReport.to_dict()`.
+- `ResolutionReport.factors` is the ordered causal breakdown; `readable()`
+  renders it for a player.
+- `tools/sim_harness.tscn` batch-resolves every template × confidence × op-count
+  and prints the verdict/coin/suspicion distribution — run it after any tuning
+  change to `balance`-relevant numbers.
+
 ## Testing
 
 - Plain headless suites, no plugin. `RefCounted` scripts exposing
@@ -89,8 +122,8 @@ archive/toy_prototype/   the pre-design prototype (also git tag `toy-prototype`)
 
 | M | Title | Status |
 |---|---|---|
-| 0 | Foundations & repo hygiene | in review |
-| 1 | Data models + simulation harness | — |
+| 0 | Foundations & repo hygiene | done |
+| 1 | Data models + simulation harness | in review |
 | 2 | Time, resources, deterministic state | — |
 | 3 | Client appointment flow | — |
 | 4 | Prophecy builder + scoring UI | — |

@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/confidence_def.gd" id="def"]
+
+[sub_resource type="Resource" id="possibility"]
+script = ExtResource("def")
+id = &"possibility"
+display = "a possibility"
+rank = 0
+reward_mult = 0.7
+credibility_gain = 1
+credibility_loss = 1
+exposure_mult = 0.7
+flexibility_mod = 0.15
+
+[sub_resource type="Resource" id="omen"]
+script = ExtResource("def")
+id = &"omen"
+display = "an omen"
+rank = 1
+reward_mult = 1.0
+credibility_gain = 2
+credibility_loss = 3
+exposure_mult = 1.0
+flexibility_mod = 0.05
+
+[sub_resource type="Resource" id="certain"]
+script = ExtResource("def")
+id = &"certain"
+display = "a certainty"
+rank = 2
+reward_mult = 1.6
+credibility_gain = 4
+credibility_loss = 8
+exposure_mult = 1.3
+flexibility_mod = -0.05
+
+[sub_resource type="Resource" id="sacred"]
+script = ExtResource("def")
+id = &"sacred"
+display = "a sacred proclamation"
+rank = 3
+reward_mult = 2.4
+credibility_gain = 7
+credibility_loss = 14
+exposure_mult = 1.7
+flexibility_mod = -0.1
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("possibility"), SubResource("omen"), SubResource("certain"), SubResource("sacred")])

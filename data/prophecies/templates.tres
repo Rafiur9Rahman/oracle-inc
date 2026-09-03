@@ -1,0 +1,138 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/prophecy_template_def.gd" id="def"]
+
+[sub_resource type="Resource" id="market_permit"]
+script = ExtResource("def")
+id = &"market_permit"
+display = "A petition before the magistrate"
+subject_id = &"mara_venn"
+outcome_id = &"petition_approved"
+permitted_deadlines = Array[StringName]([&"this_week", &"next_market_day", &"before_full_moon"])
+permitted_conditions = Array[StringName]([&"sign_from_harbour", &"watch_looks_away"])
+permitted_symbols = Array[StringName]([&"red_bird", &"guttering_candle"])
+base_difficulty = 0.55
+drama = 0.35
+sentence_pattern = "{subject}'s petition: {outcome} {deadline}{condition}{symbol}"
+
+[sub_resource type="Resource" id="safe_voyage"]
+script = ExtResource("def")
+id = &"safe_voyage"
+display = "A ship overdue"
+subject_id = &"captain_orso"
+outcome_id = &"ship_returns"
+permitted_deadlines = Array[StringName]([&"next_market_day", &"before_full_moon", &"within_the_season"])
+permitted_conditions = Array[StringName]([&"sign_from_harbour"])
+permitted_symbols = Array[StringName]([&"red_bird", &"northern_star"])
+base_difficulty = 0.45
+drama = 0.3
+sentence_pattern = "For {subject}: {outcome} {deadline}{condition}{symbol}"
+
+[sub_resource type="Resource" id="advantageous_match"]
+script = ExtResource("def")
+id = &"advantageous_match"
+display = "A marriage in question"
+subject_id = &"house_dey"
+outcome_id = &"betrothal_announced"
+permitted_deadlines = Array[StringName]([&"before_full_moon", &"within_the_season"])
+permitted_conditions = Array[StringName]([&"stranger_pays_silver", &"bells_ring_thrice"])
+permitted_symbols = Array[StringName]([&"northern_star"])
+base_difficulty = 0.6
+drama = 0.45
+sentence_pattern = "Concerning {subject}: {outcome} {deadline}{condition}{symbol}"
+
+[sub_resource type="Resource" id="grain_gambit"]
+script = ExtResource("def")
+id = &"grain_gambit"
+display = "The price of bread"
+subject_id = &"grain_market"
+outcome_id = &"grain_price_rises"
+permitted_deadlines = Array[StringName]([&"this_week", &"next_market_day"])
+permitted_conditions = Array[StringName]([&"watch_looks_away"])
+permitted_symbols = Array[StringName]([&"broken_wheel"])
+base_difficulty = 0.5
+drama = 0.4
+sentence_pattern = "In {subject}: {outcome} {deadline}{condition}{symbol}"
+
+[sub_resource type="Resource" id="fall_of_a_rival"]
+script = ExtResource("def")
+id = &"fall_of_a_rival"
+display = "A competitor's standing"
+subject_id = &"the_magistrate"
+outcome_id = &"rival_discredited"
+permitted_deadlines = Array[StringName]([&"next_market_day", &"before_full_moon"])
+permitted_conditions = Array[StringName]([&"bells_ring_thrice", &"watch_looks_away"])
+permitted_symbols = Array[StringName]([&"broken_wheel", &"guttering_candle"])
+base_difficulty = 0.7
+drama = 0.55
+sentence_pattern = "Regarding {subject}: {outcome} {deadline}{condition}{symbol}"
+
+[sub_resource type="Resource" id="seat_on_the_council"]
+script = ExtResource("def")
+id = &"seat_on_the_council"
+display = "A guild appointment"
+subject_id = &"mara_venn"
+outcome_id = &"official_appointed"
+permitted_deadlines = Array[StringName]([&"before_full_moon", &"within_the_season"])
+permitted_conditions = Array[StringName]([&"stranger_pays_silver"])
+permitted_symbols = Array[StringName]([&"northern_star"])
+base_difficulty = 0.65
+drama = 0.4
+sentence_pattern = "For {subject}: {outcome} {deadline}{condition}{symbol}"
+
+[sub_resource type="Resource" id="the_fever_breaks"]
+script = ExtResource("def")
+id = &"the_fever_breaks"
+display = "A sick child"
+subject_id = &"a_neighbour"
+outcome_id = &"fever_breaks"
+permitted_deadlines = Array[StringName]([&"this_week", &"next_market_day"])
+permitted_conditions = Array[StringName]([])
+permitted_symbols = Array[StringName]([&"guttering_candle"])
+base_difficulty = 0.4
+drama = 0.35
+sentence_pattern = "For {subject}: {outcome} {deadline}{condition}{symbol}"
+
+[sub_resource type="Resource" id="the_debt_forgiven"]
+script = ExtResource("def")
+id = &"the_debt_forgiven"
+display = "A debt owed"
+subject_id = &"a_neighbour"
+outcome_id = &"debt_forgiven"
+permitted_deadlines = Array[StringName]([&"next_market_day", &"before_full_moon"])
+permitted_conditions = Array[StringName]([&"stranger_pays_silver", &"sign_from_harbour"])
+permitted_symbols = Array[StringName]([])
+base_difficulty = 0.55
+drama = 0.3
+sentence_pattern = "For {subject}: {outcome} {deadline}{condition}{symbol}"
+
+[sub_resource type="Resource" id="harbour_omen"]
+script = ExtResource("def")
+id = &"harbour_omen"
+display = "A reading of the tide"
+subject_id = &"lantern_harbour"
+outcome_id = &"ship_returns"
+permitted_deadlines = Array[StringName]([&"this_week", &"next_market_day"])
+permitted_conditions = Array[StringName]([&"sign_from_harbour", &"bells_ring_thrice"])
+permitted_symbols = Array[StringName]([&"red_bird", &"northern_star"])
+base_difficulty = 0.5
+drama = 0.4
+sentence_pattern = "From {subject}: {outcome} {deadline}{condition}{symbol}"
+
+[sub_resource type="Resource" id="a_public_shaming"]
+script = ExtResource("def")
+id = &"a_public_shaming"
+display = "A house brought low"
+subject_id = &"house_dey"
+outcome_id = &"rival_discredited"
+permitted_deadlines = Array[StringName]([&"before_full_moon", &"within_the_season"])
+permitted_conditions = Array[StringName]([&"bells_ring_thrice"])
+permitted_symbols = Array[StringName]([&"broken_wheel"])
+base_difficulty = 0.68
+drama = 0.55
+sentence_pattern = "Concerning {subject}: {outcome} {deadline}{condition}{symbol}"
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("market_permit"), SubResource("safe_voyage"), SubResource("advantageous_match"), SubResource("grain_gambit"), SubResource("fall_of_a_rival"), SubResource("seat_on_the_council"), SubResource("the_fever_breaks"), SubResource("the_debt_forgiven"), SubResource("harbour_omen"), SubResource("a_public_shaming")])

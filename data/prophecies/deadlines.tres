@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/deadline_def.gd" id="def"]
+
+[sub_resource type="Resource" id="this_week"]
+script = ExtResource("def")
+id = &"this_week"
+display = "before the week is out"
+phases_ahead = 6
+specificity = 0.75
+
+[sub_resource type="Resource" id="next_market_day"]
+script = ExtResource("def")
+id = &"next_market_day"
+display = "by the next market day"
+phases_ahead = 10
+specificity = 0.6
+
+[sub_resource type="Resource" id="before_full_moon"]
+script = ExtResource("def")
+id = &"before_full_moon"
+display = "before the full moon"
+phases_ahead = 18
+specificity = 0.45
+
+[sub_resource type="Resource" id="within_the_season"]
+script = ExtResource("def")
+id = &"within_the_season"
+display = "within the season"
+phases_ahead = 36
+specificity = 0.2
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("this_week"), SubResource("next_market_day"), SubResource("before_full_moon"), SubResource("within_the_season")])

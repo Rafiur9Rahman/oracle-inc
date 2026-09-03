@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/event_def.gd" id="def"]
+
+[sub_resource type="Resource" id="rook_takes_notice"]
+script = ExtResource("def")
+id = &"rook_takes_notice"
+title = "A Careful Visitor"
+body = "Investigator Elian Rook takes the client's chair without being asked. He does not want a prophecy. He wants to talk about the last one — the one that came true so precisely. He turns his hat in his hands and watches your face, not your cards. \"Remarkable work,\" he says. \"I only wonder how a person gets so lucky, so often.\""
+priority = 10
+cooldown_weeks = 0
+one_shot = true
+trigger_conditions = [{
+"key": "suspicion",
+"op": ">=",
+"value": 25
+}]
+choices = [{
+"id": "answer_plainly",
+"label": "Answer his questions plainly",
+"effects": {
+"suspicion": -5,
+"credibility": -2
+}
+}, {
+"id": "give_nothing",
+"label": "Offer him tea and nothing else",
+"effects": {
+"suspicion": 4
+}
+}, {
+"id": "misdirect",
+"label": "Point him at a rival oracle",
+"effects": {
+"suspicion": -2,
+"insight": -1
+}
+}]
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("rook_takes_notice")])

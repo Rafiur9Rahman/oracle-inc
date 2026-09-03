@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/subject_def.gd" id="def"]
+
+[sub_resource type="Resource" id="mara_venn"]
+script = ExtResource("def")
+id = &"mara_venn"
+display = "Mara Venn"
+kind = &"person"
+prominence = 0.35
+
+[sub_resource type="Resource" id="captain_orso"]
+script = ExtResource("def")
+id = &"captain_orso"
+display = "Captain Orso Vale"
+kind = &"person"
+prominence = 0.4
+
+[sub_resource type="Resource" id="the_magistrate"]
+script = ExtResource("def")
+id = &"the_magistrate"
+display = "the magistrate"
+kind = &"person"
+prominence = 0.6
+
+[sub_resource type="Resource" id="grain_market"]
+script = ExtResource("def")
+id = &"grain_market"
+display = "the grain market"
+kind = &"market"
+prominence = 0.55
+
+[sub_resource type="Resource" id="house_dey"]
+script = ExtResource("def")
+id = &"house_dey"
+display = "House Dey"
+kind = &"institution"
+prominence = 0.6
+
+[sub_resource type="Resource" id="a_neighbour"]
+script = ExtResource("def")
+id = &"a_neighbour"
+display = "a neighbour on Tallow Row"
+kind = &"person"
+prominence = 0.2
+
+[sub_resource type="Resource" id="lantern_harbour"]
+script = ExtResource("def")
+id = &"lantern_harbour"
+display = "the Lantern Harbour"
+kind = &"place"
+prominence = 0.5
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("mara_venn"), SubResource("captain_orso"), SubResource("the_magistrate"), SubResource("grain_market"), SubResource("house_dey"), SubResource("a_neighbour"), SubResource("lantern_harbour")])

@@ -7,6 +7,8 @@ extends Node
 
 const SUITES: Array[String] = [
 	"res://tests/test_foundations.gd",
+	"res://tests/test_content.gd",
+	"res://tests/test_prophecy.gd",
 ]
 
 func _ready() -> void:

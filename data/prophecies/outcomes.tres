@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/outcome_def.gd" id="def"]
+
+[sub_resource type="Resource" id="petition_approved"]
+script = ExtResource("def")
+id = &"petition_approved"
+display = "the petition will be approved"
+base_probability = 0.35
+drama = 0.35
+exposure_weight = 0.45
+tags = Array[StringName]([&"crown", &"market"])
+
+[sub_resource type="Resource" id="ship_returns"]
+script = ExtResource("def")
+id = &"ship_returns"
+display = "the ship will return safely"
+base_probability = 0.5
+drama = 0.3
+exposure_weight = 0.3
+tags = Array[StringName]([&"harbour"])
+
+[sub_resource type="Resource" id="betrothal_announced"]
+script = ExtResource("def")
+id = &"betrothal_announced"
+display = "a betrothal will be announced"
+base_probability = 0.3
+drama = 0.45
+exposure_weight = 0.5
+tags = Array[StringName]([&"gilded"])
+
+[sub_resource type="Resource" id="grain_price_rises"]
+script = ExtResource("def")
+id = &"grain_price_rises"
+display = "the price of grain will rise"
+base_probability = 0.45
+drama = 0.4
+exposure_weight = 0.55
+tags = Array[StringName]([&"market"])
+
+[sub_resource type="Resource" id="rival_discredited"]
+script = ExtResource("def")
+id = &"rival_discredited"
+display = "a rival will be publicly shamed"
+base_probability = 0.25
+drama = 0.55
+exposure_weight = 0.65
+tags = Array[StringName]([&"market", &"temple"])
+
+[sub_resource type="Resource" id="official_appointed"]
+script = ExtResource("def")
+id = &"official_appointed"
+display = "she will be named to the guild council"
+base_probability = 0.3
+drama = 0.4
+exposure_weight = 0.5
+tags = Array[StringName]([&"market", &"crown"])
+
+[sub_resource type="Resource" id="fever_breaks"]
+script = ExtResource("def")
+id = &"fever_breaks"
+display = "the child's fever will break"
+base_probability = 0.55
+drama = 0.35
+exposure_weight = 0.25
+tags = Array[StringName]([&"temple"])
+
+[sub_resource type="Resource" id="debt_forgiven"]
+script = ExtResource("def")
+id = &"debt_forgiven"
+display = "the debt will be forgiven"
+base_probability = 0.3
+drama = 0.3
+exposure_weight = 0.45
+tags = Array[StringName]([&"market"])
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("petition_approved"), SubResource("ship_returns"), SubResource("betrothal_announced"), SubResource("grain_price_rises"), SubResource("rival_discredited"), SubResource("official_appointed"), SubResource("fever_breaks"), SubResource("debt_forgiven")])

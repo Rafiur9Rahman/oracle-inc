@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/content_library.gd" id="lib"]
+[ext_resource type="Script" path="res://scripts/models/condition_def.gd" id="def"]
+
+[sub_resource type="Resource" id="sign_from_harbour"]
+script = ExtResource("def")
+id = &"sign_from_harbour"
+display = "after a sign comes from the harbour"
+specificity_add = 0.15
+drama_add = 0.12
+flexibility_add = 0.12
+probability_mod = -0.08
+
+[sub_resource type="Resource" id="bells_ring_thrice"]
+script = ExtResource("def")
+id = &"bells_ring_thrice"
+display = "once the bells ring three times at dusk"
+specificity_add = 0.2
+drama_add = 0.15
+flexibility_add = 0.08
+probability_mod = -0.12
+
+[sub_resource type="Resource" id="stranger_pays_silver"]
+script = ExtResource("def")
+id = &"stranger_pays_silver"
+display = "after a stranger pays in silver"
+specificity_add = 0.18
+drama_add = 0.1
+flexibility_add = 0.15
+probability_mod = -0.1
+
+[sub_resource type="Resource" id="watch_looks_away"]
+script = ExtResource("def")
+id = &"watch_looks_away"
+display = "while the Watch looks the other way"
+specificity_add = 0.12
+drama_add = 0.08
+flexibility_add = 0.05
+probability_mod = -0.05
+
+[resource]
+script = ExtResource("lib")
+entries = Array[Resource]([SubResource("sign_from_harbour"), SubResource("bells_ring_thrice"), SubResource("stranger_pays_silver"), SubResource("watch_looks_away")])
