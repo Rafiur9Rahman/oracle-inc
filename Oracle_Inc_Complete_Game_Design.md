@@ -5,7 +5,7 @@
 **Genre:** 2D narrative management simulation / strategy tycoon  
 **Platform:** Windows PC first, Steam release  
 **Engine:** Godot 4.x  
-**Perspective:** Primarily a single-screen illustrated office, supported by city, prophecy, network and event panels  
+**Perspective:** Top-down GBA-style story RPG exploration, supported by dialogue, prophecy and management panels  
 **Business model:** Premium single-player game; no microtransactions  
 **Target price:** £9.99–£14.99 depending on final content and polish  
 **Target session:** 20–45 minutes  
@@ -61,9 +61,9 @@ The tone should be witty and theatrical, but clients are not disposable numbers.
 
 ## Opening
 
-The campaign begins in a cramped market stall during heavy rain. A hand-painted sign reads **FORTUNES — ONE COIN**. The protagonist owns a cracked crystal lens, three candles and a ledger inherited from their missing mentor.
+The campaign begins in a cramped market stall during heavy rain. The player controls the Oracle directly in a top-down pixel-art shop. They can walk behind the counter, inspect the crystal lens, light the candles and read the ledger inherited from their missing mentor. A hand-painted sign beside the entrance reads **FORTUNES — ONE COIN**.
 
-The first client is a nervous baker who asks whether the magistrate will approve a market permit. The tutorial teaches the player to inspect clues, form a modest prophecy and spend a favour to influence the result.
+The bell above the door rings. The first client, a nervous baker, physically enters from the rainy street, walks to the waiting area and approaches the desk. The player sits opposite her to begin the conversation. She asks whether the magistrate will approve a market permit. The tutorial teaches the player to move, interact, inspect clues, form a modest prophecy and spend a favour to influence the result.
 
 The baker returns delighted. A gold coin lands on the table. The oracle writes the first successful prophecy into the ledger. Behind the final line is a note in the mentor's handwriting:
 
@@ -83,11 +83,18 @@ This begins the campaign and its mystery.
 
 # 4. Core gameplay loop
 
-Each in-game week is divided into six phases.
+The game has two connected layers:
 
-## Phase 1: Morning intelligence
+- **Exploration layer:** The player directly walks around the shop, market and later city districts, speaks to people, follows leads, collects information and witnesses consequences.
+- **Management layer:** Sitting at the consultation desk, opening the ledger or using an investigation board opens focused interfaces for readings, prophecies, staff, operations and finances.
 
-The player receives:
+The player is never a floating cursor managing a static screen. Menus support the physical world rather than replacing it.
+
+Each in-game day is divided into morning, opening hours, afternoon and evening. Seven days create a weekly resolution cycle.
+
+## Phase 1: Morning exploration and intelligence
+
+The player wakes in the back room or arrives at the shop. Reports and letters are delivered as physical objects. The player can speak to employees before opening. They receive:
 
 - Rumours from districts
 - Agent reports
@@ -96,9 +103,9 @@ The player receives:
 - Invitations, threats and opportunities
 - A forecast of approaching public events
 
-## Phase 2: Client appointments
+## Phase 2: Open the shop and receive clients
 
-Several clients appear, but time allows the player to see only some of them. Each client has:
+The player turns the sign to **OPEN**. Scheduled and walk-in clients enter through the door, navigate to a waiting point and react to the room. The player can greet them personally, make them wait, prioritise another client or close early. Time allows the player to see only some of them. Each client has:
 
 - A public request
 - Hidden motives
@@ -110,9 +117,9 @@ Several clients appear, but time allows the player to see only some of them. Eac
 
 The player chooses which clients to accept, postpone or reject.
 
-## Phase 3: Reading and prophecy construction
+## Phase 3: Desk consultation and prophecy construction
 
-During a reading, the player gathers limited clues and builds a prophecy using modular components:
+When the player and client sit at the consultation desk, the exploration view transitions into a close dialogue presentation while preserving the pixel-art portraits. During a reading, the player gathers limited clues and builds a prophecy using modular components:
 
 - **Subject:** who or what will be affected
 - **Outcome:** what will occur
@@ -127,9 +134,9 @@ Example:
 
 Greater specificity increases potential credibility and payment, but lowers the natural probability of success and creates more evidence if manipulated.
 
-## Phase 4: Operations
+## Phase 4: City exploration and operations
 
-The player spends a limited number of action points to influence active prophecies. Actions include:
+After appointments, the player can leave the shop and explore unlocked city locations. Some operations happen through direct conversations or environmental interactions; complex ones are planned from the ledger or map. The player spends limited time and action points to influence active prophecies. Actions include:
 
 - Gather information
 - Spread a rumour
@@ -146,7 +153,7 @@ The player spends a limited number of action points to influence active propheci
 
 Some operations resolve immediately. Others take several days or create follow-up decisions.
 
-## Phase 5: Resolution
+## Phase 5: Evening return and resolution
 
 World events are simulated. Prophecies may:
 
@@ -159,7 +166,7 @@ World events are simulated. Prophecies may:
 
 The player receives a clear causal breakdown rather than a mysterious score.
 
-## Phase 6: Evening management
+## Phase 6: Shop management
 
 The player handles:
 
@@ -173,6 +180,21 @@ The player handles:
 - Personal story decisions
 
 Then the calendar advances.
+
+## Physical interaction loop
+
+The repeated small-scale loop should feel like a story RPG:
+
+1. Hear the shop-door bell.
+2. Watch an NPC enter and find a waiting position.
+3. Walk over and speak to them.
+4. Lead them to the consultation desk or refuse service.
+5. Sit down and conduct the reading.
+6. Watch the client leave with a visible emotional reaction.
+7. Explore the world to gather clues or engineer the prediction.
+8. Meet the client again later and see the consequence in person.
+
+NPC arrival and departure should never require a loading screen inside the shop.
 
 ---
 
@@ -590,9 +612,23 @@ Each changes starting resources, contacts and dialogue—not the entire campaign
 
 ## Overall direction
 
-The game should look like a **living illuminated manuscript inside a candlelit fortune-teller's office**.
+The game should look like a **lost high-end GBA story RPG about a candlelit fortune-teller's shop**. The overworld is crisp, richly detailed pixel art. Illuminated-manuscript decoration appears in dialogue boxes, ledgers, prophecy cards and important transitions.
 
-It should not use generic retro pixel art. Use hand-painted 2D illustrations, textured paper, inked silhouettes, warm pools of candlelight and selective jewel-toned colour.
+It should not look like generic modern pixel art or directly copy any existing game's tiles, characters or interface. Use original tilesets, strong silhouettes, small expressive animations, warm pools of candlelight and selective jewel-toned colour.
+
+## Pixel specification
+
+- Logical game resolution: **320×180**, displayed using integer scaling
+- Tile size: **16×16 pixels**
+- Standard character footprint: **16×16 pixels**
+- Standard character artwork: approximately **16×24 or 24×32 pixels**, extending above the collision footprint
+- Four directions: down, left, right and up
+- Minimum walking animation: three frames per direction
+- Additional key animations: idle, sit, interact, surprised and distressed
+- Texture filtering: nearest-neighbour only
+- Pixel snapping: enabled for 2D transforms and vertices
+- Camera movement: whole-pixel positions with no sub-pixel shimmer
+- Use a controlled palette per location while retaining the shared game colours
 
 ## Colour palette
 
@@ -610,27 +646,30 @@ Gold should highlight interactive elements. Violet represents uncertain fate. Cr
 
 ## Art style
 
-- Painterly 2D character portraits with slightly exaggerated silhouettes
-- Environments built from layered illustrations with subtle parallax
-- Fine ink lines and imperfect paper textures
-- Celestial diagrams, wax seals, thread and handwritten annotations
-- Animation through blinking, breathing, cloth movement, candle flicker and particles
-- Important prophecies illustrated as tarot-like cards
+- Crisp 32-bit-era handheld pixel art with deliberate clusters and limited shading
+- Compact characters with expressive heads and recognisable clothing silhouettes
+- Tile-based interiors and streets enriched with animated props and lighting overlays
+- Original character portraits in higher-resolution pixel art for major conversations
+- Celestial diagrams, wax seals, thread and handwritten annotations in ledger interfaces
+- Animation through blinking, breathing, footstep cycles, cloth movement, candle flicker, rain and particles
+- Important prophecies illustrated as pixel-art tarot cards
 
-## Main office screen
+## Main shop location
 
-The office is the game's visual home. It fills most of the screen:
+The shop is the game's visual home and a fully walkable map. It contains:
 
-- Client seated on the left
-- Oracle's desk in the centre
-- Player character mostly seen as hands and silhouette
+- Front door with bell and client spawn point
+- Waiting area with a limited number of seats
+- Oracle's consultation desk
+- A navigable space behind and around the desk
 - Crystal lens or scrying bowl on the desk
-- Ledger at the bottom edge
-- Notice board on the right
+- Ledger placed on the desk
+- Notice board on the wall
 - Window showing the current district, weather and time
-- Staff working in the background as the office expands
+- Staff physically working, walking and reacting as the office expands
+- A back room for sleeping, storage and private conversations
 
-Clickable objects open interfaces naturally:
+The player walks to objects and presses the interaction button:
 
 - Ledger → active prophecies
 - City map → districts and operations
@@ -639,23 +678,27 @@ Clickable objects open interfaces naturally:
 - Locked drawer → evidence
 - Coin box → finances
 
+During opening hours, clients use navigation paths to enter, queue, sit, approach the desk and leave. Their sprites display short emotes for impatience, anxiety, delight or suspicion.
+
 ## Screen layout
 
-Use a 16:9 layout designed around 1920×1080 and scalable down to 1280×720.
+Use a 16:9 logical viewport of 320×180. Scale it by whole-number multiples where possible: 4× for 1280×720 and 6× for 1920×1080. Use letterboxing for unsupported aspect ratios rather than distorting pixels.
 
-### Persistent top bar
+### Exploration HUD
 
-- Date and phase on the left
-- Coin, Insight, Favour and action points in the centre
-- Credibility, Suspicion, Influence and Notoriety on the right
+- A compact top strip that can be hidden during story scenes
+- Date and time period on the left
+- Coin, Insight and remaining energy/action points in the centre
+- Contextual interaction prompt near the player
+- Credibility and Suspicion shown mainly in the ledger, not permanently dominating the world view
 
-### Context area
+### World area
 
-The centre changes between the illustrated office, city map or active panel.
+The centre is the walkable tile map. Dialogue boxes appear at the bottom. Full management panels appear only when the player interacts with the relevant object.
 
-### Bottom ledger navigation
+### Ledger navigation
 
-Five diegetic tabs:
+Opening the ledger pauses the world and displays five diegetic tabs:
 
 - Appointments
 - Prophecies
@@ -671,7 +714,22 @@ Selected phrases should physically slide into the sentence. Ink spreads beneath 
 
 ## City map
 
-Use a stylised illustrated overhead map rather than tiles. Districts glow when hovered. Active prophecies appear as coloured threads connecting people, places and events. Multiple connected predictions gradually make the map resemble a conspiracy board.
+The player explores individual tile-based locations and moves between them through an illustrated travel map. Districts glow when selected. Active prophecies appear as coloured threads connecting people, places and events. Multiple connected predictions gradually make the map resemble a conspiracy board.
+
+## Walkable locations
+
+The first release should include compact, meaningful maps rather than a huge empty world:
+
+- Oracle shop and back room
+- Lantern Market street
+- Bakery
+- Harbour office and dock
+- Noble townhouse
+- Temple courtyard and interior
+- Watch office
+- Palace antechamber and observatory
+
+Every location must support at least one recurring gameplay purpose: meeting contacts, gathering evidence, performing an operation, buying an upgrade or witnessing a consequence.
 
 ## Audio
 
@@ -701,6 +759,9 @@ Use a stylised illustrated overhead map rather than tiles. Districts glow when h
 
 ## Required for version 1.0
 
+- Direct player movement and interaction
+- NPC schedules, shop arrivals, queues and navigation
+- Eight compact walkable locations
 - Four campaign acts
 - Five districts
 - Six factions
@@ -718,7 +779,7 @@ Use a stylised illustrated overhead map rather than tiles. Districts glow when h
 ## Explicitly out of scope
 
 - Multiplayer
-- Fully simulated open world
+- Seamless or fully simulated open world
 - Free text interpreted by an online AI service
 - Voice acting for every line
 - 3D environments
@@ -734,7 +795,10 @@ These exclusions protect the quality and prevent the project becoming impossible
 
 Before building the whole campaign, create a 20–30 minute vertical slice containing:
 
-- One office scene
+- One walkable market-stall shop
+- Responsive four-direction player movement, collision and interaction
+- One client who enters, queues, approaches the desk and leaves using navigation
+- One small exterior market map
 - One district
 - Five clients
 - Ten prophecy combinations
@@ -745,7 +809,7 @@ Before building the whole campaign, create a 20–30 minute vertical slice conta
 - One office upgrade
 - One success and one failure ending
 
-The prototype is successful if players understand the premise without explanation, enjoy constructing prophecies and can explain why their predictions succeeded or failed.
+The prototype is successful if movement feels good, players understand the premise without explanation, the arriving client makes the shop feel alive, players enjoy constructing prophecies and can explain why their predictions succeeded or failed.
 
 Do not produce all narrative content before this loop has been play-tested.
 
@@ -775,6 +839,11 @@ res://
     boot/
     main_menu/
     office/
+    world/
+    locations/
+    player/
+    npcs/
+    dialogue/
     appointment/
     prophecy_builder/
     city_map/
@@ -822,6 +891,14 @@ Owns the current campaign date, resources, company stats, staff IDs, relationshi
 ### TimeSystem
 
 Advances phases and weeks, triggers scheduled events and refreshes appointments.
+
+### ExplorationSystem
+
+Coordinates player transitions between walkable locations, interactable objects, doorways and scripted sequences without containing character movement itself.
+
+### NPCScheduleSystem
+
+Spawns scheduled visitors, assigns navigation targets and controls state transitions such as entering, waiting, approaching, consulting and leaving. Use `AStarGrid2D` or `NavigationAgent2D` only after comparing which is simpler and more deterministic for the tile maps.
 
 ### ProphecySystem
 
@@ -893,7 +970,11 @@ extends Resource
 - Events cannot trigger when conditions fail
 - Resource costs cannot be paid twice
 - A week can always progress without soft-locking
+- Player cannot cross collision boundaries or become trapped by an NPC
+- Client arrival, queuing, desk approach and departure complete reliably
+- Cutscenes return control to the player and cannot leave movement locked
 - UI works at supported resolutions
+- Pixel art remains sharp and correctly aligned at every supported scale
 
 Use GUT if adding an automated Godot test framework is acceptable; otherwise create headless test scenes and scripts.
 
@@ -909,7 +990,9 @@ Use GUT if adding an automated Godot test framework is acceptable; otherwise cre
 
 ## Milestone 2 — Greybox vertical slice
 
-- Office screen
+- Walkable tile-based shop and small market exterior
+- Player controller, collisions, doors and interaction prompts
+- Client navigation, queue and consultation sequence
 - Client appointment
 - Prophecy builder
 - Operations
@@ -1030,7 +1113,9 @@ VERTICAL SLICE CONTENT
 
 Implement only:
 
-- One market-stall office scene
+- One walkable market-stall shop and one small exterior market map
+- Four-direction player movement, collision, camera and interaction system
+- NPC navigation and state machine: enter → queue/wait → approach desk → consult → react → leave
 - One district: Lantern Market
 - Five clients, including Mara Venn and Investigator Elian Rook
 - Ten supported prophecy combinations
@@ -1045,21 +1130,21 @@ Implement only:
 
 VISUAL DIRECTION
 
-Create a polished greybox using reusable Godot Control nodes and simple placeholder assets. The final visual identity is a living illuminated manuscript inside a candlelit oracle's office: midnight indigo, parchment, muted gold, prophecy violet and omen crimson. Avoid generic neon UI and generic retro pixel art.
+Create a polished greybox using TileMapLayer, CharacterBody2D, AnimatedSprite2D and reusable Control scenes. The final visual identity is an original GBA-era story RPG inside a candlelit oracle's shop: midnight indigo, parchment, muted gold, prophecy violet and omen crimson. The player must be able to walk freely through the world. Avoid generic neon UI and do not copy existing game tiles, sprites or interfaces.
 
-Use theme resources so placeholder visuals can later be replaced globally. Make panels resemble layered parchment and dark wood. Use subtle transitions, but respect a reduced-motion setting. Clearly label placeholder artwork.
+Use a 320×180 logical viewport, 16×16 tiles, nearest-neighbour texture filtering, integer scaling and pixel snapping. Use theme resources so placeholder UI can later be replaced globally. Make panels resemble layered parchment and dark wood. Use subtle transitions, but respect a reduced-motion setting. Clearly label placeholder artwork.
 
 IMPLEMENTATION ORDER
 
-1. Project foundations, data models and debug simulation harness
-2. Time, resources and deterministic game state
-3. Client appointment flow
-4. Prophecy builder and scoring
-5. Operations and evidence
-6. Resolution breakdown
-7. Event chain and endings
-8. Save/load and settings
-9. Visual polish, audio hooks and accessibility
+1. Project foundations, pixel-perfect viewport and data models
+2. Player movement, collisions, interactions and map transitions
+3. NPC navigation, schedules, queuing and scripted consultation sequence
+4. Time, resources and deterministic game state
+5. Client appointment and dialogue flow
+6. Prophecy builder and scoring
+7. Operations, evidence and resolution breakdown
+8. Event chain and endings
+9. Save/load, settings, visual polish and accessibility
 10. Automated/headless tests and export verification
 
 For each milestone:
@@ -1086,7 +1171,7 @@ Use versioned saves with a schema version, game version and seed. Never serialis
 
 DEFINITION OF DONE FOR THE VERTICAL SLICE
 
-A new player can start a game, meet clients, inspect clues, construct a prophecy, spend actions to influence it, advance time, understand why it succeeded or failed, experience the investigator chain, reach an ending, close the game and continue from a valid save. There must be no known soft lock in the seven-week scenario.
+A new player can start a game, control the Oracle in four directions, walk around the shop and market, interact with objects, watch a client enter and approach the desk, conduct a conversation, inspect clues, construct a prophecy, explore to influence it, advance time, understand why it succeeded or failed, experience the investigator chain, reach an ending, close the game and continue from a valid save. There must be no known navigation failure or soft lock in the seven-week scenario.
 
 Begin by inspecting the repository and responding with the requested assessment and plan. Do not write code in your first response.
 ```

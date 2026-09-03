@@ -1,7 +1,13 @@
 # Oracle Inc. — architecture
 
-Vertical slice built against `Oracle_Inc_Complete_Game_Design.md` (§18). This
-doc tracks how the code is organised and why. Update it as milestones land.
+Built against `Oracle_Inc_Complete_Game_Design.md` (§18). Concept art in
+`docs/concept/`. This doc tracks how the code is organised and why. Update it as
+milestones land.
+
+**Presentation (from M11):** top-down GBA-style pixel-art exploration — the
+player walks the shop and city — with the M0–M10 simulation as the backend.
+The menu-driven `office.tscn` is being replaced by a walkable world + a ledger
+overlay hosting the same panels. All `scripts/systems/*` stay unchanged.
 
 ## Engine
 
