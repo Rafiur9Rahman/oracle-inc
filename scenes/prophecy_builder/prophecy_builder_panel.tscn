@@ -1,0 +1,152 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/prophecy_builder_panel.gd" id="1_pb"]
+[ext_resource type="PackedScene" path="res://scenes/shared/portrait.tscn" id="2_pt"]
+
+[node name="ProphecyBuilderPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pb")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="Left" type="VBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Portrait" parent="Row/Left" instance=ExtResource("2_pt")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ClientName" type="Label" parent="Row/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Client"
+theme_override_font_sizes/font_size = 20
+
+[node name="ClientRequest" type="Label" parent="Row/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+text = "“request”"
+theme_override_colors/font_color = Color(0.6118, 0.5373, 0.3961, 1)
+
+[node name="ShapeLabel" type="Label" parent="Row/Left"]
+layout_mode = 2
+text = "Prophecy shape"
+theme_override_font_sizes/font_size = 14
+
+[node name="TemplateOption" type="OptionButton" parent="Row/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Center" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="SentenceFrame" type="PanelContainer" parent="Row/Center"]
+theme_type_variation = &"ParchmentPanel"
+layout_mode = 2
+
+[node name="Sentence" type="Label" parent="Row/Center/SentenceFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+text = "…"
+theme_override_colors/font_color = Color(0.1608, 0.1451, 0.1686, 1)
+theme_override_font_sizes/font_size = 19
+
+[node name="Pickers" type="ScrollContainer" parent="Row/Center"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="PickerColumn" type="VBoxContainer" parent="Row/Center/Pickers"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="L1" type="Label" parent="Row/Center/Pickers/PickerColumn"]
+layout_mode = 2
+text = "Time window"
+theme_override_colors/font_color = Color(0.8392, 0.6588, 0.2941, 1)
+
+[node name="DeadlineRow" type="HFlowContainer" parent="Row/Center/Pickers/PickerColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="L2" type="Label" parent="Row/Center/Pickers/PickerColumn"]
+layout_mode = 2
+text = "Precondition (optional)"
+theme_override_colors/font_color = Color(0.8392, 0.6588, 0.2941, 1)
+
+[node name="ConditionRow" type="HFlowContainer" parent="Row/Center/Pickers/PickerColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="L3" type="Label" parent="Row/Center/Pickers/PickerColumn"]
+layout_mode = 2
+text = "Symbol (optional)"
+theme_override_colors/font_color = Color(0.8392, 0.6588, 0.2941, 1)
+
+[node name="SymbolRow" type="HFlowContainer" parent="Row/Center/Pickers/PickerColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="L4" type="Label" parent="Row/Center/Pickers/PickerColumn"]
+layout_mode = 2
+text = "Confidence"
+theme_override_colors/font_color = Color(0.8392, 0.6588, 0.2941, 1)
+
+[node name="ConfidenceRow" type="HFlowContainer" parent="Row/Center/Pickers/PickerColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Errors" type="Label" parent="Row/Center"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.6196, 0.2471, 0.298, 1)
+
+[node name="Actions" type="HBoxContainer" parent="Row/Center"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CancelButton" type="Button" parent="Row/Center/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Cancel"
+
+[node name="SealButton" type="Button" parent="Row/Center/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Press the wax seal"
+
+[node name="Right" type="VBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ReadingLabel" type="Label" parent="Row/Right"]
+layout_mode = 2
+text = "The reading"
+theme_override_font_sizes/font_size = 18
+
+[node name="Reading" type="VBoxContainer" parent="Row/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

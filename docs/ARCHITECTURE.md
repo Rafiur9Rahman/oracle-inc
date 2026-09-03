@@ -168,8 +168,8 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 0 | Foundations & repo hygiene | done |
 | 1 | Data models + simulation harness | done |
 | 2 | Time, resources, deterministic state | done |
-| 3 | Client appointment flow | in review |
-| 4 | Prophecy builder + scoring UI | — |
+| 3 | Client appointment flow | done |
+| 4 | Prophecy builder + scoring UI | done |
 | 5 | Operations + evidence | — |
 | 6 | Resolution breakdown | — |
 | 7 | Investigator chain, Watcher, upgrade, endings | — |

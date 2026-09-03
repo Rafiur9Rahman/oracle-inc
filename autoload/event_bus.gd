@@ -37,5 +37,13 @@ signal resources_changed(snapshot: Dictionary)
 ## A client was accepted / postponed / rejected. Listeners re-read the campaign.
 signal appointments_changed
 
+# --- Prophecy (M4) ---------------------------------------------------
+## The player wants to open the builder for this accepted client.
+signal build_prophecy_requested(client_id: StringName)
+## A prophecy draft was sealed into the campaign.
+signal prophecy_sealed(prophecy_id: StringName)
+## A prophecy was resolved (M6). report is a ResolutionReport.to_dict().
+signal prophecy_resolved(prophecy_id: StringName, report: Dictionary)
+
 # --- Accessibility (M9, declared early so UI can bind now) --------------
 signal reduced_motion_changed(enabled: bool)

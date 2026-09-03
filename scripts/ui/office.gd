@@ -3,6 +3,8 @@ extends Control
 ## and the advance-phase control. Only the Appointments tab is functional in M3.
 
 const APPOINTMENTS_PANEL := preload("res://scenes/appointment/appointments_panel.tscn")
+const PROPHECIES_PANEL := preload("res://scenes/prophecy_builder/prophecies_panel.tscn")
+const PROPHECY_BUILDER := preload("res://scenes/prophecy_builder/prophecy_builder_panel.tscn")
 const PLACEHOLDER_PANEL := preload("res://scenes/shared/placeholder_panel.tscn")
 const TABS: Array[StringName] = [&"appointments", &"prophecies", &"city", &"company", &"archive"]
 
@@ -23,6 +25,8 @@ func _ready() -> void:
 	EventBus.phase_advanced.connect(_on_phase_advanced)
 	EventBus.scenario_ended.connect(func(_id: StringName) -> void: _refresh_chrome())
 	EventBus.appointments_changed.connect(_refresh_chrome)
+	EventBus.build_prophecy_requested.connect(_open_builder)
+	EventBus.prophecy_sealed.connect(func(_id: StringName) -> void: _refresh_chrome())
 
 	_show_tab(&"appointments")
 	_refresh_chrome()
@@ -40,14 +44,25 @@ func _show_tab(t: StringName) -> void:
 	for child in %ContextArea.get_children():
 		child.queue_free()
 	var panel: Control
-	if t == &"appointments":
-		panel = APPOINTMENTS_PANEL.instantiate()
-	else:
-		panel = PLACEHOLDER_PANEL.instantiate()
-		panel.set_tab(t)
+	match t:
+		&"appointments": panel = APPOINTMENTS_PANEL.instantiate()
+		&"prophecies": panel = PROPHECIES_PANEL.instantiate()
+		_:
+			panel = PLACEHOLDER_PANEL.instantiate()
+			panel.set_tab(t)
 	%ContextArea.add_child(panel)
 	for tab in TABS:
 		_tab_button(tab).button_pressed = (tab == t)
+
+func _open_builder(client_id: StringName) -> void:
+	for child in %ContextArea.get_children():
+		child.queue_free()
+	for tab in TABS:
+		_tab_button(tab).button_pressed = false
+	var builder := PROPHECY_BUILDER.instantiate()
+	%ContextArea.add_child(builder)
+	builder.setup(client_id)
+	builder.finished.connect(func() -> void: _show_tab(&"prophecies"))
 
 func _refresh_chrome() -> void:
 	var c := GameState.campaign

@@ -28,6 +28,23 @@ func _ready() -> void:
 		push_error("office_smoke: accept did not register")
 		ok = false
 
+	# open the builder, fill it, seal
+	EventBus.build_prophecy_requested.emit(&"mara_venn")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var draft := ProphecyBuilder.new_draft(&"market_permit", &"mara_venn", GameState.campaign.week)
+	draft.deadline_id = &"this_week"
+	draft.confidence_id = &"omen"
+	if not ProphecyBuilder.seal(GameState.campaign, draft):
+		push_error("office_smoke: seal failed")
+		ok = false
+	await get_tree().process_frame
+	office._show_tab(&"prophecies")
+	await get_tree().process_frame
+	if GameState.campaign.prophecies.size() != 1:
+		push_error("office_smoke: prophecy not recorded")
+		ok = false
+
 	TimeSystem.advance_phase(GameState.campaign)
 	await get_tree().process_frame
 

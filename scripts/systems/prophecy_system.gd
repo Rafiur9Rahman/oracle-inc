@@ -9,14 +9,37 @@ extends RefCounted
 
 const RNG_DRAWS := 4
 
+## An incomplete draft (no deadline / confidence yet) still scores, using neutral
+## stand-ins, so the builder can show a live reading before every slot is filled.
+static func _deadline_or_default(id: StringName) -> DeadlineDef:
+	var d := ContentDB.deadline(id)
+	if d != null:
+		return d
+	var stand_in := DeadlineDef.new()
+	stand_in.specificity = 0.4
+	stand_in.phases_ahead = 12
+	return stand_in
+
+static func _confidence_or_default(id: StringName) -> ConfidenceDef:
+	var c := ContentDB.confidence(id)
+	if c != null:
+		return c
+	var stand_in := ConfidenceDef.new()
+	stand_in.rank = 0
+	stand_in.reward_mult = 1.0
+	stand_in.exposure_mult = 1.0
+	stand_in.credibility_gain = 2
+	stand_in.credibility_loss = 3
+	return stand_in
+
 # --- Scoring -------------------------------------------------------------
 
 static func score(p: ProphecyInstance, world: WorldState) -> ProphecyQualities:
 	var tmpl := ContentDB.template(p.template_id)
 	var outcome := ContentDB.outcome(tmpl.outcome_id)
 	var subject := ContentDB.subject(tmpl.subject_id)
-	var deadline := ContentDB.deadline(p.deadline_id)
-	var conf := ContentDB.confidence(p.confidence_id)
+	var deadline := _deadline_or_default(p.deadline_id)
+	var conf := _confidence_or_default(p.confidence_id)
 	var cond := ContentDB.condition(p.condition_id)
 	var sym := ContentDB.symbol(p.symbol_id)
 	var client := ContentDB.client(p.client_id)
@@ -94,7 +117,7 @@ static func resolve(p: ProphecyInstance, world: WorldState, rng: RandomNumberGen
 	var tmpl := ContentDB.template(p.template_id)
 	var outcome := ContentDB.outcome(tmpl.outcome_id)
 	var subject := ContentDB.subject(tmpl.subject_id)
-	var conf := ContentDB.confidence(p.confidence_id)
+	var conf := _confidence_or_default(p.confidence_id)
 	var cond := ContentDB.condition(p.condition_id)
 	var client := ContentDB.client(p.client_id)
 	var q := score(p, world)
