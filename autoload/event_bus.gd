@@ -77,3 +77,10 @@ signal ledger_requested(route: StringName)
 signal rest_requested
 ## The shop OPEN/CLOSED sign was flipped.
 signal shop_open_changed(is_open: bool)
+## A dialogue box just closed (last page dismissed).
+signal dialogue_dismissed
+
+# --- NPC lifecycle (NPCScheduleSystem / ClientActor, M13) -------------
+signal client_arrived(client_id: StringName)
+signal client_departed(client_id: StringName)
+signal client_state_changed(client_id: StringName, state: StringName)

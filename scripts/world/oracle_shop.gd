@@ -28,6 +28,23 @@ const INTER := preload("res://scenes/world/interactable.tscn")
 func _ready() -> void:
 	_paint()
 	_furnish()
+	build_nav(22, 14, func(x: int, y: int) -> bool:
+		if y >= LAYOUT.size() or x >= LAYOUT[y].length():
+			return true
+		return SOLID.contains(LAYOUT[y][x]))
+	register_seats([Vector2i(2, 7), Vector2i(3, 7), Vector2i(2, 8), Vector2i(3, 8)])
+
+## Where a client stands just inside the front door.
+func entrance_world() -> Vector2:
+	return Vector2(168, 184)
+
+## The client's side of the consultation desk.
+func desk_world() -> Vector2:
+	return Vector2(152, 104)
+
+## Where a departing client walks to leave.
+func exit_world() -> Vector2:
+	return Vector2(168, 208)
 
 func _paint() -> void:
 	var tiles: TileMapLayer = $Tiles

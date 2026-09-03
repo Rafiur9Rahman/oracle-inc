@@ -9,6 +9,7 @@ const SFX := {
 	&"coin": "res://audio/sfx/coin.ogg",
 	&"paper": "res://audio/sfx/paper.ogg",
 	&"drawer": "res://audio/sfx/drawer.ogg",
+	&"doorbell": "res://audio/sfx/doorbell.ogg",  # a client enters the shop
 	&"prophecy_motif": "res://audio/sfx/prophecy_motif.ogg",  # the distinct three-note fulfilment cue (§14)
 }
 

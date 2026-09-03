@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/client_actor.gd" id="1_c"]
+[ext_resource type="Texture2D" path="res://art/characters/player_placeholder.svg" id="2_tex"]
+[ext_resource type="Script" path="res://scripts/world/talk_zone.gd" id="3_tz"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(9, 6)
+
+[sub_resource type="RectangleShape2D" id="talk"]
+size = Vector2(18, 18)
+
+[node name="Client" type="CharacterBody2D"]
+collision_layer = 16
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_c")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -9)
+texture = ExtResource("2_tex")
+hframes = 4
+vframes = 4
+
+[node name="Body" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("body")
+
+[node name="TalkZone" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_tz")
+
+[node name="Shape" type="CollisionShape2D" parent="TalkZone"]
+position = Vector2(0, -6)
+shape = SubResource("talk")

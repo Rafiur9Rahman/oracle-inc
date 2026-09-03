@@ -36,5 +36,6 @@ func _advance() -> void:
 	if _page >= _pages.size():
 		hide()
 		ExplorationSystem.pop_lock(&"dialogue")
+		EventBus.dialogue_dismissed.emit()
 	else:
 		_render()

@@ -33,6 +33,7 @@ func _ready() -> void:
 	await _test_collision()
 	await _test_lock()
 	await _test_ledger()
+	await _test_client_arrives()
 	await _test_door_and_rest()
 
 	print("world_smoke: ", "OK" if ok else "FAIL")
@@ -85,6 +86,49 @@ func _test_ledger() -> void:
 	await _frames(4)
 	if ExplorationSystem.is_locked():
 		_fail("closing the ledger left movement locked")
+
+func _test_client_arrives() -> void:
+	# open the shop; Mara should path in from the door and reach a seat
+	var room: Node = _root.get_node("Stage/World").get_child(0)
+	GameState.campaign.flags["shop_open"] = true
+	NPCScheduleSystem.on_shop_opened(GameState.campaign, room)
+	var mara: Node = null
+	for child in room.get_children():
+		if child.get("client_id") == &"mara_venn":
+			mara = child
+	if mara == null:
+		_fail("Mara did not spawn when the shop opened")
+		return
+	# real AStar pathing: she should leave the doorway and progress past ENTERING
+	var spawn_pos: Vector2 = mara.global_position
+	var progressed := false
+	for i in 400:
+		await get_tree().process_frame
+		if mara.state >= 1 and mara.global_position.distance_to(spawn_pos) > 24.0:
+			progressed = true
+			break
+	if not progressed:
+		_fail("Mara did not path away from the door (state=%d, moved=%.0f)" % [mara.state, mara.global_position.distance_to(spawn_pos)])
+		return
+
+	# player is never blocked by her (mask excludes NPCs)
+	_player.teleport(Vector2(60, 100), &"down")
+	Input.action_press(&"move_up")
+	await _frames(30)
+	Input.action_release(&"move_up")
+	if _player.global_position.y > 101.0:
+		_fail("player could not move near the client")
+
+	# greeting logic: sit her, talk, dismiss -> she heads for the desk
+	mara._enter(2)  # WAITING
+	mara.interact()
+	await _frames(2)
+	_root.get_node("Overlays/DialogueBox")._advance()
+	await _frames(4)
+	if mara.state != 3:  # TO_DESK
+		_fail("greeting Mara did not send her to the desk (state=%d)" % mara.state)
+	if AppointmentSystem.active_count(GameState.campaign) != 1:
+		_fail("greeting Mara did not accept her appointment")
 
 func _test_door_and_rest() -> void:
 	# into the back room, rest at the bed, phase advances

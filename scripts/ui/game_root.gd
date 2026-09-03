@@ -34,6 +34,9 @@ func _ready() -> void:
 	EventBus.scenario_ended.connect(_on_scenario_ended)
 	EventBus.phase_advanced.connect(func(_w: int, _p: int) -> void:
 		AppointmentSystem.open_week(GameState.campaign))
+	EventBus.shop_open_changed.connect(func(is_open: bool) -> void:
+		if is_open and _room != null:
+			NPCScheduleSystem.on_shop_opened(GameState.campaign, _room))
 
 	add_child(RESOLUTION_DIALOG.instantiate())
 	add_child(EVENT_DIALOG.instantiate())
@@ -73,6 +76,7 @@ func _load_location(location_id: StringName, spawn_id: StringName) -> void:
 	cam.reset_smoothing()
 	cam.force_update_scroll()
 	ExplorationSystem.set_location(location_id)
+	NPCScheduleSystem.populate(GameState.campaign, _room)
 
 func _on_door(location_id: StringName, spawn_id: StringName, _facing: StringName) -> void:
 	if ExplorationSystem.held_tags().has(&"transition"):
