@@ -1,0 +1,102 @@
+# Oracle Inc. — architecture
+
+Vertical slice built against `Oracle_Inc_Complete_Game_Design.md` (§18). This
+doc tracks how the code is organised and why. Update it as milestones land.
+
+## Engine
+
+- Godot **4.7.x**, typed GDScript.
+- Renderer: **GL Compatibility** (broad hardware, Steam Deck, fine for 2D +
+  Light2D candlelight later).
+- Design resolution **1920×1080**, tested minimum **1280×720**, `canvas_items`
+  stretch / `keep` aspect.
+
+## Folder layout
+
+```
+autoload/            few, single-responsibility singletons
+  event_bus.gd       signal declarations only — no state, no logic
+  game_state.gd      mutable campaign state — DATA ONLY, JSON round-trippable
+  save_manager.gd    versioned atomic saves + migration hook
+scripts/
+  models/            Resource + serialisable state classes  (M1+)
+  systems/           simulation — pure of Control nodes      (M1+)
+  ui/                screen scripts (one per scene)
+  utilities/         RngStreams, Serializer, helpers
+scenes/
+  boot/ main_menu/ shared/    (office/ appointment/ ... arrive per milestone)
+data/
+  theme/             oracle_theme.tres (project-wide default)
+  clients/ prophecies/ operations/ events/ scenario/   .tres content  (M1+)
+tests/               headless test suites + run_all.tscn
+docs/                this file, SIGNALS.md
+archive/toy_prototype/   the pre-design prototype (also git tag `toy-prototype`);
+                         carries a .gdignore so the editor skips it
+```
+
+## Rules (from the design brief)
+
+1. **Simulation never touches Control nodes.** Systems in `scripts/systems/`
+   operate on model/state objects and return results. Screens read state and
+   render; they call systems, never the reverse.
+2. **`GameState` is a bag of data**, not a god object. No resolution logic, no
+   ending logic. Everything it holds survives `to_dict()` → JSON → `from_dict()`.
+3. **Content is data.** Clients, operations, prophecy components and events are
+   `.tres` Resources with stable `StringName` ids. Adding content = adding a
+   file. `ContentDB` (M1) validates every id reference on load and fails loudly.
+4. **Few autoloads.** Today: `EventBus`, `GameState`, `SaveManager`.
+   `AudioManager` arrives at M9; a scene router only if transitions get messy.
+5. **Signals are deliberate.** All cross-system signals are declared in
+   `EventBus` and documented in `SIGNALS.md` with emitter + listeners. Names are
+   past-tense facts.
+
+## Determinism & RNG
+
+- One **master seed** per campaign (`GameState.seed_value`).
+- `RngStreams` (`scripts/utilities/rng_streams.gd`) hands out **named
+  sub-streams** (`&"prophecy"`, `&"events"`, `&"resolution"`, …). Each system
+  draws from its own stream in a fixed order. Adding a stream later does not
+  shift any existing stream's sequence, so pre-existing saves stay reproducible.
+- Saves store each stream's `seed` **and** `state`, as **decimal strings** —
+  `RandomNumberGenerator.state` is a uint64 and JSON numbers (float64) cannot
+  hold it losslessly.
+- `hash()` is used to derive a stream seed from `master_seed + name`. It is
+  stable within an engine build; loaded games restore `state` directly and never
+  re-derive, so a hash change across engine versions cannot corrupt a save.
+
+## Save flow
+
+`GameState.to_dict()` → `Serializer.to_primitive()` → `JSON.stringify` →
+`<slot>.json.tmp` → replace `<slot>.json`.
+
+- `schema_version` (`GameState.SCHEMA_VERSION`), `game_version`, `seed` and a
+  timestamp wrap the campaign payload.
+- `SaveManager.migrate(campaign, from_version)` is the single migration entry
+  point. No-op today; every future schema bump adds a branch.
+- 3 rotating autosaves (`autosave_1..3`) + a `manual` slot. Autosave-at-
+  phase-start is wired in M2/M8.
+- Atomicity is temp-file + replace. Windows can't rename onto an existing file,
+  so the target is removed first — M8 hardens this with a `.bak` generation.
+
+## Testing
+
+- Plain headless suites, no plugin. `RefCounted` scripts exposing
+  `run() -> Array[String]` (empty = pass).
+- Run: `godot --headless res://tests/run_all.tscn` (exit 0/1). Runs as a scene
+  so autoloads are live (they are **not** available under `--script`).
+
+## Milestone tracker
+
+| M | Title | Status |
+|---|---|---|
+| 0 | Foundations & repo hygiene | in review |
+| 1 | Data models + simulation harness | — |
+| 2 | Time, resources, deterministic state | — |
+| 3 | Client appointment flow | — |
+| 4 | Prophecy builder + scoring UI | — |
+| 5 | Operations + evidence | — |
+| 6 | Resolution breakdown | — |
+| 7 | Investigator chain, Watcher, upgrade, endings | — |
+| 8 | Save/load, settings, menus | — |
+| 9 | Visual polish, audio hooks, accessibility | — |
+| 10 | Tests + export | — |

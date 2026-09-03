@@ -1,0 +1,99 @@
+[gd_resource type="Theme" load_steps=6 format=3]
+
+; Oracle Inc. base theme — placeholder greybox styling.
+; Palette (design doc §14): indigo #111322, midnight #1B2038, parchment #D8C9A5,
+; paper-shadow #9C8965, candle-gold #D6A84B, violet #7456A8, crimson #9E3F4C,
+; jade #4E8B72, ink #29252B. Gold marks interactive elements.
+; Real parchment/wood textures replace these styleboxes globally later.
+
+[sub_resource type="StyleBoxFlat" id="btn_normal"]
+bg_color = Color(0.1059, 0.1255, 0.2196, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1608, 0.1451, 0.1686, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="btn_hover"]
+bg_color = Color(0.1451, 0.1686, 0.2863, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8392, 0.6588, 0.2941, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="btn_pressed"]
+bg_color = Color(0.0784, 0.0902, 0.1608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8392, 0.6588, 0.2941, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="btn_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8392, 0.6588, 0.2941, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="panel_parchment"]
+bg_color = Color(0.8471, 0.7882, 0.6471, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6118, 0.5373, 0.3961, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+
+[resource]
+default_font_size = 18
+Button/colors/font_color = Color(0.8471, 0.7882, 0.6471, 1)
+Button/colors/font_hover_color = Color(0.8392, 0.6588, 0.2941, 1)
+Button/colors/font_pressed_color = Color(0.8392, 0.6588, 0.2941, 1)
+Button/colors/font_focus_color = Color(0.8471, 0.7882, 0.6471, 1)
+Button/colors/font_disabled_color = Color(0.6118, 0.5373, 0.3961, 1)
+Button/styles/normal = SubResource("btn_normal")
+Button/styles/hover = SubResource("btn_hover")
+Button/styles/pressed = SubResource("btn_pressed")
+Button/styles/focus = SubResource("btn_focus")
+Button/styles/disabled = SubResource("btn_normal")
+Label/colors/font_color = Color(0.8471, 0.7882, 0.6471, 1)
+ParchmentPanel/base_type = &"PanelContainer"
+ParchmentPanel/styles/panel = SubResource("panel_parchment")

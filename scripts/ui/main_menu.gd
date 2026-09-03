@@ -1,0 +1,41 @@
+extends Control
+## Main menu. New Game seeds a fresh campaign; Continue restores the newest save.
+
+func _ready() -> void:
+	%NewGameButton.pressed.connect(_on_new_game)
+	%ContinueButton.pressed.connect(_on_continue)
+	%SettingsButton.pressed.connect(_on_settings)
+	%QuitButton.pressed.connect(_on_quit)
+
+	%ContinueButton.disabled = not SaveManager.has_any_save()
+	%SettingsNote.visible = false
+	%NewGameButton.grab_focus()
+
+func _on_new_game() -> void:
+	GameState.new_game(_fresh_seed())
+	EventBus.game_started.emit(GameState.seed_value)
+	get_tree().change_scene_to_file("res://scenes/shared/game_placeholder.tscn")
+
+func _on_continue() -> void:
+	var slot := SaveManager.newest_slot()
+	if String(slot).is_empty():
+		return
+	var campaign := SaveManager.read(slot)
+	if campaign.is_empty():
+		push_warning("Continue: newest save could not be read.")
+		return
+	GameState.from_dict(campaign)
+	GameState.active = true
+	EventBus.game_loaded.emit(slot)
+	get_tree().change_scene_to_file("res://scenes/shared/game_placeholder.tscn")
+
+func _on_settings() -> void:
+	%SettingsNote.visible = true
+
+func _on_quit() -> void:
+	get_tree().quit()
+
+func _fresh_seed() -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	return int(rng.randi()) | (int(rng.randi()) << 32)

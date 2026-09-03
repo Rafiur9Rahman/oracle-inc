@@ -15,27 +15,33 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Oracle Inc."
-config/description="0.1 - a prophecy is a bet you then spend money to rig."
-run/main_scene="res://scenes/title.tscn"
+config/version="0.1.0"
+config/description="2D narrative management sim. Sell prophecies; secretly engineer the outcomes. Vertical slice."
+run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
-Balance="*res://autoload/balance.gd"
+EventBus="*res://autoload/event_bus.gd"
 GameState="*res://autoload/game_state.gd"
+SaveManager="*res://autoload/save_manager.gd"
 
 [display]
 
-window/size/viewport_width=390
-window/size/viewport_height=844
-window/size/window_width_override=420
-window/size/window_height_override=760
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1280
+window/size/window_height_override=720
 window/size/resizable=true
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
-window/handheld/orientation=1
+window/stretch/aspect="keep"
+
+[gui]
+
+theme/custom="res://data/theme/oracle_theme.tres"
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.066667, 0.07451, 0.133333, 1)

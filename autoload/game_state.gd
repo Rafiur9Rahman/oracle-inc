@@ -1,48 +1,64 @@
 extends Node
-## Mutable run state. Autoload singleton named "GameState".
-## Screens read these values and listen to `stats_changed`.
+## GameState — the mutable campaign state container. DATA ONLY.
+##
+## RULES
+##   - No simulation logic here. Rules live in scripts/systems/*. This node is
+##     a bag of serialisable values plus a to_dict()/from_dict() round-trip.
+##   - Everything reachable from to_dict() must be JSON-native (numbers, bools,
+##     strings, arrays, string-keyed dictionaries). Model classes convert their
+##     own StringName / enum / vector fields before handing them up.
+##   - Systems read and write these fields; they do not subclass this node.
+##
+## In M0 the campaign body (company / world / prophecies / staff) is still
+## empty. M1 and M2 fill it via dedicated model classes.
 
-signal stats_changed
+const SCHEMA_VERSION := 1
 
-var reputation: int
-var suspicion: int
-var wealth: int
-var round_number: int
-var last_won: bool = false
+var active: bool = false          ## is a campaign currently in progress
+var seed_value: int = 0           ## master RNG seed for this campaign
+var game_version: String = ""     ## project version that created the campaign
+
+## Filled by systems in later milestones. Kept as plain dictionaries here so the
+## save layer never needs to know their shape.
+var company: Dictionary = {}
+var world: Dictionary = {}
+var rng_snapshot: Dictionary = {} ## RngStreams.snapshot() — see scripts/utilities/rng_streams.gd
 
 func _ready() -> void:
 	reset()
 
 func reset() -> void:
-	reputation = Balance.START_REPUTATION
-	suspicion = Balance.START_SUSPICION
-	wealth = Balance.START_WEALTH
-	round_number = 1
-	last_won = false
-	stats_changed.emit()
+	active = false
+	seed_value = 0
+	game_version = ""
+	company = {}
+	world = {}
+	rng_snapshot = {}
 
-func can_afford(action: String) -> bool:
-	return wealth >= int(Balance.ACTION[action]["cost"])
+func new_game(with_seed: int) -> void:
+	reset()
+	active = true
+	seed_value = with_seed
+	game_version = project_version()
 
-## Apply a result dictionary from Resolve.run(). Does not advance the round.
-func apply_result(result: Dictionary) -> void:
-	reputation = maxi(0, reputation + int(result["rep_delta"]))
-	wealth = maxi(0, wealth + int(result["gold_delta"]))
-	suspicion = maxi(0, suspicion + int(result["suspicion_delta"]))
-	stats_changed.emit()
+func project_version() -> String:
+	return str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 
-func is_exposed() -> bool:
-	return suspicion >= Balance.SUSPICION_LOSS
+func to_dict() -> Dictionary:
+	return {
+		"schema_version": SCHEMA_VERSION,
+		"game_version": game_version,
+		"seed": seed_value,
+		"active": active,
+		"company": company.duplicate(true),
+		"world": world.duplicate(true),
+		"rng": rng_snapshot.duplicate(true),
+	}
 
-func is_final_round() -> bool:
-	return round_number >= Balance.TOTAL_ROUNDS
-
-func next_round() -> void:
-	round_number += 1
-	stats_changed.emit()
-
-func ending_title() -> String:
-	for tier in Balance.ENDINGS:
-		if reputation >= int(tier[0]):
-			return String(tier[1])
-	return "Forgotten street teller"
+func from_dict(data: Dictionary) -> void:
+	seed_value = int(data.get("seed", 0))
+	game_version = str(data.get("game_version", ""))
+	active = bool(data.get("active", false))
+	company = (data.get("company", {}) as Dictionary).duplicate(true)
+	world = (data.get("world", {}) as Dictionary).duplicate(true)
+	rng_snapshot = (data.get("rng", {}) as Dictionary).duplicate(true)

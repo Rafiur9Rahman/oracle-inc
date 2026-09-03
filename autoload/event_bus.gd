@@ -1,0 +1,37 @@
+extends Node
+## EventBus — the one place cross-system signals are declared.
+##
+## RULES
+##   - EventBus holds NO state and NO logic. It only declares signals.
+##   - Systems (scripts/systems/*) emit. Screens (scripts/ui/*) and other
+##     systems listen. A screen never reaches into a system's internals.
+##   - Signal names are past-tense facts ("phase_advanced"), never commands.
+##   - Every signal here is documented in docs/SIGNALS.md with emitter/listener.
+##
+## Signals are added per milestone as systems that emit them arrive. The set
+## below covers M0 (flow) plus the imminent M1/M2 contract so listeners can be
+## written against a stable surface.
+
+# --- Application flow -------------------------------------------------------
+## A brand-new campaign has been created. seed_value is the master RNG seed.
+signal game_started(seed_value: int)
+## A saved campaign has been loaded into GameState.
+signal game_loaded(slot: StringName)
+## The player has left an active campaign and returned to the main menu.
+signal returned_to_menu
+
+# --- Time (TimeSystem, M2) ------------------------------------------------
+## A phase boundary was crossed. phase is 0..5.
+signal phase_advanced(week: int, phase: int)
+## A new week began (emitted after the week's first phase_advanced).
+signal week_advanced(week: int)
+## The 7-week scenario finished. outcome_id names the ending reached.
+signal scenario_ended(outcome_id: StringName)
+
+# --- Resources (CompanyState, M2) ---------------------------------------
+## Any tracked resource changed. snapshot carries the full current set:
+## {coin, insight, action_points, credibility, suspicion}.
+signal resources_changed(snapshot: Dictionary)
+
+# --- Accessibility (M9, declared early so UI can bind now) --------------
+signal reduced_motion_changed(enabled: bool)

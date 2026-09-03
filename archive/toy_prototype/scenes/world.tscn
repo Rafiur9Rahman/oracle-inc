@@ -1,13 +1,13 @@
 [gd_scene load_steps=14 format=3]
 
-[ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
-[ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
-[ext_resource type="Texture2D" path="res://art/player.svg" id="3_ptex"]
-[ext_resource type="Texture2D" path="res://art/oracle.svg" id="4_oracle"]
-[ext_resource type="Texture2D" path="res://art/stall.svg" id="5_stall"]
-[ext_resource type="Texture2D" path="res://art/house.svg" id="6_house"]
-[ext_resource type="Texture2D" path="res://art/tree.svg" id="7_tree"]
-[ext_resource type="Texture2D" path="res://art/fountain.svg" id="8_fount"]
+[ext_resource type="Script" path="res://archive/toy_prototype/scripts/world.gd" id="1_world"]
+[ext_resource type="Script" path="res://archive/toy_prototype/scripts/player.gd" id="2_player"]
+[ext_resource type="Texture2D" path="res://archive/toy_prototype/art/player.svg" id="3_ptex"]
+[ext_resource type="Texture2D" path="res://archive/toy_prototype/art/oracle.svg" id="4_oracle"]
+[ext_resource type="Texture2D" path="res://archive/toy_prototype/art/stall.svg" id="5_stall"]
+[ext_resource type="Texture2D" path="res://archive/toy_prototype/art/house.svg" id="6_house"]
+[ext_resource type="Texture2D" path="res://archive/toy_prototype/art/tree.svg" id="7_tree"]
+[ext_resource type="Texture2D" path="res://archive/toy_prototype/art/fountain.svg" id="8_fount"]
 
 [sub_resource type="RectangleShape2D" id="rect_house"]
 size = Vector2(240, 170)

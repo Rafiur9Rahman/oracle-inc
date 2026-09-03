@@ -1,0 +1,32 @@
+extends Node
+## Headless test runner.
+##   godot --headless res://tests/run_all.tscn
+## Exit code 0 = all passed, 1 = one or more failures.
+##
+## Runs as a scene (not --script) so project autoloads are available to tests.
+
+const SUITES: Array[String] = [
+	"res://tests/test_foundations.gd",
+]
+
+func _ready() -> void:
+	var all_failures: Array[String] = []
+
+	for path in SUITES:
+		var script := load(path) as GDScript
+		var suite: Object = script.new()
+		var failures: Array = suite.run()
+		var label := "PASS" if failures.is_empty() else "FAIL"
+		print("[%s] %s  (%d failure(s))" % [label, path.get_file(), failures.size()])
+		for msg in failures:
+			all_failures.append("%s :: %s" % [path.get_file(), msg])
+
+	print("--------")
+	if all_failures.is_empty():
+		print("ALL SUITES PASSED")
+	else:
+		print("FAILURES:")
+		for msg in all_failures:
+			print("  - " + msg)
+
+	get_tree().quit(0 if all_failures.is_empty() else 1)

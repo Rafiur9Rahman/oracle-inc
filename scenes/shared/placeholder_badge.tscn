@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/placeholder_badge.gd" id="1_badge"]
+
+[sub_resource type="StyleBoxFlat" id="sb_badge"]
+bg_color = Color(0.6196, 0.2471, 0.298, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+
+[node name="PlaceholderBadge" type="PanelContainer"]
+theme_override_styles/panel = SubResource("sb_badge")
+script = ExtResource("1_badge")
+
+[node name="Label" type="Label" parent="."]
+unique_name_in_owner = true
+text = "PLACEHOLDER"
+theme_override_colors/font_color = Color(0.8471, 0.7882, 0.6471, 1)
+theme_override_font_sizes/font_size = 12
