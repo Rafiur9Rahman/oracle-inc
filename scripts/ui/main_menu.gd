@@ -13,6 +13,10 @@ func _ready() -> void:
 
 func _on_new_game() -> void:
 	GameState.new_game(_fresh_seed())
+	if not GameState.active:
+		%SettingsNote.text = "Could not start — content failed to load. See console."
+		%SettingsNote.visible = true
+		return
 	EventBus.game_started.emit(GameState.seed_value)
 	get_tree().change_scene_to_file("res://scenes/shared/game_placeholder.tscn")
 

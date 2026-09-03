@@ -21,6 +21,12 @@ signal save_failed(slot: StringName, reason: String)
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	EventBus.phase_advanced.connect(_on_phase_advanced)
+
+## Autosave at every phase boundary for a running campaign (design doc §15).
+func _on_phase_advanced(_week: int, _phase: int) -> void:
+	if GameState.active and GameState.campaign != null and not GameState.campaign.ended:
+		autosave(GameState.to_dict())
 
 # --- Queries -------------------------------------------------------------
 
@@ -39,13 +45,13 @@ func newest_slot() -> StringName:
 
 # --- Write -------------------------------------------------------------
 
-func write(slot: StringName, campaign: Dictionary) -> bool:
+func write(slot: StringName, payload: Dictionary) -> bool:
 	var wrapped := {
-		"schema_version": int(campaign.get("schema_version", GameState.SCHEMA_VERSION)),
-		"game_version": str(campaign.get("game_version", GameState.project_version())),
-		"seed": int(campaign.get("seed", 0)),
+		"schema_version": int(payload.get("schema_version", GameState.SCHEMA_VERSION)),
+		"game_version": str(payload.get("game_version", GameState.project_version())),
+		"seed": int(payload.get("seed", 0)),
 		"saved_at": Time.get_datetime_string_from_system(true),
-		"data": campaign,
+		"data": payload,
 	}
 	var text := JSON.stringify(Serializer.to_primitive(wrapped), "\t")
 
@@ -70,7 +76,7 @@ func write(slot: StringName, campaign: Dictionary) -> bool:
 	return true
 
 ## Rotate autosave_1..N-1 down a slot, then write the freshest to autosave_1.
-func autosave(campaign: Dictionary) -> void:
+func autosave(payload: Dictionary) -> void:
 	for i in range(AUTOSAVE_COUNT, 1, -1):
 		var newer := _path(AUTOSAVE_PREFIX + str(i - 1))
 		var older := _path(AUTOSAVE_PREFIX + str(i))
@@ -78,7 +84,7 @@ func autosave(campaign: Dictionary) -> void:
 			if FileAccess.file_exists(older):
 				DirAccess.remove_absolute(older)
 			DirAccess.rename_absolute(newer, older)
-	write(StringName(AUTOSAVE_PREFIX + "1"), campaign)
+	write(StringName(AUTOSAVE_PREFIX + "1"), payload)
 
 # --- Read -------------------------------------------------------------
 
@@ -93,19 +99,53 @@ func read(slot: StringName) -> Dictionary:
 		push_warning("SaveManager: %s is not valid JSON; ignoring." % path)
 		return {}
 	var wrapped: Dictionary = Serializer.from_primitive(parsed)
-	var campaign: Dictionary = wrapped.get("data", {})
+	var save_data: Dictionary = wrapped.get("data", {})
 	var from_version := int(wrapped.get("schema_version", 1))
-	return migrate(campaign, from_version)
+	return migrate(save_data, from_version)
 
-## Entry point for save migrations. No-op today; the seam exists from M0 so
-## every future schema bump has a home.
-func migrate(campaign: Dictionary, from_version: int) -> Dictionary:
+## Entry point for save migrations. Steps a save's `data` payload up one schema
+## version at a time until it matches the current one.
+func migrate(data: Dictionary, from_version: int) -> Dictionary:
 	var v := from_version
-	# while v < GameState.SCHEMA_VERSION:
-	#     match v: 1: campaign = _v1_to_v2(campaign); v = 2
-	if v != GameState.SCHEMA_VERSION:
-		push_warning("SaveManager: schema v%d != current v%d; loaded without migration." % [v, GameState.SCHEMA_VERSION])
-	return campaign
+	var out := data
+	while v < GameState.SCHEMA_VERSION:
+		match v:
+			1:
+				out = _migrate_1_to_2(out)
+				v = 2
+			_:
+				push_warning("SaveManager: no migration path from schema v%d; loaded as-is." % v)
+				return out
+	if v > GameState.SCHEMA_VERSION:
+		push_warning("SaveManager: save schema v%d is newer than v%d; loaded as-is." % [v, GameState.SCHEMA_VERSION])
+	return out
+
+## v1 (M0/M1) stored flat company/world dicts and had no Campaign. Wrap what
+## carries over into a v2 Campaign shell using scenario defaults for the rest.
+func _migrate_1_to_2(d: Dictionary) -> Dictionary:
+	var old_company: Dictionary = d.get("company", {})
+	return {
+		"schema_version": 2,
+		"game_version": d.get("game_version", ""),
+		"seed": d.get("seed", 0),
+		"active": d.get("active", false),
+		"campaign": {
+			"scenario_id": "lantern_market",
+			"week": 1, "phase": 0, "total_weeks": 7,
+			"ended": false, "ending_id": "",
+			"company": {
+				"coin": int(old_company.get("coin", 40)),
+				"insight": int(old_company.get("insight", 0)),
+				"action_points": int(old_company.get("action_points", 3)),
+				"credibility": int(old_company.get("credibility", 20)),
+				"suspicion": int(old_company.get("suspicion", 0)),
+			},
+			"prophecies": [],
+			"outcome_bias": {},
+			"flags": {},
+			"rng": {"master_seed": str(d.get("seed", 0)), "streams": {}},
+		},
+	}
 
 # --- Internals -------------------------------------------------------------
 

@@ -13,6 +13,7 @@ func run() -> Array[String]:
 	_game_state_roundtrip()
 	_save_manager_roundtrip()
 	_save_manager_missing()
+	_migration_v1_to_v2()
 	return failures
 
 func _check(cond: bool, msg: String) -> void:
@@ -98,14 +99,15 @@ func _serializer() -> void:
 
 func _game_state_roundtrip() -> void:
 	GameState.new_game(555)
-	GameState.company = {"coin": 30}
-	GameState.world = {"week": 1}
+	_check(GameState.active and GameState.campaign != null, "new_game did not create a campaign")
+	GameState.campaign.company.coin = 321
 	var d := GameState.to_dict()
 
 	GameState.reset()
 	GameState.from_dict(d)
 	_check(GameState.seed_value == 555, "seed lost across GameState round-trip")
-	_check(int(GameState.company.get("coin", -1)) == 30, "company dict lost across round-trip")
+	_check(GameState.campaign != null and GameState.campaign.company.coin == 321,
+		"campaign coin lost across GameState round-trip")
 	_check(int(d.get("schema_version", -1)) == GameState.SCHEMA_VERSION, "schema_version missing from to_dict()")
 	GameState.reset()
 
@@ -113,7 +115,8 @@ func _game_state_roundtrip() -> void:
 
 func _save_manager_roundtrip() -> void:
 	GameState.new_game(2024)
-	GameState.company = {"coin": 77, "suspicion": 4}
+	GameState.campaign.company.coin = 77
+	GameState.campaign.company.suspicion = 4
 	var slot := &"__test_slot"
 
 	var ok := SaveManager.write(slot, GameState.to_dict())
@@ -122,10 +125,23 @@ func _save_manager_roundtrip() -> void:
 	var loaded := SaveManager.read(slot)
 	_check(not loaded.is_empty(), "SaveManager.read returned empty")
 	_check(int(loaded.get("seed", -1)) == 2024, "seed not preserved through save file")
-	_check(int((loaded.get("company", {}) as Dictionary).get("coin", -1)) == 77, "company not preserved through save file")
+	var camp: Dictionary = loaded.get("campaign", {})
+	_check(int((camp.get("company", {}) as Dictionary).get("coin", -1)) == 77,
+		"campaign company coin not preserved through save file")
 
 	DirAccess.remove_absolute("user://saves/__test_slot.json")
 	GameState.reset()
+
+func _migration_v1_to_v2() -> void:
+	var v1 := {
+		"schema_version": 1, "game_version": "0.0.9", "seed": 123, "active": true,
+		"company": {"coin": 55, "suspicion": 7}, "world": {},
+	}
+	var migrated := SaveManager.migrate(v1, 1)
+	_check(int(migrated.get("schema_version", 0)) == 2, "migration did not bump schema_version to 2")
+	var camp := Campaign.from_dict(migrated.get("campaign", {}))
+	_check(camp.company.coin == 55, "v1 coin not carried into the v2 campaign")
+	_check(camp.company.suspicion == 7, "v1 suspicion not carried into the v2 campaign")
 
 func _save_manager_missing() -> void:
 	var loaded := SaveManager.read(&"__does_not_exist__")

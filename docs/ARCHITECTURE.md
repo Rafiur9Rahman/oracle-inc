@@ -111,6 +111,27 @@ adding a category = one line in `ContentDB.LIBRARIES`.
   and prints the verdict/coin/suspicion distribution — run it after any tuning
   change to `balance`-relevant numbers.
 
+## Campaign, time & resources (M2)
+
+- **`Campaign`** (`scripts/models/campaign.gd`) is the entire mutable playthrough
+  state and the thing the save file *is*: week/phase, `CompanyState`, the
+  prophecy list, `outcome_bias`, `flags`, and the `RngStreams`. `to_dict()` /
+  `from_dict()` round-trip it losslessly (RNG stream states included).
+  `world_view()` builds a transient `WorldState` for scoring — it is never
+  stored, so company stats can't drift out of sync with it.
+- **`GameState`** now holds one live `Campaign` plus metadata. Still data-only.
+- **`CompanyState`** — the resource ledger. `spend(coin, ap)` is atomic (both or
+  neither); coin may go negative (debt), the rest floor at 0. Mutate through
+  `Campaign.spend()` / `Campaign.grant()` so `EventBus.resources_changed` fires.
+- **`TimeSystem`** (`scripts/systems/time_system.gd`) — static, pure logic on a
+  `Campaign`. `advance_phase()` walks the 6 phases (§4), rolls the week over
+  (refilling action points), ends the scenario after week 7
+  (`ending_id = scenario_complete`) or immediately on `suspicion >= lose_suspicion`
+  (`exposed_fraud`). No-op once `campaign.ended`. Real ending evaluation is M7.
+- **Autosave**: `SaveManager` listens for `phase_advanced` and writes a rotating
+  autosave for any active, non-ended campaign. Schema is **v2**; `migrate()`
+  steps a save up one version at a time and has a working `_migrate_1_to_2`.
+
 ## Testing
 
 - Plain headless suites, no plugin. `RefCounted` scripts exposing
@@ -123,8 +144,8 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | M | Title | Status |
 |---|---|---|
 | 0 | Foundations & repo hygiene | done |
-| 1 | Data models + simulation harness | in review |
-| 2 | Time, resources, deterministic state | — |
+| 1 | Data models + simulation harness | done |
+| 2 | Time, resources, deterministic state | in review |
 | 3 | Client appointment flow | — |
 | 4 | Prophecy builder + scoring UI | — |
 | 5 | Operations + evidence | — |

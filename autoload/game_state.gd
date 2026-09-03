@@ -1,28 +1,14 @@
 extends Node
-## GameState — the mutable campaign state container. DATA ONLY.
-##
-## RULES
-##   - No simulation logic here. Rules live in scripts/systems/*. This node is
-##     a bag of serialisable values plus a to_dict()/from_dict() round-trip.
-##   - Everything reachable from to_dict() must be JSON-native (numbers, bools,
-##     strings, arrays, string-keyed dictionaries). Model classes convert their
-##     own StringName / enum / vector fields before handing them up.
-##   - Systems read and write these fields; they do not subclass this node.
-##
-## In M0 the campaign body (company / world / prophecies / staff) is still
-## empty. M1 and M2 fill it via dedicated model classes.
+## GameState — holds the live Campaign and the metadata around it. DATA ONLY:
+## no simulation rules (those are in scripts/systems/*). Everything reachable
+## from to_dict() is JSON-native once Serializer has run.
 
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
 
-var active: bool = false          ## is a campaign currently in progress
-var seed_value: int = 0           ## master RNG seed for this campaign
-var game_version: String = ""     ## project version that created the campaign
-
-## Filled by systems in later milestones. Kept as plain dictionaries here so the
-## save layer never needs to know their shape.
-var company: Dictionary = {}
-var world: Dictionary = {}
-var rng_snapshot: Dictionary = {} ## RngStreams.snapshot() — see scripts/utilities/rng_streams.gd
+var active: bool = false
+var seed_value: int = 0
+var game_version: String = ""
+var campaign: Campaign = null
 
 func _ready() -> void:
 	reset()
@@ -31,15 +17,18 @@ func reset() -> void:
 	active = false
 	seed_value = 0
 	game_version = ""
-	company = {}
-	world = {}
-	rng_snapshot = {}
+	campaign = null
 
 func new_game(with_seed: int) -> void:
+	ContentDB.ensure_loaded()
 	reset()
-	active = true
+	if ContentDB.scenario == null:
+		push_error("GameState.new_game: no scenario loaded; cannot start.")
+		return
 	seed_value = with_seed
 	game_version = project_version()
+	campaign = Campaign.new_from_scenario(ContentDB.scenario, with_seed)
+	active = true
 
 func project_version() -> String:
 	return str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
@@ -50,15 +39,14 @@ func to_dict() -> Dictionary:
 		"game_version": game_version,
 		"seed": seed_value,
 		"active": active,
-		"company": company.duplicate(true),
-		"world": world.duplicate(true),
-		"rng": rng_snapshot.duplicate(true),
+		"campaign": campaign.to_dict() if campaign != null else {},
 	}
 
 func from_dict(data: Dictionary) -> void:
 	seed_value = int(data.get("seed", 0))
 	game_version = str(data.get("game_version", ""))
 	active = bool(data.get("active", false))
-	company = (data.get("company", {}) as Dictionary).duplicate(true)
-	world = (data.get("world", {}) as Dictionary).duplicate(true)
-	rng_snapshot = (data.get("rng", {}) as Dictionary).duplicate(true)
+	var c: Dictionary = data.get("campaign", {})
+	campaign = Campaign.from_dict(c) if not c.is_empty() else null
+	if campaign == null:
+		active = false

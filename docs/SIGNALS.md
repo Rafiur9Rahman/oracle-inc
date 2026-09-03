@@ -9,10 +9,10 @@ systems. Names are past-tense facts.
 | `game_started` | `seed_value: int` | `main_menu.gd` (→ later a NewGameFlow) | office HUD, systems that seed themselves | New Game confirmed, `GameState` freshly seeded |
 | `game_loaded` | `slot: StringName` | `main_menu.gd` (→ later SaveManager flow) | office HUD, systems | A save has been read into `GameState` |
 | `returned_to_menu` | — | `game_placeholder.gd` (→ later office) | anything holding campaign-scoped state | Player left an active campaign |
-| `phase_advanced` | `week: int, phase: int` | `TimeSystem` (M2) | HUD, EventSystem, OperationSystem, autosave | A phase boundary crossed (phase 0..5) |
-| `week_advanced` | `week: int` | `TimeSystem` (M2) | HUD, appointment refresh | First phase of a new week |
-| `scenario_ended` | `outcome_id: StringName` | `EndingSystem` (M7) | ending screen | Week 7 resolved, or a hard fail condition met |
-| `resources_changed` | `snapshot: Dictionary` | `CompanyState` writer (M2) | top bar / HUD | Any of coin, insight, action_points, credibility, suspicion changed |
+| `phase_advanced` | `week: int, phase: int` | `TimeSystem.advance_phase` | `SaveManager` (autosave), `game_placeholder`; later HUD / EventSystem / OperationSystem | A phase boundary crossed (phase 0..5) |
+| `week_advanced` | `week: int` | `TimeSystem.advance_phase` (on rollover) | `game_placeholder`; later HUD / appointment refresh | First phase of a new week, after AP refill |
+| `scenario_ended` | `outcome_id: StringName` | `TimeSystem._end` (M2 stub; `EndingSystem` refines in M7) | `game_placeholder`; later ending screen | Week 7 completed, or `suspicion >= lose_suspicion` |
+| `resources_changed` | `snapshot: Dictionary` | `Campaign.spend` / `Campaign.grant` / `TimeSystem._begin_week` | `game_placeholder`; later top bar / HUD | coin / insight / action_points / credibility / suspicion changed |
 | `reduced_motion_changed` | `enabled: bool` | settings screen (M9) | every screen running transitions | Accessibility toggle flipped |
 
 ## Conventions
