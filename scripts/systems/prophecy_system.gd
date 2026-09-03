@@ -113,13 +113,43 @@ static func score(p: ProphecyInstance, world: WorldState) -> ProphecyQualities:
 
 # --- Resolution -------------------------------------------------------------
 
-static func resolve(p: ProphecyInstance, world: WorldState, rng: RandomNumberGenerator) -> ResolutionReport:
+## The deterministic factor chain (everything except the noise draw and roll).
+## Returns the ordered factor list; the last entry's `running` is the pre-noise
+## probability. Shared by estimate() and resolve() so the UI preview and the
+## real result never disagree about the causal story.
+static func _base_factors(p: ProphecyInstance, world: WorldState) -> Array:
 	var tmpl := ContentDB.template(p.template_id)
 	var outcome := ContentDB.outcome(tmpl.outcome_id)
 	var subject := ContentDB.subject(tmpl.subject_id)
 	var conf := _confidence_or_default(p.confidence_id)
 	var cond := ContentDB.condition(p.condition_id)
 	var client := ContentDB.client(p.client_id)
+
+	var factors: Array = []
+	var running := clampf(outcome.base_probability, 0.0, 1.0)
+	factors.append({"label": "Base chance: %s" % outcome.display, "delta": running, "running": running})
+	running = _chain(factors, "World conditions", running, world.outcome_modifier(outcome.id))
+	if cond != null:
+		running = _chain(factors, "Precondition: %s" % cond.display, running, cond.probability_mod)
+	running = _chain(factors, "Disposition of %s" % subject.display, running, (client.courage - 0.5) * 0.12)
+	for op_id in p.operations:
+		var op := ContentDB.operation(op_id)
+		if op != null:
+			running = _chain(factors, "Operation: %s" % op.display, running, op.probability_effect)
+	var conf_mod := 0.03 * (1.0 if conf.rank <= 1 else -1.0) * float(absi(conf.rank - 1))
+	running = _chain(factors, "Stated as %s" % conf.display, running, conf_mod)
+	return factors
+
+## Best guess at the odds without rolling — for the builder / operations UI.
+static func estimate(p: ProphecyInstance, world: WorldState) -> float:
+	var factors := _base_factors(p, world)
+	return clampf(factors[-1]["running"], 0.02, 0.98)
+
+## `evidence_level` is the sum of open evidence weights pointing at this prophecy
+## (OperationSystem.evidence_level_for). 0 for an unmanipulated prophecy.
+static func resolve(p: ProphecyInstance, world: WorldState, rng: RandomNumberGenerator, evidence_level: float = 0.0) -> ResolutionReport:
+	var outcome := ContentDB.outcome(ContentDB.template(p.template_id).outcome_id)
+	var conf := _confidence_or_default(p.confidence_id)
 	var q := score(p, world)
 
 	# --- all randomness drawn up front, fixed order (see DETERMINISM CONTRACT) ---
@@ -131,36 +161,19 @@ static func resolve(p: ProphecyInstance, world: WorldState, rng: RandomNumberGen
 	var r := ResolutionReport.new()
 	r.prophecy_id = p.id
 	r.base_probability = outcome.base_probability
+	r.factors = _base_factors(p, world)
 
-	var running := clampf(outcome.base_probability, 0.0, 1.0)
-	r.factors.append(_factor("Base chance: %s" % outcome.display, running, running))
-
-	running = _push(r, "World conditions", running, world.outcome_modifier(outcome.id))
-	if cond:
-		running = _push(r, "Precondition: %s" % cond.display, running, cond.probability_mod)
-	running = _push(r, "Disposition of %s" % subject.display, running, (client.courage - 0.5) * 0.12)
-
-	for op_id in p.operations:
-		var op := ContentDB.operation(op_id)
-		if op == null:
-			continue
-		running = _push(r, "Operation: %s" % op.display, running, op.probability_effect)
-
-	# Public conviction: a bold claim is mildly self-fulfilling at low rank but
-	# invites resistance/scrutiny at high rank.
-	var conf_mod := 0.03 * (1.0 if conf.rank <= 1 else -1.0) * float(absi(conf.rank - 1))
-	running = _push(r, "Stated as %s" % conf.display, running, conf_mod)
-
+	var running: float = r.factors[-1]["running"]
 	running = _push(r, "Unforeseen factors", running, noise)
-
 	r.final_probability = clampf(running, 0.02, 0.98)
 	r.roll = roll
 	var success := roll < r.final_probability
 
-	var evidence := q.exposure + 0.08 * p.operations.size()
+	# Concrete trail (evidence threads) + a small residual from having acted.
+	var evidence := evidence_level + 0.04 * p.operations.size()
 
 	if success:
-		if p.operations.size() > 0 and exposure_roll < clampf(evidence - 0.55, 0.0, 0.9):
+		if p.operations.size() > 0 and exposure_roll < clampf(evidence - 0.6, 0.0, 0.85):
 			r.verdict = &"exposed"
 		elif interp_roll < q.flexibility * 0.6 and roll > r.final_probability - 0.12:
 			r.verdict = &"interpretive"
@@ -177,8 +190,10 @@ static func resolve(p: ProphecyInstance, world: WorldState, rng: RandomNumberGen
 
 # --- helpers -------------------------------------------------------------
 
-static func _factor(label: String, delta: float, running: float) -> Dictionary:
-	return {"label": label, "delta": delta, "running": running}
+static func _chain(factors: Array, label: String, running: float, delta: float) -> float:
+	var next := clampf(running + delta, 0.0, 1.0)
+	factors.append({"label": label, "delta": delta, "running": next})
+	return next
 
 static func _push(r: ResolutionReport, label: String, running: float, delta: float) -> float:
 	var next := clampf(running + delta, 0.0, 1.0)
@@ -206,7 +221,7 @@ static func _apply_rewards(r: ResolutionReport, q: ProphecyQualities, conf: Conf
 		&"exposed":
 			r.coin_delta = int(round(q.reward * 0.5))
 			r.credibility_delta = int(round(conf.credibility_gain * 0.3))
-			r.suspicion_delta = int(round(evidence * 14.0))
+			r.suspicion_delta = int(round(evidence * 10.0))
 	r.insight_delta = 1
 	if base_prob < 0.3:
 		r.insight_delta += 1

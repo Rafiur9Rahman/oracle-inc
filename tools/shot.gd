@@ -20,16 +20,25 @@ func _ready() -> void:
 	for i in 15:
 		await get_tree().process_frame
 
+	var d := ProphecyBuilder.new_draft(&"market_permit", &"mara_venn", camp.week)
+	d.deadline_id = &"this_week"
+	d.condition_id = &"sign_from_harbour"
+	d.confidence_id = &"certain"
+	ProphecyBuilder.seal(camp, d)
+
 	match what:
 		"builder":
 			EventBus.build_prophecy_requested.emit(&"mara_venn")
 		"prophecies":
-			var d := ProphecyBuilder.new_draft(&"market_permit", &"mara_venn", camp.week)
-			d.deadline_id = &"this_week"
-			d.condition_id = &"sign_from_harbour"
-			d.confidence_id = &"certain"
-			ProphecyBuilder.seal(camp, d)
 			office._show_tab(&"prophecies")
+		"city":
+			OperationSystem.run(camp, &"bribe_official", camp.prophecies[0].id)
+			office._show_tab(&"city")
+		"company":
+			camp.phase = TimeSystem.Phase.OPERATIONS
+			OperationSystem.run(camp, &"forge_letter", camp.prophecies[0].id)
+			TimeSystem.advance_phase(camp)
+			office._show_tab(&"company")
 	for i in 15:
 		await get_tree().process_frame
 

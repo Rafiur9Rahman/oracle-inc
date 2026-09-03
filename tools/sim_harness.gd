@@ -66,7 +66,10 @@ func _run_cell(template_id: StringName, tmpl: ProphecyTemplateDef, conf_id: Stri
 
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("%s|%s|%d|%d" % [template_id, conf_id, op_count, i])
-		var r := ProphecySystem.resolve(p, world, rng)
+		var ev := 0.0
+		for k in op_count:
+			ev += ContentDB.operation(OP_CHAIN[k]).suspicion_risk * 0.9
+		var r := ProphecySystem.resolve(p, world, rng, ev)
 		verdicts[r.verdict] += 1
 		coin += r.coin_delta
 		cred += r.credibility_delta

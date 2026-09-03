@@ -45,5 +45,10 @@ signal prophecy_sealed(prophecy_id: StringName)
 ## A prophecy was resolved (M6). report is a ResolutionReport.to_dict().
 signal prophecy_resolved(prophecy_id: StringName, report: Dictionary)
 
+# --- Operations & evidence (OperationSystem, M5) ----------------------
+signal operation_scheduled(operation_id: StringName)
+signal operation_resolved(operation_id: StringName)
+signal evidence_changed
+
 # --- Accessibility (M9, declared early so UI can bind now) --------------
 signal reduced_motion_changed(enabled: bool)

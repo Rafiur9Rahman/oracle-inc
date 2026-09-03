@@ -44,6 +44,12 @@ static func advance_phase(campaign: Campaign) -> bool:
 		_begin_week(campaign)
 		EventBus.week_advanced.emit(campaign.week)
 
+	# TimeSystem owns the phase sequence: it runs the scheduled work each phase
+	# (design doc §18 "TimeSystem ... triggers scheduled events").
+	OperationSystem.resolve_due(campaign)
+	if campaign.phase == Phase.EVENING:
+		OperationSystem.decay_evidence(campaign)
+
 	EventBus.phase_advanced.emit(campaign.week, campaign.phase)
 
 	if campaign.week > campaign.total_weeks:

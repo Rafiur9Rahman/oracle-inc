@@ -2,8 +2,6 @@ extends Control
 ## Fills a ledger tab that is not implemented yet. Clearly labelled.
 
 const ARRIVES := {
-	&"city": "Milestone 5 — operations & the city map",
-	&"company": "Milestone 5–6 — finances, staff, evidence",
 	&"archive": "Milestone 6 — resolved prophecies & their breakdowns",
 }
 

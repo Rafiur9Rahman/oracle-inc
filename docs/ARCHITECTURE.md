@@ -170,7 +170,7 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 2 | Time, resources, deterministic state | done |
 | 3 | Client appointment flow | done |
 | 4 | Prophecy builder + scoring UI | done |
-| 5 | Operations + evidence | — |
+| 5 | Operations + evidence | done |
 | 6 | Resolution breakdown | — |
 | 7 | Investigator chain, Watcher, upgrade, endings | — |
 | 8 | Save/load, settings, menus | — |

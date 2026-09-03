@@ -5,6 +5,8 @@ extends Control
 const APPOINTMENTS_PANEL := preload("res://scenes/appointment/appointments_panel.tscn")
 const PROPHECIES_PANEL := preload("res://scenes/prophecy_builder/prophecies_panel.tscn")
 const PROPHECY_BUILDER := preload("res://scenes/prophecy_builder/prophecy_builder_panel.tscn")
+const OPERATIONS_PANEL := preload("res://scenes/operations/operations_panel.tscn")
+const COMPANY_PANEL := preload("res://scenes/company/company_panel.tscn")
 const PLACEHOLDER_PANEL := preload("res://scenes/shared/placeholder_panel.tscn")
 const TABS: Array[StringName] = [&"appointments", &"prophecies", &"city", &"company", &"archive"]
 
@@ -47,6 +49,8 @@ func _show_tab(t: StringName) -> void:
 	match t:
 		&"appointments": panel = APPOINTMENTS_PANEL.instantiate()
 		&"prophecies": panel = PROPHECIES_PANEL.instantiate()
+		&"city": panel = OPERATIONS_PANEL.instantiate()
+		&"company": panel = COMPANY_PANEL.instantiate()
 		_:
 			panel = PLACEHOLDER_PANEL.instantiate()
 			panel.set_tab(t)

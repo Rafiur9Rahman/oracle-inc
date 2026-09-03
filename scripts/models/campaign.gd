@@ -14,6 +14,8 @@ var company: CompanyState
 var office_tier: StringName = &"market_stall"
 var prophecies: Array[ProphecyInstance] = []
 var appointments: Array[Appointment] = []
+var operations: Array[OperationInstance] = []
+var evidence: Array[EvidenceThread] = []
 var outcome_bias: Dictionary = {}   ## StringName -> float, standing world nudges
 var flags: Dictionary = {}          ## misc bookkeeping (event cooldowns etc., later)
 
@@ -71,6 +73,8 @@ func to_dict() -> Dictionary:
 		"company": company.to_dict(),
 		"prophecies": prophecies.map(func(p: ProphecyInstance) -> Dictionary: return p.to_dict()),
 		"appointments": appointments.map(func(a: Appointment) -> Dictionary: return a.to_dict()),
+		"operations": operations.map(func(o: OperationInstance) -> Dictionary: return o.to_dict()),
+		"evidence": evidence.map(func(e: EvidenceThread) -> Dictionary: return e.to_dict()),
 		"outcome_bias": _bias_strings(),
 		"flags": flags.duplicate(true),
 		"rng": rng.snapshot(),
@@ -90,6 +94,10 @@ static func from_dict(d: Dictionary) -> Campaign:
 		func(pd: Dictionary) -> ProphecyInstance: return ProphecyInstance.from_dict(pd)))
 	c.appointments.assign((d.get("appointments", []) as Array).map(
 		func(ad: Dictionary) -> Appointment: return Appointment.from_dict(ad)))
+	c.operations.assign((d.get("operations", []) as Array).map(
+		func(od: Dictionary) -> OperationInstance: return OperationInstance.from_dict(od)))
+	c.evidence.assign((d.get("evidence", []) as Array).map(
+		func(ed: Dictionary) -> EvidenceThread: return EvidenceThread.from_dict(ed)))
 	for k in (d.get("outcome_bias", {}) as Dictionary):
 		c.outcome_bias[StringName(k)] = float(d["outcome_bias"][k])
 	c.flags = (d.get("flags", {}) as Dictionary).duplicate(true)
