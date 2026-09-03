@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yprcidprdd3k"
-path="res://.godot/imported/player_placeholder.svg-2f3741d34b511f1b963aea41f986af05.ctex"
+uid="uid://bpg1wv5cxscqe"
+path="res://.godot/imported/mara_sheet.png-21472d8c62ac070856f0a61d9345d2ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/characters/player_placeholder.svg"
-dest_files=["res://.godot/imported/player_placeholder.svg-2f3741d34b511f1b963aea41f986af05.ctex"]
+source_file="res://art/characters/mara_sheet.png"
+dest_files=["res://.godot/imported/mara_sheet.png-21472d8c62ac070856f0a61d9345d2ed.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

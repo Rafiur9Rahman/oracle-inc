@@ -5,7 +5,8 @@ extends CharacterBody2D
 ## Collision layers: 1 world, 2 player, 4 interactables, 8 doors.
 
 const SPEED := 62.0
-const ROW := {&"down": 0, &"up": 1, &"left": 2, &"right": 3}
+## Walk sheets are a strict 3-col x 4-row grid. Row order: down, left, right, up.
+const ROW := {&"down": 0, &"left": 1, &"right": 2, &"up": 3}
 const FACE_VEC := {
 	&"down": Vector2(0, 1), &"up": Vector2(0, -1), &"left": Vector2(-1, 0), &"right": Vector2(1, 0),
 }
@@ -64,10 +65,10 @@ func _facing_from(dir: Vector2) -> StringName:
 	return &"down" if dir.y > 0.0 else &"up"
 
 func _apply_frame() -> void:
-	var col := 0
+	var col := 1
 	if _walk_time > 0.0:
-		col = 1 + int(_walk_time * 8.0) % 3
-	_sprite.frame = int(ROW[facing]) * 4 + col
+		col = int(_walk_time * 8.0) % 3
+	_sprite.frame = int(ROW[facing]) * 3 + col
 
 func _refresh_target() -> void:
 	var best: Node = null

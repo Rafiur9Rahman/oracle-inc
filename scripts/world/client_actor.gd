@@ -6,6 +6,13 @@ extends CharacterBody2D
 
 const SPEED := 58.0
 
+## Per-client walk sheets (3-col x 4-row: down, left, right, up).
+const SHEETS := {
+	&"mara_venn": "res://art/characters/mara_sheet.png",
+	&"elian_rook": "res://art/characters/rook_sheet.png",
+	&"sister_calyx": "res://art/characters/calyx_sheet.png",
+}
+
 enum St { ENTERING, TO_WAIT, WAITING, TO_DESK, CONSULTING, REACTING, LEAVING, DONE }
 const NAMES := ["ENTERING", "TO_WAIT", "WAITING", "TO_DESK", "CONSULTING", "REACTING", "LEAVING", "DONE"]
 
@@ -28,7 +35,12 @@ func setup(room: Room, cid: StringName, start_state: int = St.ENTERING, seat: Ve
 	client_id = cid
 	_seat = seat
 	var cd := ContentDB.client(cid)
-	if cd != null:
+	var sheet: String = SHEETS.get(cid, "")
+	if sheet != "" and ResourceLoader.exists(sheet):
+		_sprite.texture = load(sheet)
+		_sprite.self_modulate = Color.WHITE
+	elif cd != null:
+		# no bespoke art yet: tint the default sheet so clients stay distinct
 		_sprite.self_modulate = Color.from_hsv(float(absi(hash(cd.display_name)) % 360) / 360.0, 0.35, 1.0)
 	if start_state >= St.WAITING and _seat.x >= 0:
 		global_position = _room.world_of(_seat)
@@ -182,18 +194,17 @@ func _update_temp_solid() -> void:
 func _face_dir(v: Vector2) -> void:
 	var row := 0
 	if absf(v.x) > absf(v.y):
-		row = 3 if v.x > 0.0 else 2
+		row = 2 if v.x > 0.0 else 1
 	else:
-		row = 0 if v.y >= 0.0 else 1
+		row = 0 if v.y >= 0.0 else 3
 	_sprite.set_meta(&"row", row)
 
-func _animate(delta: float) -> void:
+func _animate(_delta: float) -> void:
 	var row: int = _sprite.get_meta(&"row", 0)
-	var moving := velocity.length() > 1.0
-	var col := 0
-	if moving:
-		col = 1 + int(_timer * 8.0) % 3
-	_sprite.frame = row * 4 + col
+	var col := 1
+	if velocity.length() > 1.0:
+		col = int(_timer * 8.0) % 3
+	_sprite.frame = row * 3 + col
 
 func _greeting(cd: ClientDef) -> String:
 	return "%s. Thank you for seeing me — I've the magistrate on my mind and no one else to ask." % (

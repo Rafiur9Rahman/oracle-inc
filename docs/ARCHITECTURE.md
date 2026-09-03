@@ -196,9 +196,16 @@ The M0–M10 simulation is untouched. On top of it:
   sibling `CanvasLayer`. `main_menu` / `ending_screen` / `pause_menu` now route
   to `game_root.tscn` (the menu-driven `office.tscn` is orphaned, retired in M12).
 - **`scenes/player/player.tscn`** — `CharacterBody2D`, free movement with
-  four-direction facing, `Sprite2D` atlas (placeholder `player_placeholder.svg`,
-  4×4 frames), an `Area2D` probe that finds the interactable it faces. Frozen
-  whenever `ExplorationSystem.is_locked()`.
+  four-direction facing, `Sprite2D` walk sheet (`art/characters/oracle_sheet.png`,
+  3 cols × 4 rows — row order down/left/right/up, col 1 = idle), an `Area2D`
+  probe that finds the interactable it faces. Frozen whenever
+  `ExplorationSystem.is_locked()`.
+- **`art/characters/{oracle,mara,rook,calyx}_sheet.png`** — 96×128 walk sheets
+  (32×32 cells) downscaled from the AI concept walkcycles in
+  `Oracle inc concept art/` via `tools/make_char_sheets.py` (LANCZOS, alpha
+  hardened, feet aligned to a common baseline). `ClientActor.SHEETS` maps a
+  client id to its sheet; unmapped clients fall back to the tinted Mara sheet.
+  These are still cleanup-pass placeholders, not final hand-pixelled atlases.
 - **`ExplorationSystem`** (static, like ContentDB) — a movement-lock **stack**
   (tags: dialogue / menu / cutscene / transition / event) and the current
   location id. `force_unlock()` is the safety net; `test_exploration` asserts
