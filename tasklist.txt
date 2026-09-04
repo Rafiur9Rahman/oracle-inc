@@ -1,5 +1,61 @@
 ORACLE INC. — NEXT TASKS
-Updated: 4 September 2026
+Updated: Friday 4 September 2026, 18:34
+
+
+=====================================================================
+STOPPED HERE — 4 September 2026, 18:34
+BLOCKED ON ART. Everything that can be done in code is done.
+=====================================================================
+
+Where the session ended
+-----------------------
+All work committed and pushed. Last code commit 08dd7b2 (later commits after
+this point are documentation only). Working tree clean.
+20 headless suites green, world smoke route green.
+
+  6a48812  M16-M19  town districts, atmosphere, world integrity, shop art
+  15cdc65  M20a     field operation sites
+  672325a  M20b     full field-site set + opening hours
+  7724912  M20c     dossier snapshots, town rites, unreachable temple fix
+  78d1eaf  M20d     balance sweep + named verdict thresholds
+  11df9fe  M20e     whole-room reachability, 2 map fixes, street chunk plan
+  08dd7b2  M20f     exposure reachability measured and guarded
+
+Why it stopped
+--------------
+Tasks 2 and 3 below both need REAL GENERATED ART — source images normalized
+through a tools/art/normalize_*.py script, the way all eight approved shop
+chunks were. There is no image generation available in the session that
+stopped here.
+
+Placeholder blobs were considered and rejected. Market Street currently shows
+an approved concept background that looks good. Replacing it with greybox
+blobs would make the game visibly WORSE while consuming the chunk slots. That
+is a regression, not a placeholder, so it was not done.
+
+What unblocks it
+----------------
+Generate the chunk 1 source and drop it in art/source/street/:
+
+  street_shopfronts_01 — the north shopfront facade, awnings, and the Oracle
+  shop threshold. 30x7 tiles (480x112 px) at room position 0,0. The painted
+  doorway MUST line up with cell (12,6) exactly — it is the only real opening
+  in that wall. The bakery-window prompt at cell (24,6) must stay readable.
+  Palette family: the approved shop chunks (indigo, crimson, walnut, brass,
+  amber), but colder and wider — this is the same city outdoors, at night, in
+  the rain.
+
+From that source the rest is code and can be picked up directly: normalize
+script, body/foreground/light layer split, scene integration, collision check,
+live capture, manifest update, tests.
+
+The full seven-chunk plan, with every chunk's cells, footprint, room position,
+required layers, gameplay anchors and acceptance criterion, is already written
+in art/source/street/asset_manifest.json.
+
+Alternative if art is not available: task 1 below (ending thresholds) is pure
+code and has a working feedback loop in tools/balance_sweep.tscn.
+
 
 Current position
 ----------------

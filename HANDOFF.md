@@ -1,10 +1,58 @@
 # Oracle Inc. — session handoff
 
-_Last updated: 2026-09-04_
+_Last updated: Friday 4 September 2026, 18:34_
+
+## STOPPED HERE — 2026-09-04 18:34 · blocked on art
+
+Everything that can be done in code is done. **Last code commit `08dd7b2`;
+everything pushed, working tree clean.** 20 headless suites green, world smoke
+route green.
+
+| Commit | Milestone | What |
+|---|---|---|
+| `6a48812` | M16–M19 | town districts, atmosphere, world integrity, shop production art |
+| `15cdc65` | M20a | field operation sites |
+| `672325a` | M20b | full field-site set + opening hours |
+| `7724912` | M20c | dossier snapshots, town rites, unreachable-temple fix |
+| `78d1eaf` | M20d | balance sweep + named verdict thresholds |
+| `11df9fe` | M20e | whole-room reachability, 2 map fixes, street chunk plan |
+| `08dd7b2` | M20f | exposure reachability measured and guarded |
+
+**Why it stopped.** The next two tasks (rebuild Market Street; replace
+placeholder character art) both need **real generated source images**,
+normalized through a `tools/art/normalize_*.py` script the way all eight
+approved shop chunks were. The session that stopped here had no image
+generation available.
+
+Placeholder blobs were considered and **deliberately rejected**: Market Street
+currently shows an approved concept background that looks good, so greybox
+blobs would make the game visibly *worse* while consuming the chunk slots.
+That is a regression, not a placeholder.
+
+**What unblocks it.** Generate the chunk-1 source into `art/source/street/`:
+
+> `street_shopfronts_01` — north shopfront facade, awnings and the Oracle shop
+> threshold. 30×7 tiles (480×112 px) at room position `0,0`. The painted doorway
+> **must** line up with cell `(12,6)` exactly — it is the only real opening in
+> that wall — and the bakery-window prompt at `(24,6)` must stay readable.
+> Palette family: the approved shop chunks (indigo, crimson, walnut, brass,
+> amber), but colder and wider — the same city outdoors, at night, in the rain.
+
+From that source the rest is code and can be picked up directly: normalize
+script, layer split, scene integration, collision check, live capture, manifest
+update, tests. The full seven-chunk plan (cells, footprints, room positions,
+required layers, gameplay anchors, acceptance criteria) is already written in
+`art/source/street/asset_manifest.json`, and
+`art/source/street/anchors.json` is the generated record of the live map.
+
+**If art is not available**, the other open task is pure code: the M7 ending
+thresholds, which have a working feedback loop in `tools/balance_sweep.tscn`
+(see the three measured balance problems under Open follow-ups).
 
 ## Where we are
 
-**Milestones M0–M19 committed and pushed. M20 has started (field sites landed).**
+**Milestones M0–M19 committed and pushed. M20's gameplay layer is complete
+(field sites, town rites, dossier snapshots, balance instrumentation).**
 Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master`.
 
 - **M0–M10** — the full deterministic simulation backend (menu-driven originally,
