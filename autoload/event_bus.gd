@@ -85,6 +85,10 @@ signal client_arrived(client_id: StringName)
 signal client_departed(client_id: StringName)
 signal client_state_changed(client_id: StringName, state: StringName)
 
+# --- Field sites (FieldSite / FieldSiteSystem, M20) -------------------
+## The player is standing at a field site. game_root mounts the field-site panel.
+signal field_site_requested(site_id: StringName)
+
 # --- Informant (Informant / InformantSystem, M15b) -------------------
 ## The player spoke to the street informant. game_root mounts the informant panel.
 signal informant_requested

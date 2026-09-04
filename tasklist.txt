@@ -3,73 +3,108 @@ Updated: 4 September 2026
 
 Current position
 ----------------
-The Oracle shop environment rebuild is complete. All eight production-art
-chunks, shop interactions, seating, collision and automated checks pass.
+The Oracle shop environment rebuild is complete (M19: eight production-art
+chunks, all approved). M16-M19 are now committed and pushed.
+
+M20 has started. The town's first field site is live: the permit office in the
+Civic/Temple Quarter runs a real bribe_official operation in person, spending
+real coin and action points, and leaves half the evidence a desk-dispatched
+operation would. See CHANGE_LOG.txt and docs/ARCHITECTURE.md §"Field sites".
+
+Why the order changed
+---------------------
+The previous list was five more Market Street art chunks. That work is real but
+it was queued ahead of any gameplay reason for the town to exist — and painting
+a street before knowing what it must contain is how M16's baked backgrounds
+ended up needing the M19 rebuild. Gameplay anchors first, then art onto anchors
+that are already proven in play.
 
 
-1. Plan the Market Street production chunks
+1. Finish the field-site set
+----------------------------
+- Add spread_rumour to the Central Square notice board.
+- Add gather_information to a Market Street contact, kept distinct from the
+  informant's dossier trade so the two do not read as the same service.
+- Decide whether forge_letter gets a site (the archive annex is the candidate)
+  or stays ledger-only as the deliberately deniable desk job.
+- Each one is a row in FieldSiteSystem.SITES plus a FieldSite node in the room.
+  No new systems.
+
+Complete when: every authored site is reachable, its prompt reads correctly in
+the live game, and test_field_sites plus the world smoke route cover it.
+
+
+2. Play the seven-week scenario end to end and tune the discount
+----------------------------------------------------------------
+- IN_PERSON_EVIDENCE_SCALE is currently 0.5 and has never been played through a
+  full scenario. It is the single number deciding whether walking is worth it.
+- Check the failure mode in both directions: too low and the ledger is dead
+  weight, too high and the sites are decoration.
+- Revisit the older M1 balance finding that operations are coin-negative in
+  every cell — cheaper exposure may have already moved that.
+
+Complete when: a full playthrough is recorded, both routes are worth using in
+different situations, and the numbers are written down in the change log.
+
+
+3. Snapshot the dossier odds at purchase
+-----------------------------------------
+- prophecies_panel recomputes ProphecySystem.estimate every draw, so buying one
+  dossier and then running operations shows fresh odds for free, forever.
+- Store the reading into flags["dossiers"] at buy time instead.
+
+Complete when: a bought dossier shows the odds as they stood at purchase, and a
+test covers the difference after an operation resolves.
+
+
+4. Give the square and temple their own gameplay hooks
+-------------------------------------------------------
+- Public reaction in Central Square and Sister Calyx's interpretation at the
+  temple, per the design doc's Phase 4.
+- These are not operations, so they need their own small system rather than
+  another FieldSite row. Design before building.
+
+Complete when: both locations change something the player can point at in the
+resolution breakdown.
+
+
+5. Plan the Market Street production chunks
 --------------------------------------------
-- Review the live map at character scale and compare it with the concept art.
-- Divide the street into small sections that can be rebuilt and approved one at
-  a time: storefronts, market stalls, street ground, exits and final lighting.
-- Record every doorway, interaction, NPC route and solid boundary before art is
-  replaced.
+- Review the live map at character scale against the concept art.
+- Divide the street into sections that can be rebuilt and approved one at a
+  time: storefronts, market stalls, street ground, exits and final lighting.
+- Record every doorway, interaction, NPC route, field site and solid boundary
+  before art is replaced — the gameplay anchors from tasks 1 and 4 are now
+  known, which is the point of doing this after them.
 
 Complete when: the chunk order and gameplay anchors are added to the art
 manifest and the change log.
 
 
-2. Rebuild the first Market Street storefront section
------------------------------------------------------
-- Start with the most visible shopfront and awning near the Oracle shop exit.
-- Match the richer indigo, crimson, walnut, brass and amber visual family now
-  established inside the shop.
-- Separate the building body, foreground awning/sign edges and local lights.
-- Align the painted doorway with the working travel point and wall collision.
+6. Rebuild Market Street, chunk by chunk
+-----------------------------------------
+- Storefront and awning near the Oracle shop exit first.
+- Then stalls and prop clusters, keeping clear walking lanes for the player and
+  ambient NPCs, with front-edge layers only where characters genuinely pass
+  behind something.
+- Then one continuous road/pavement layer preserving every entrance and
+  transition.
+- Then the lighting and atmosphere pass, checked in normal and reduced-motion
+  modes.
+- Match the indigo, crimson, walnut, brass and amber family established in the
+  shop, and separate building body, foreground edges and local lights as the
+  eight shop chunks do.
 
-Complete when: the player cannot enter the facade, can use the doorway, remains
-visible under the foreground pieces, and the live capture is approved.
-
-
-3. Rebuild the Market Street stalls and prop clusters
-----------------------------------------------------
-- Replace the baked stalls with character-scale counters, canopies, crates,
-  baskets, lanterns and signs.
-- Keep clear walking lanes for the player and ambient NPCs.
-- Add front-edge layers only where characters genuinely pass behind a stall.
-- Update solid cells and navigation to match the painted object bases.
-
-Complete when: player collision and NPC routes pass without anyone walking
-through a stall or becoming hidden by an oversized foreground layer.
+Complete when: each chunk passes the frame, palette, alpha, layer, collision and
+live-capture gates in docs/ART_DIRECTION.md and is marked approved_runtime_v1.
 
 
-4. Replace the Market Street ground
------------------------------------
-- Create one continuous road/pavement layer beneath the approved storefronts
-  and stalls.
-- Add controlled stone variation, drainage, rain reflections and readable route
-  markings without making the walking surface visually noisy.
-- Preserve every entrance, map transition and main pedestrian path.
-
-Complete when: the old baked ground clutter is gone, exits remain clear, and
-the complete town-route test passes.
-
-
-5. Finish Market Street lighting and atmosphere
------------------------------------------------
-- Unify cool rain light with warm lantern pools using separate reversible
-  presentation layers.
-- Check normal and reduced-motion modes.
-- Capture the complete street with the player, ambient NPCs and informant active.
-
-Complete when: characters and prompts remain readable, lighting does not affect
-gameplay state, and the full automated test suite passes.
-
-
-6. Replace remaining placeholder character presentation
--------------------------------------------------------
-- Create proper seated front and side poses for the Oracle and clients.
-- Replace the repeated tinted-Mara townsfolk with distinct NPC silhouettes.
+7. Replace remaining placeholder character presentation
+--------------------------------------------------------
+- Proper seated front and side poses for the Oracle and clients (M18's seated
+  treatment is an idle frame behind a chair mask — coherent, but provisional).
+- Replace the repeated tinted-Mara townsfolk with distinct NPC silhouettes; the
+  three ambient NPCs currently read as three Maras in every capture.
 - Give the street informant their own readable walk/idle appearance.
 
 Complete when: seated characters fit both shop chairs, townsfolk are visually

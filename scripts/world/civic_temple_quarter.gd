@@ -8,6 +8,7 @@ const ROWS := 20
 
 const DOOR := preload("res://scenes/world/door.tscn")
 const INTER := preload("res://scenes/world/interactable.tscn")
+const FIELD_SITE := preload("res://scenes/world/field_site.tscn")
 
 const SQUARE_EXIT_CELL := Vector2i(16, 19)
 const FROM_SQUARE_CELL := Vector2i(16, 17)
@@ -16,6 +17,11 @@ const CANAL_ROW := 14
 const CANAL_CROSSINGS := [7, 8, 15, 16, 17]
 
 const AMBIENT_HOMES := [Vector2i(10, 9), Vector2i(17, 11), Vector2i(25, 11)]
+
+## Where the bribe_official field site stands, in front of the painted Civic Hall
+## records window. Kept as a named cell because the navigation tests assert the
+## player can actually reach it.
+const PERMIT_OFFICE_CELL := Vector2i(8, 8)
 
 var _solid: Dictionary = {}
 
@@ -72,8 +78,7 @@ func _build_collision() -> void:
 func _furnish() -> void:
 	_door(world_of(SQUARE_EXIT_CELL), &"central_square", &"from_quarter", &"down")
 
-	_examine(world_of(Vector2i(8, 8)), "Inspect the permit office",
-		"Civic Hall is closed for the evening. A lamp still burns behind the records window.")
+	_field_site(world_of(PERMIT_OFFICE_CELL), &"permit_office")
 	_examine(world_of(Vector2i(24, 9)), "Approach the temple",
 		"The Temple of the Turning Sky is quiet. Sister Calyx has left the garden gate unlatched.")
 	_examine(world_of(Vector2i(10, 9)), "Check the archive annex",
@@ -100,6 +105,18 @@ func _door(pos: Vector2, target: StringName, target_spawn: StringName, facing: S
 	door.enter_facing = facing
 	door.position = pos
 	add_child(door)
+
+func permit_office_world() -> Vector2:
+	return world_of(PERMIT_OFFICE_CELL)
+
+func permit_office_cell() -> Vector2i:
+	return PERMIT_OFFICE_CELL
+
+func _field_site(pos: Vector2, id: StringName) -> void:
+	var site := FIELD_SITE.instantiate()
+	site.site_id = id
+	site.position = pos
+	add_child(site)
 
 func _examine(pos: Vector2, label: String, body: String) -> void:
 	var item := INTER.instantiate()

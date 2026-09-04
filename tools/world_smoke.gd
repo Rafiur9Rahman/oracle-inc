@@ -46,6 +46,7 @@ func _ready() -> void:
 	await _test_town_route()
 	await _test_market_ambient()
 	await _test_informant()
+	await _test_field_site()
 	await _test_door_and_rest()
 
 	print("world_smoke: ", "OK" if ok else "FAIL")
@@ -529,3 +530,108 @@ func _test_door_and_rest() -> void:
 		_fail("resting at the bed did not advance the phase")
 	if ExplorationSystem.held_tags().has(&"cutscene"):
 		_fail("rest left a cutscene lock held")
+
+func _test_field_site() -> void:
+	# M20: walk to the civic quarter's permit office and run bribe_official in
+	# person. Proves the site is reachable, the probe finds it, the panel does
+	# real work through OperationSystem, and the in-person discount is recorded.
+	_player.teleport(Vector2(168, 214), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"lantern_market":
+		_fail("could not reach Market Street for the field-site check")
+		return
+	var market: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(market.call(&"square_exit_world"), &"right")
+	await _frames(70)
+	var square: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(square.call(&"quarter_exit_world"), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"civic_temple_quarter":
+		_fail("could not reach the civic/temple quarter for the field-site check")
+		return
+
+	var quarter: Node = _root.get_node("Stage/World").get_child(0)
+	var site: Node = null
+	for ch in quarter.get_children():
+		if ch is FieldSite:
+			site = ch
+	if site == null:
+		_fail("the permit office field site did not spawn in the civic/temple quarter")
+		return
+	if site.site_id != &"permit_office":
+		_fail("civic quarter field site has the wrong id: %s" % site.site_id)
+	# The site must sit on ground the player can actually walk onto.
+	if not quarter.is_walkable(quarter.call(&"permit_office_cell")):
+		_fail("the permit office field site stands on an unwalkable cell")
+
+	# Something to bend, and the coin to bend it with. The informant check has
+	# usually sealed one already; only seal another if the slate is empty.
+	var c := GameState.campaign
+	c.company.coin = 200
+	c.company.action_points = 8
+	if FieldSiteSystem.eligible_prophecies(c).is_empty():
+		var tmpl: StringName = ProphecyBuilder.templates_for(&"mara_venn")[0]
+		var draft := ProphecyBuilder.new_draft(tmpl, &"mara_venn", c.week)
+		draft.deadline_id = ContentDB.template(tmpl).permitted_deadlines[0]
+		draft.confidence_id = &"omen"
+		ProphecyBuilder.seal(c, draft)
+	# The panel lists every sealed prophecy in order, so the first enabled
+	# button belongs to the first eligible one.
+	var pid: StringName = FieldSiteSystem.eligible_prophecies(c)[0].id
+	var ops_before := c.operations.size()
+	var coin_before := c.company.coin
+
+	_player.teleport(site.global_position + Vector2(0, 16), &"up")
+	await _frames(6)
+	var t: Node = _player.current_target()
+	if t == null or not t.has_method("interact"):
+		_fail("probe did not find the permit office field site")
+		return
+	if t.get_prompt() != "Approach the permit clerk":
+		_fail("permit office prompt read '%s'" % t.get_prompt())
+	t.interact()
+	await _frames(6)
+	if not ExplorationSystem.held_tags().has(&"menu"):
+		_fail("opening the field site did not lock movement")
+	var panel := _root.get_node_or_null("FieldSitePanel")
+	if panel == null:
+		_fail("field site panel not mounted")
+		return
+
+	var runs: Array = panel.find_children("", "Button", true, false).filter(
+		func(b: Button) -> bool: return b.text == "Have a word" and not b.disabled)
+	if runs.is_empty():
+		_fail("field site panel offered no runnable operation")
+	else:
+		runs[0].pressed.emit()
+		await _frames(4)
+		if c.operations.size() != ops_before + 1:
+			_fail("running the field site did not record an operation")
+		else:
+			var oi: OperationInstance = c.operations[-1]
+			if oi.operation_id != &"bribe_official":
+				_fail("the permit office ran %s, not bribe_official" % oi.operation_id)
+			if oi.prophecy_id != pid:
+				_fail("the field site operation was aimed at the wrong prophecy")
+			if not is_equal_approx(oi.evidence_scale, FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE):
+				_fail("the field site did not record the in-person evidence scale")
+			var op := ContentDB.operation(&"bribe_official")
+			if c.company.coin != coin_before - op.coin_cost:
+				_fail("the field site did not charge the operation's coin cost")
+	panel.close()
+	await _frames(4)
+	if ExplorationSystem.is_locked():
+		_fail("closing the field site panel left movement locked")
+
+	# Walk the whole way home so the next check starts in the shop.
+	_player.teleport(quarter.call(&"square_exit_world"), &"down")
+	await _frames(70)
+	var back_square: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(back_square.call(&"market_exit_world"), &"left")
+	await _frames(70)
+	var back_market: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(back_market.call(&"shop_door_world"), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"oracle_shop":
+		_fail("could not walk home from the permit office (loc=%s)"
+			% ExplorationSystem.current_location)

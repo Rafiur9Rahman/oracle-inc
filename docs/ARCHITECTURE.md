@@ -459,8 +459,64 @@ cupboard screenshot. The north-wall fixtures now extend to their painted bases,
 and ledger, appointments, city-map and evidence probes sit on the visible
 objects they describe rather than an unrelated cupboard.
 
-## Town gameplay integration (M20 — planned)
+## Town gameplay integration (M20 — field sites landed)
 
 M20 turns the stable spaces into gameplay: market intelligence, public
 reaction in the square, civic influence and temple interpretation must spend
 resources and visibly alter an active prophecy's later resolution.
+
+### Field sites (M20a)
+
+A **field site** is a place in the town where an operation can be run in person
+instead of dispatched from the ledger's City tab. The point is a trade-off, not
+a second button for the same thing:
+
+| Route | Convenience | Evidence left |
+|---|---|---|
+| Ledger City tab | any operation, from the desk | full |
+| Field site | walk to the district that owns it | `IN_PERSON_EVIDENCE_SCALE` |
+
+Same coin, same action points, same success chance, same RNG stream. Only the
+size of the trail differs. That is the design brief's own sentence made
+mechanical — *I said it would happen, now I must make it happen without anyone
+discovering how* — and it is the first reason the town exists that is not
+scenery.
+
+**Ownership.**
+
+- `FieldSiteSystem` (`scripts/systems/field_site_system.gd`) is pure logic on a
+  `Campaign`. It holds the authored `SITES` catalogue and the single tuning
+  constant `IN_PERSON_EVIDENCE_SCALE`. It never does the work itself: `can_run`
+  and `run` delegate to `OperationSystem`, so a site can never disagree with the
+  ledger about cost, duplicates, affordability or a finished scenario.
+- `FieldSite` (`scripts/world/field_site.gd`) is an Area2D on layer 4 carrying
+  only an authored `site_id`. The player's existing nearest-facing probe finds
+  it like any `Interactable`. It emits `field_site_requested`.
+- `field_site_panel` (`scripts/ui/field_site_panel.gd`) mounts from `game_root`,
+  holds the `&"menu"` movement lock like the ledger and informant panels, and
+  states the exposure discount in words so the player can see why walking here
+  was worth it.
+
+**The one backend change.** `OperationSystem.run()` gained a fourth parameter,
+`evidence_scale := 1.0`. The default is exactly the old behaviour, so the ledger
+path is unchanged; sites pass the lower scale. The scale is stored on the
+`OperationInstance` rather than applied at launch, because an operation with
+`duration_phases > 0` (bribe_official included) files its evidence phases later,
+long after the launch call has returned. It round-trips through the save, and
+`OperationInstance.from_dict` defaults it to 1.0 so pre-M20 saves load as the
+full trail with no migration.
+
+**Adding a site** is two steps and no new code: add a row to
+`FieldSiteSystem.SITES`, and drop a `FieldSite` node into the matching room
+scene with that `site_id`. `test_field_sites` validates every row in the
+catalogue, so a site that names a nonexistent operation fails the suite.
+
+**Authored so far.** `permit_office` → `bribe_official`, in the Civic/Temple
+Quarter. It replaces the old flavour-text examine on the same cell. The square's
+notice board (`spread_rumour`) and a Market Street contact
+(`gather_information`) are the obvious next two.
+
+**Not yet done in M20:** the square's public-reaction and the temple's
+interpretation hooks, and site-specific art. The permit office currently sits on
+the painted plaza in front of Civic Hall rather than on a purpose-built
+storefront; that lands when the town gets the M19 chunk treatment.

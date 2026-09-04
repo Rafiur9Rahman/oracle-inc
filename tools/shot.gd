@@ -95,6 +95,28 @@ func _ready() -> void:
 	await _frames(20)
 	_grab("civic_temple")
 
+	# M20: stand at the permit office and open its field-site panel, so the
+	# prompt, the terms line and the prophecy rows can be reviewed at real scale.
+	var quarter: Node = root.get_node("Stage/World").get_child(0)
+	if player and quarter.has_method("permit_office_world"):
+		# Give the panel something to list: a sealed prophecy and the coin for it.
+		GameState.campaign.company.coin = 200
+		GameState.campaign.company.action_points = 8
+		var tmpl: StringName = ProphecyBuilder.templates_for(&"mara_venn")[0]
+		var draft := ProphecyBuilder.new_draft(tmpl, &"mara_venn", GameState.campaign.week)
+		draft.deadline_id = ContentDB.template(tmpl).permitted_deadlines[0]
+		draft.confidence_id = &"omen"
+		ProphecyBuilder.seal(GameState.campaign, draft)
+
+		player.teleport(quarter.call(&"permit_office_world") + Vector2(0, 16), &"up")
+		await _frames(8)
+		_grab("field_site_prompt")
+		var target: Node = player.current_target()
+		if target != null and target.has_method("interact"):
+			target.interact()
+			await _frames(20)
+			_grab("field_site_panel")
+
 	get_tree().quit(0)
 
 func _grab(tag: String) -> void:

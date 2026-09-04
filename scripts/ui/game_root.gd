@@ -8,6 +8,7 @@ const LEDGER_OVERLAY := preload("res://scenes/shared/ledger_overlay.tscn")
 const RESOLUTION_DIALOG := preload("res://scenes/resolution/resolution_dialog.tscn")
 const EVENT_DIALOG := preload("res://scenes/event/event_dialog.tscn")
 const INFORMANT_PANEL := preload("res://scenes/dialogue/informant_panel.tscn")
+const FIELD_SITE_PANEL := preload("res://scenes/dialogue/field_site_panel.tscn")
 const START_LOCATION := &"oracle_shop"
 const LOCATIONS := {
 	&"oracle_shop": "res://scenes/locations/oracle_shop.tscn",
@@ -21,6 +22,7 @@ var _player: CharacterBody2D
 var _room: Room
 var _ledger: CanvasLayer = null
 var _informant_panel: CanvasLayer = null
+var _field_site_panel: CanvasLayer = null
 
 func _ready() -> void:
 	if GameState.campaign == null:
@@ -34,6 +36,7 @@ func _ready() -> void:
 	EventBus.door_entered.connect(_on_door)
 	EventBus.ledger_requested.connect(_open_ledger)
 	EventBus.informant_requested.connect(_open_informant)
+	EventBus.field_site_requested.connect(_open_field_site)
 	EventBus.build_prophecy_requested.connect(_open_builder)
 	EventBus.rest_requested.connect(_on_rest)
 	EventBus.scenario_ended.connect(_on_scenario_ended)
@@ -125,6 +128,17 @@ func _open_informant() -> void:
 	_informant_panel = INFORMANT_PANEL.instantiate()
 	add_child(_informant_panel)
 	_informant_panel.tree_exited.connect(func() -> void: _informant_panel = null)
+
+func _open_field_site(site_id: StringName) -> void:
+	if _field_site_panel != null and is_instance_valid(_field_site_panel):
+		return
+	if not FieldSiteSystem.exists(site_id):
+		push_warning("Unknown field site: %s" % site_id)
+		return
+	_field_site_panel = FIELD_SITE_PANEL.instantiate()
+	_field_site_panel.site_id = site_id
+	add_child(_field_site_panel)
+	_field_site_panel.tree_exited.connect(func() -> void: _field_site_panel = null)
 
 func _on_rest() -> void:
 	if ExplorationSystem.is_locked() or GameState.campaign.ended:

@@ -4,8 +4,8 @@ _Last updated: 2026-09-04_
 
 ## Where we are
 
-**Milestones M0–M15 committed. M16–M18 are complete locally and not committed.**
-Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master` · HEAD = `M15: ambient street life + the street informant` (`8b4d6d9`).
+**Milestones M0–M19 committed and pushed. M20 has started (field sites landed).**
+Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master`.
 
 - **M0–M10** — the full deterministic simulation backend (menu-driven originally,
   now headless): ContentDB, prophecy scoring + resolution, time/resources,
@@ -47,10 +47,22 @@ Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master`
   integration. Both chairs and every named shop interaction remain usable.
   Character-specific seated frames remain a separate open polish item.
 
-**Test status:** 18 headless suites green (`res://tests/run_all.tscn`) +
+- **M20a — field sites.** The town's first real gameplay hook: the Civic/Temple
+  Quarter's permit office runs `bribe_official` **in person** through the same
+  `OperationSystem` the ledger uses — same coin, same action points, same
+  success chance — but leaves half the evidence
+  (`FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE`). Walking somewhere is now a
+  strategic choice, not sightseeing. Adding the next site is a row in
+  `FieldSiteSystem.SITES` + a `FieldSite` node in the room scene, no new code.
+  See `docs/ARCHITECTURE.md` §"Field sites (M20a)".
+
+**Test status:** 19 headless suites green (`res://tests/run_all.tscn`) +
 `res://tools/world_smoke.tscn` green. M18 adds visual-solid regression points,
 real `CharacterBody2D` collision, player sit/stand, occupancy and seated movement
-locking to `test_navigation`, plus the live chair flow to the smoke route.
+locking to `test_navigation`, plus the live chair flow to the smoke route. M20
+adds `test_field_sites` (both routes compared on one seed, delayed resolution,
+save round-trip, pre-M20 save compatibility), permit-office reachability in
+`test_navigation`, and the live field-site leg in the smoke route.
 
 > **Gotcha:** new `class_name` scripts aren't visible to headless
 > `run_all.tscn` until the class cache is rebuilt. After adding one, run
@@ -83,9 +95,12 @@ lip keeps the player readable. The continuous 320×144 floor/runner chunk is now
 approved as well; it removes the remaining baked floor props and retires both
 temporary copied-floor bridges without changing collision. The approved final
 edge-depth and ambient-light pass now unifies cool rain spill and warm work areas
-without changing gameplay. Reuse this pipeline on Market Street next. Do not
-call the remaining whole-room PNGs or generated source targets final tiles or
-production art.
+without changing gameplay. Reuse this pipeline on Market Street — but see
+`tasklist.txt`: the Market Street rebuild is now sequenced *after* the town's
+gameplay anchors (field sites, square/temple hooks), so the street gets painted
+around anchors that are already proven in play rather than the other way round.
+Do not call the remaining whole-room PNGs or generated source targets final
+tiles or production art.
 
 ## Open follow-ups (not blocking)
 
@@ -93,6 +108,13 @@ production art.
   Maras". Concept-art request logged: 1–2 generic townsfolk walkcycles + the
   cloaked informant, to `Oracle inc concept art/NPC_ASSET_NOTES_v01.md` spec.
   Drop-in via a `SHEETS`-style map when they land.
+- **`IN_PERSON_EVIDENCE_SCALE` is unplayed.** 0.5 is a first guess. It has never
+  been through a full seven-week scenario, and it is the single number deciding
+  whether field sites or the ledger dominate. Tune it after a playthrough; it is
+  deliberately expressed in exactly one place.
+- **Only one field site exists.** Until the square (`spread_rumour`) and market
+  (`gather_information`) sites land, the ledger is still the practical route for
+  three of the four operations.
 - **Dossier odds are live, not snapshotted** — the block recomputes
   `ProphecySystem.estimate` each time the tab is drawn, so buying "the word"
   and then running an operation shows the new odds for free. If that reads as
@@ -155,6 +177,7 @@ router should auto-load the relevant Godot skills when you start a task.
 | Client FSM | `scripts/world/client_actor.gd`, `scripts/systems/npc_schedule_system.gd` |
 | Ambient NPCs | `scripts/world/ambient_npc.gd`, `scripts/systems/market_npc_system.gd` |
 | Informant | `scripts/world/informant.gd`, `scripts/systems/informant_system.gd`, `scripts/ui/informant_panel.gd` |
+| Field sites | `scripts/systems/field_site_system.gd` (catalogue + tuning), `scripts/world/field_site.gd`, `scripts/ui/field_site_panel.gd` |
 | Movement lock | `scripts/systems/exploration_system.gd` (static lock stack) |
 | Ledger overlay | `scripts/ui/ledger_overlay.gd` + `scenes/shared/ledger_overlay.tscn` |
 | Interactables / doors | `scripts/world/interactable.gd`, `door.gd` |

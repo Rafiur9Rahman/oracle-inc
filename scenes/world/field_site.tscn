@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/field_site.gd" id="1_fs"]
+
+[sub_resource type="RectangleShape2D" id="s"]
+size = Vector2(16, 16)
+
+[node name="FieldSite" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_fs")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("s")

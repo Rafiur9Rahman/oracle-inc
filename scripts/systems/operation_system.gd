@@ -30,7 +30,13 @@ static func can_run(c: Campaign, op_id: StringName, prophecy_id: StringName) -> 
 		return {"ok": false, "reason": "need %d coin and %d action%s" % [op.coin_cost, op.action_cost, "" if op.action_cost == 1 else "s"]}
 	return {"ok": true, "reason": ""}
 
-static func run(c: Campaign, op_id: StringName, prophecy_id: StringName) -> OperationInstance:
+## evidence_scale multiplies the evidence weight this operation leaves behind.
+## It defaults to 1.0, which is the ledger's "dispatch it from the desk" cost.
+## Running the job in person at its field site (M20) passes a lower scale: the
+## same work, fewer people who can name you. Coin, actions, success chance and
+## the RNG stream are identical either way.
+static func run(c: Campaign, op_id: StringName, prophecy_id: StringName,
+		evidence_scale: float = 1.0) -> OperationInstance:
 	if not can_run(c, op_id, prophecy_id)["ok"]:
 		return null
 	var op := ContentDB.operation(op_id)
@@ -42,6 +48,7 @@ static func run(c: Campaign, op_id: StringName, prophecy_id: StringName) -> Oper
 	oi.operation_id = op_id
 	oi.prophecy_id = prophecy_id
 	oi.week_started = c.week
+	oi.evidence_scale = maxf(0.0, evidence_scale)
 	oi.resolve_abs_phase = abs_phase(c) + op.duration_phases
 	c.operations.append(oi)
 	EventBus.operation_scheduled.emit(op_id)
@@ -114,13 +121,13 @@ static func _record_on_prophecy(c: Campaign, oi: OperationInstance) -> void:
 			return
 
 static func _add_evidence(c: Campaign, oi: OperationInstance, op: OperationDef, weight: float) -> void:
-	if op.evidence_type == &"none" or weight <= 0.02:
+	if op.evidence_type == &"none" or weight * oi.evidence_scale <= 0.02:
 		return
 	var e := EvidenceThread.new()
 	e.id = StringName("ev_%d" % (c.evidence.size() + 1))
 	e.type = op.evidence_type
 	e.description = _describe(op.evidence_type)
-	e.weight = clampf(weight, 0.0, 1.0)
+	e.weight = clampf(weight * oi.evidence_scale, 0.0, 1.0)
 	e.prophecy_id = oi.prophecy_id
 	e.source_operation = oi.operation_id
 	e.week_created = c.week

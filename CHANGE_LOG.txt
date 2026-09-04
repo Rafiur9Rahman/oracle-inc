@@ -682,3 +682,120 @@ Scene integration and final visual review
   eight-entry JSON asset manifest, and `git diff --check` are clean. The JSON
   parse messages printed during test_save are its intentional corrupt-save
   recovery cases; the suite reports zero failures.
+
+
+Field operation sites — the town starts paying rent (M20a)
+===========================================================
+Date: 4 September 2026
+
+Why this before more art
+------------------------
+M16 through M19 were all presentation. Central Square and the Civic/Temple
+Quarter looked finished but did nothing: six examine probes printing flavour
+text, no resource cost, no effect on any prophecy. Operations were still only
+reachable from the ledger's City tab, so the player never had a mechanical
+reason to walk anywhere. The remaining tasklist was five more art chunks on
+Market Street, which risked painting a street before knowing what the street
+needs to contain. Gameplay first, then art onto known anchors.
+
+The trade-off
+-------------
+A field site is a place in town where an operation can be run in person rather
+than dispatched from the desk. Same coin, same action points, same success
+chance, same RNG stream — the only difference is how much evidence it leaves:
+
+  Ledger City tab   convenient, full evidence trail
+  Field site        walk to the right district, half the trail
+
+That makes exploration a strategic choice instead of sightseeing, and it is the
+design brief's own sentence expressed as a mechanic: say it will happen, then
+make it happen without anyone discovering how.
+
+New systems
+-----------
+- Added scripts/systems/field_site_system.gd. Pure logic on a Campaign. Holds
+  the authored SITES catalogue and the single tuning constant
+  IN_PERSON_EVIDENCE_SCALE (currently 0.5 — this is the one number that decides
+  how much walking is worth, and it is the expected balance dial).
+- can_run and run delegate to OperationSystem, so a site can never disagree with
+  the ledger about cost, duplicate operations, affordability or a finished
+  scenario. Nothing about a site is stored in the save; the site is world data
+  and the discount is baked onto the launched operation.
+- Added scripts/world/field_site.gd, an Area2D on layer 4 carrying only its
+  authored site_id. The player's existing nearest-facing probe finds it exactly
+  like an Interactable.
+- Added scripts/ui/field_site_panel.gd and scenes/dialogue/field_site_panel.tscn,
+  modelled on the informant panel. It holds the "menu" movement lock, lists the
+  player's sealed prophecies, and states the exposure discount in plain words so
+  the player can see what the walk bought them.
+- Added the field_site_requested signal to the EventBus, mounted from game_root
+  with the same single-instance guard the informant panel uses.
+
+The one backend change
+----------------------
+OperationSystem.run() gained a fourth parameter, evidence_scale, defaulting to
+1.0 — byte-for-byte the previous behaviour, so the ledger path is untouched.
+The scale had to be stored on the OperationInstance rather than applied at
+launch, because bribe_official has duration_phases > 0 and therefore files its
+evidence a phase later, long after the launch call returned. The value
+round-trips through the save, and OperationInstance.from_dict defaults it to 1.0
+so saves written before M20 load as the full trail with no migration step.
+
+First authored site
+-------------------
+- permit_office -> bribe_official, in the Civic/Temple Quarter, on the same cell
+  the old "Inspect the permit office" flavour text used. That examine probe is
+  gone; the location now does something.
+- Adding the next site is two steps and no new code: a row in
+  FieldSiteSystem.SITES and a FieldSite node in the room scene. The square's
+  notice board (spread_rumour) and a Market Street contact (gather_information)
+  are the obvious next two.
+
+Testing
+-------
+- Added tests/test_field_sites.gd (19th suite). It validates every catalogue row
+  against ContentDB, and asserts that a site charges full price, spends action
+  points, refuses exactly what the ledger refuses, rejects unknown site ids, and
+  records the in-person scale.
+- The central assertion runs the same seed, prophecy and operation down both
+  routes and requires an identical outcome with strictly less evidence on the
+  in-person run, matching the scale exactly.
+- Separate regressions cover the delayed resolution path, the save round-trip,
+  and that a ledger-dispatched operation plus a pre-M20 save both still load and
+  behave as a full 1.0 trail.
+- Extended tests/test_navigation.gd: the permit office must stand on a walkable
+  cell, must be routable from the district entrance, and the quarter must host
+  exactly one field site whose authored location matches the room it is in.
+- Extended tools/world_smoke.gd with a live field-site route: walk shop ->
+  market -> square -> quarter, confirm the site spawned with the right id, that
+  the real player probe finds it and reads "Approach the permit clerk", that
+  interacting mounts the panel and locks movement, that pressing the button
+  records a real bribe_official operation against the listed prophecy with the
+  in-person scale and the correct coin charge, and that closing releases the
+  lock. The route then walks the whole way home so later checks start in the
+  shop as before.
+- Extended tools/shot.gd with field_site_prompt and field_site_panel captures.
+
+Verification
+------------
+- All 19 automated suites passed with zero assertion failures. The JSON parse
+  messages printed during test_save remain its intentional corrupt-save recovery
+  cases.
+- The complete playable-world smoke route passed, including the new field-site
+  leg and the walk home.
+- Both new captures were reviewed at normal interface scale. The in-world prompt
+  reads "[ E ] Approach the permit clerk" at the clerk's window, and the panel
+  shows the parchment frame, the site blurb, the cost-and-exposure terms line
+  and one runnable prophecy row.
+- git diff --check reported no whitespace errors.
+
+Known limitations
+-----------------
+- Only one site exists. Until the square and market sites land, the ledger is
+  still the practical route for three of the four operations.
+- IN_PERSON_EVIDENCE_SCALE = 0.5 is a first guess, not a balanced number. It has
+  never been played across a full seven-week scenario. It is deliberately the
+  only place the discount is expressed so it can be retuned in one edit.
+- The permit office sits on the painted plaza in front of Civic Hall rather than
+  on purpose-built art. Site-specific art lands when the town receives the M19
+  chunk treatment.

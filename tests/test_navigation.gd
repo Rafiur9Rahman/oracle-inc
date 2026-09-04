@@ -121,6 +121,21 @@ func _town_maps_connect_and_route_around_landmarks() -> void:
 	if quarter_from_square != null:
 		var avenue_path := quarter.nav_path(quarter_from_square.position, Vector2(264, 168))
 		_check(avenue_path.size() > 2, "civic quarter should route from the square to its main avenue")
+		# M20: the permit-office field site is useless if the player cannot
+		# actually walk from the district entrance to the clerk.
+		var permit_path := quarter.nav_path(quarter_from_square.position,
+			quarter.permit_office_world())
+		_check(permit_path.size() > 2,
+			"civic quarter should route from the square entrance to the permit office")
+	_check(quarter.is_walkable(quarter.permit_office_cell()),
+		"the permit-office field site must stand on a walkable cell")
+	var sites: Array = quarter.get_children().filter(func(n: Node) -> bool: return n is FieldSite)
+	_check(sites.size() == 1, "civic quarter should host exactly one field site")
+	if not sites.is_empty():
+		_check(sites[0].site_id == &"permit_office",
+			"the civic quarter's field site should be the permit office")
+		_check(StringName(FieldSiteSystem.site(sites[0].site_id).get("location", &"")) == &"civic_temple_quarter",
+			"the permit office is authored as living in the civic/temple quarter")
 	quarter.queue_free()
 	await Engine.get_main_loop().process_frame
 
