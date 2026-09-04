@@ -6,10 +6,12 @@ Current position
 The Oracle shop environment rebuild is complete (M19: eight production-art
 chunks, all approved). M16-M19 are now committed and pushed.
 
-M20 has started. The town's first field site is live: the permit office in the
-Civic/Temple Quarter runs a real bribe_official operation in person, spending
-real coin and action points, and leaves half the evidence a desk-dispatched
-operation would. See CHANGE_LOG.txt and docs/ARCHITECTURE.md §"Field sites".
+M20 is under way. Three field sites are live — the Civic/Temple Quarter permit
+office (bribe_official), the Market Street stalls (gather_information) and the
+Central Square notice board (spread_rumour). Each runs a real operation in
+person for half the evidence a desk-dispatched one leaves, and each keeps
+opening hours so the ledger stays worth using. forge_letter is ledger-only by
+design. See CHANGE_LOG.txt and docs/ARCHITECTURE.md §"Field sites".
 
 Why the order changed
 ---------------------
@@ -20,34 +22,23 @@ ended up needing the M19 rebuild. Gameplay anchors first, then art onto anchors
 that are already proven in play.
 
 
-1. Finish the field-site set
-----------------------------
-- Add spread_rumour to the Central Square notice board.
-- Add gather_information to a Market Street contact, kept distinct from the
-  informant's dossier trade so the two do not read as the same service.
-- Decide whether forge_letter gets a site (the archive annex is the candidate)
-  or stays ledger-only as the deliberately deniable desk job.
-- Each one is a row in FieldSiteSystem.SITES plus a FieldSite node in the room.
-  No new systems.
-
-Complete when: every authored site is reachable, its prompt reads correctly in
-the live game, and test_field_sites plus the world smoke route cover it.
-
-
-2. Play the seven-week scenario end to end and tune the discount
-----------------------------------------------------------------
-- IN_PERSON_EVIDENCE_SCALE is currently 0.5 and has never been played through a
-  full scenario. It is the single number deciding whether walking is worth it.
-- Check the failure mode in both directions: too low and the ledger is dead
-  weight, too high and the sites are decoration.
+1. Play the seven-week scenario end to end and tune the site numbers
+-------------------------------------------------------------------
+- IN_PERSON_EVIDENCE_SCALE (0.5) and the three open_phases tables have never
+  been played through a full scenario. They are the numbers deciding whether
+  walking is worth it and whether the ledger stays relevant.
+- Check the failure modes in both directions: too generous and the City tab is
+  dead weight, too mean and the sites are decoration nobody detours for.
+- Watch whether the hours create real planning or just annoyance — if the player
+  ends up resting to skip phases purely to open a shop, the hours are wrong.
 - Revisit the older M1 balance finding that operations are coin-negative in
-  every cell — cheaper exposure may have already moved that.
+  every cell; cheaper exposure may have already moved that.
 
 Complete when: a full playthrough is recorded, both routes are worth using in
 different situations, and the numbers are written down in the change log.
 
 
-3. Snapshot the dossier odds at purchase
+2. Snapshot the dossier odds at purchase
 -----------------------------------------
 - prophecies_panel recomputes ProphecySystem.estimate every draw, so buying one
   dossier and then running operations shows fresh odds for free, forever.
@@ -57,7 +48,7 @@ Complete when: a bought dossier shows the odds as they stood at purchase, and a
 test covers the difference after an operation resolves.
 
 
-4. Give the square and temple their own gameplay hooks
+3. Give the square and temple their own gameplay hooks
 -------------------------------------------------------
 - Public reaction in Central Square and Sister Calyx's interpretation at the
   temple, per the design doc's Phase 4.
@@ -68,20 +59,20 @@ Complete when: both locations change something the player can point at in the
 resolution breakdown.
 
 
-5. Plan the Market Street production chunks
+4. Plan the Market Street production chunks
 --------------------------------------------
 - Review the live map at character scale against the concept art.
 - Divide the street into sections that can be rebuilt and approved one at a
   time: storefronts, market stalls, street ground, exits and final lighting.
 - Record every doorway, interaction, NPC route, field site and solid boundary
-  before art is replaced — the gameplay anchors from tasks 1 and 4 are now
+  before art is replaced — the gameplay anchors from tasks 1 and 3 are now
   known, which is the point of doing this after them.
 
 Complete when: the chunk order and gameplay anchors are added to the art
 manifest and the change log.
 
 
-6. Rebuild Market Street, chunk by chunk
+5. Rebuild Market Street, chunk by chunk
 -----------------------------------------
 - Storefront and awning near the Oracle shop exit first.
 - Then stalls and prop clusters, keeping clear walking lanes for the player and
@@ -99,7 +90,7 @@ Complete when: each chunk passes the frame, palette, alpha, layer, collision and
 live-capture gates in docs/ART_DIRECTION.md and is marked approved_runtime_v1.
 
 
-7. Replace remaining placeholder character presentation
+6. Replace remaining placeholder character presentation
 --------------------------------------------------------
 - Proper seated front and side poses for the Oracle and clients (M18's seated
   treatment is an idle frame behind a chair mask — coherent, but provisional).

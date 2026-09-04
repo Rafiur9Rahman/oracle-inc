@@ -799,3 +799,106 @@ Known limitations
 - The permit office sits on the painted plaza in front of Civic Hall rather than
   on purpose-built art. Site-specific art lands when the town receives the M19
   chunk treatment.
+
+
+Field sites: the full set, and opening hours (M20b)
+====================================================
+Date: 4 September 2026
+
+The problem M20a left behind
+----------------------------
+Walking between rooms costs no phase and no action points. With M20a's single
+site that was harmless, but adding a site for every operation would have made
+the ledger's City tab strictly dominated — always walk, always pay half the
+exposure, never use the desk. A whole working UI would have become dead weight
+and the "choice" between routes would have been fake.
+
+Two fixes, both already implied by the game's own fiction:
+
+1. Sites keep hours. The permit office's original flavour text said Civic Hall
+   closes for the evening; the market notice board says the archive shuts at
+   dusk. Each site now declares open_phases, and no single phase has every site
+   open. The desk is the always-available fallback at full exposure.
+2. forge_letter deliberately gets no site at all. Forging is private desk work,
+   and it keeps one operation exclusive to the ledger.
+
+Opening hours as authored
+-------------------------
+- permit_office (bribe_official), Civic/Temple Quarter — phases 0-3. Clerk's
+  hours; shut for Resolution and Evening management.
+- market_stalls (gather_information), Market Street — phases 0-1. The traders
+  work the morning and are packed up by afternoon.
+- square_notice_board (spread_rumour), Central Square — phases 3-5. A notice
+  needs the evening crowd; the square is empty before then.
+- forge_letter — ledger only, by design.
+
+The result is a small schedule the player has to plan around: bribe the clerk in
+the morning, post the rumour after dark, and if you need something done outside
+its hours, the desk will still do it tonight at the fuller trail.
+
+New sites
+---------
+- Added market_stalls at the west covered stall on Market Street. It is kept
+  distinct from the informant, who stands a few cells away: the informant sells
+  a dossier (a readout of a sealed prophecy's odds), while the stalls run the
+  gather_information operation against it. Different service, different screen.
+- Added square_notice_board at the Central Square board. This one replaced its
+  examine probe; the posted notices it used to print were moved into the site's
+  blurb, so no writing was lost and the location gained a purpose.
+- The Market Street notice board stays a plain examine. It carries the missing-
+  archivist and permit-hearing story hooks and is covered by the existing smoke
+  check, so it was left alone.
+
+Closed is not a dead end
+------------------------
+- FieldSite prompts append "(closed)" when the place is shut, so the player
+  learns it from outside instead of by opening the panel.
+- A closed panel swaps in the site's shut_blurb, names the phases it reopens,
+  and points at the ledger, which can still do that job now at full exposure.
+- The panel collapses its fixed-height prophecy list when closed, so a shut site
+  reads as a compact card rather than a blank slab of parchment. It also
+  rebuilds on phase_advanced, so a site that opens under the player updates.
+
+Testing
+-------
+- test_field_sites grew three cases. The load-bearing one asserts that no phase
+  has every site open — the direct guard on the design problem above. Others
+  check that a closed site refuses work, charges nothing, records nothing, gives
+  a reason beginning "closed", and then accepts the same work once it opens.
+- Added a test that the ledger keeps a reason to exist: at least one operation
+  must have no site at all, and the desk must still be able to run a site's
+  operation while that site is shut, at the full 1.0 trail.
+- The catalogue check now validates open_phases on every row: non-empty, in
+  range, and never all six phases.
+- Every existing field-site case now sets an explicit phase rather than relying
+  on whatever phase new_game happens to start in.
+- Replaced the M20a permit-office-specific placement assertions in
+  test_navigation with a generic pass over all three town rooms. For each placed
+  FieldSite it checks the id exists, the authored location matches the room it
+  is actually in, at least one neighbouring cell is walkable, and that cell is
+  routable from the room's start spawn. It also fails if a catalogue row exists
+  that no room places. Approachability rather than walkability is the right
+  property: the permit clerk stands on open floor, but a stall and a notice
+  board are solid props read from beside them.
+- The world smoke route now checks the market stalls prompt on the way through,
+  and at the square confirms the board reads "(closed)" at phase 0 and that its
+  panel offers no runnable button.
+- tools/shot.gd gained a field_site_closed capture.
+
+Verification
+------------
+- All 19 automated suites passed with zero assertion failures.
+- The complete playable-world smoke route passed, including the new open-site
+  and closed-site legs.
+- The closed-panel capture was reviewed at normal interface scale: it names what
+  is shut, when it reopens, and the desk alternative, in a compact card.
+- git diff --check reported no whitespace errors.
+
+Known limitations
+-----------------
+- The hours are a first pass and share the same caveat as
+  IN_PERSON_EVIDENCE_SCALE: they have never been played across a full seven-week
+  scenario. Both live in one authored table so they can be retuned together.
+- No site has its own art yet. All three sit on painted background props and are
+  found by prompt, not by a visual marker. That lands with the town's chunk
+  treatment.

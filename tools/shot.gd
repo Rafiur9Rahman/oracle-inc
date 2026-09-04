@@ -88,6 +88,23 @@ func _ready() -> void:
 	await _frames(20)
 	_grab("square")
 
+	# M20: the square board is a spread_rumour site that wants an evening crowd.
+	# At the shot tool's opening phase it is shut, which is the state worth
+	# reviewing — a closed site must still read as informative, not broken.
+	var square_room: Node = root.get_node("Stage/World").get_child(0)
+	if player and square_room.has_method("notice_board_world"):
+		player.teleport(square_room.call(&"notice_board_world") + Vector2(0, -16), &"down")
+		await _frames(8)
+		var board: Node = player.current_target()
+		if board != null and board.has_method("interact"):
+			board.interact()
+			await _frames(20)
+			_grab("field_site_closed")
+			var shut := root.get_node_or_null("FieldSitePanel")
+			if shut != null:
+				shut.close()
+				await _frames(6)
+
 	EventBus.door_entered.emit(&"civic_temple_quarter", &"from_square", &"up")
 	await _frames(60)
 	if player:

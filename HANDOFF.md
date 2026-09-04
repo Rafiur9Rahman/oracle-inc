@@ -47,14 +47,20 @@ Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master`
   integration. Both chairs and every named shop interaction remain usable.
   Character-specific seated frames remain a separate open polish item.
 
-- **M20a — field sites.** The town's first real gameplay hook: the Civic/Temple
-  Quarter's permit office runs `bribe_official` **in person** through the same
+- **M20 — field sites.** The town's first real gameplay hook. An operation can
+  be run **in person** at the district that owns it, through the same
   `OperationSystem` the ledger uses — same coin, same action points, same
-  success chance — but leaves half the evidence
-  (`FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE`). Walking somewhere is now a
-  strategic choice, not sightseeing. Adding the next site is a row in
-  `FieldSiteSystem.SITES` + a `FieldSite` node in the room scene, no new code.
-  See `docs/ARCHITECTURE.md` §"Field sites (M20a)".
+  success chance — but it leaves half the evidence
+  (`FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE`). Three sites are authored:
+  `permit_office`→`bribe_official` (phases 0–3), `market_stalls`→
+  `gather_information` (0–1), `square_notice_board`→`spread_rumour` (3–5).
+  `forge_letter` stays ledger-only on purpose.
+  **Hours are load-bearing:** travel costs no phase and no action points, so
+  without them a site would beat the desk every time and the City tab would be
+  dead weight. No phase has every site open, and a test asserts it. A shut site
+  says "(closed)" in its world prompt and its panel names when it reopens.
+  Adding a site is a row in `FieldSiteSystem.SITES` + a `FieldSite` node in the
+  room scene, no new code. See `docs/ARCHITECTURE.md` §"Field sites (M20a)".
 
 **Test status:** 19 headless suites green (`res://tests/run_all.tscn`) +
 `res://tools/world_smoke.tscn` green. M18 adds visual-solid regression points,
@@ -109,12 +115,12 @@ tiles or production art.
   cloaked informant, to `Oracle inc concept art/NPC_ASSET_NOTES_v01.md` spec.
   Drop-in via a `SHEETS`-style map when they land.
 - **`IN_PERSON_EVIDENCE_SCALE` is unplayed.** 0.5 is a first guess. It has never
-  been through a full seven-week scenario, and it is the single number deciding
-  whether field sites or the ledger dominate. Tune it after a playthrough; it is
-  deliberately expressed in exactly one place.
-- **Only one field site exists.** Until the square (`spread_rumour`) and market
-  (`gather_information`) sites land, the ledger is still the practical route for
-  three of the four operations.
+  been through a full seven-week scenario, and with the hours it is the main
+  dial deciding whether field sites or the ledger dominate. Tune it after a
+  playthrough; it is deliberately expressed in exactly one place.
+- **Site hours are unplayed too.** The three `open_phases` tables were chosen so
+  the routes trade against each other, not from playtest data. They sit in the
+  same authored table as the evidence scale so both retune together.
 - **Dossier odds are live, not snapshotted** — the block recomputes
   `ProphecySystem.estimate` each time the tab is drawn, so buying "the word"
   and then running an operation shows the new odds for free. If that reads as

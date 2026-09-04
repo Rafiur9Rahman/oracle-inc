@@ -473,8 +473,15 @@ a second button for the same thing:
 
 | Route | Convenience | Evidence left |
 |---|---|---|
-| Ledger City tab | any operation, from the desk | full |
-| Field site | walk to the district that owns it | `IN_PERSON_EVIDENCE_SCALE` |
+| Ledger City tab | any operation, any phase, from the desk | full |
+| Field site | the right district, during its hours | `IN_PERSON_EVIDENCE_SCALE` |
+
+**Why hours exist.** Walking between rooms costs no phase and no action points.
+Without opening hours a site would beat the desk every time, the City tab would
+become dead weight, and the choice would be fake. Each site declares
+`open_phases`, and no phase has every site open — a test asserts this directly.
+`forge_letter` deliberately has no site: forging is private desk work, and it
+keeps one operation exclusive to the ledger.
 
 Same coin, same action points, same success chance, same RNG stream. Only the
 size of the trail differs. That is the design brief's own sentence made
@@ -511,12 +518,26 @@ full trail with no migration.
 scene with that `site_id`. `test_field_sites` validates every row in the
 catalogue, so a site that names a nonexistent operation fails the suite.
 
-**Authored so far.** `permit_office` → `bribe_official`, in the Civic/Temple
-Quarter. It replaces the old flavour-text examine on the same cell. The square's
-notice board (`spread_rumour`) and a Market Street contact
-(`gather_information`) are the obvious next two.
+**Authored sites.**
+
+| Site | Operation | District | Open |
+|---|---|---|---|
+| `permit_office` | `bribe_official` | Civic/Temple Quarter | phases 0–3 (clerk's hours) |
+| `market_stalls` | `gather_information` | Market Street | phases 0–1 (morning trade) |
+| `square_notice_board` | `spread_rumour` | Central Square | phases 3–5 (evening crowd) |
+| — | `forge_letter` | — | ledger only, by design |
+
+`market_stalls` is kept distinct from the informant standing a few cells away:
+the informant *sells a dossier* (a readout of a sealed prophecy's odds), the
+stalls *run an operation* against it. The Market Street notice board stays a
+plain examine — it carries the missing-archivist story hooks.
+
+**Closed is not a dead end.** A shut site appends "(closed)" to its world prompt
+so the player learns it from outside; its panel swaps in `shut_blurb`, names the
+phases it reopens, and points at the ledger, which can do that job now at full
+exposure. The panel rebuilds on `phase_advanced`.
 
 **Not yet done in M20:** the square's public-reaction and the temple's
-interpretation hooks, and site-specific art. The permit office currently sits on
-the painted plaza in front of Civic Hall rather than on a purpose-built
-storefront; that lands when the town gets the M19 chunk treatment.
+interpretation hooks, and site-specific art. All three sites sit on painted
+background props and are found by prompt rather than a visual marker; that lands
+when the town gets the M19 chunk treatment.

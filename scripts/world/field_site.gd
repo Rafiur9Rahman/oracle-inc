@@ -11,7 +11,12 @@ extends Area2D
 
 func get_prompt() -> String:
 	var s := FieldSiteSystem.site(site_id)
-	return str(s.get("prompt", "Examine"))
+	var label := str(s.get("prompt", "Examine"))
+	# Say so from outside rather than making the player open the panel to find
+	# out the place is shut. The panel still explains when it reopens.
+	if not FieldSiteSystem.is_open(GameState.campaign, site_id):
+		return label + "  (closed)"
+	return label
 
 func interact() -> void:
 	EventBus.field_site_requested.emit(site_id)

@@ -8,6 +8,7 @@ const ROWS := 22
 
 const DOOR := preload("res://scenes/world/door.tscn")
 const INTER := preload("res://scenes/world/interactable.tscn")
+const FIELD_SITE := preload("res://scenes/world/field_site.tscn")
 
 const MARKET_EXIT_CELL := Vector2i(0, 11)
 const QUARTER_EXIT_CELL := Vector2i(17, 0)
@@ -16,6 +17,10 @@ const FROM_QUARTER_CELL := Vector2i(17, 2)
 const WEST_EXIT_ROWS := [9, 10, 11, 12]
 const NORTH_EXIT_COLS := [15, 16, 17, 18]
 const BASIN_RECT := Rect2i(14, 9, 6, 4)
+## The public board on the south range. Its posted notices moved into the
+## field site's blurb when it stopped being flavour text and became the
+## spread_rumour site.
+const NOTICE_BOARD_CELL := Vector2i(28, 19)
 
 const AMBIENT_HOMES := [
 	Vector2i(5, 11), Vector2i(12, 18), Vector2i(21, 6), Vector2i(27, 12),
@@ -76,8 +81,7 @@ func _furnish() -> void:
 
 	_examine(world_of(Vector2i(17, 10)), "Inspect the celestial basin",
 		"Rain beads in the engraved channels. Every line points toward a different district of the city.")
-	_examine(world_of(Vector2i(28, 19)), "Read the square notice board",
-		"CENTRAL SQUARE\n\nPermit appeals: Civic Hall.\n\nEvening observance: Temple of the Turning Sky.\n\nEastern gate closed for repairs.")
+	_field_site(world_of(NOTICE_BOARD_CELL), &"square_notice_board")
 	_examine(world_of(Vector2i(27, 5)), "Study the merchant guild doors",
 		"The guild seal is polished daily. Someone has recently scratched a small eye beneath it.")
 
@@ -85,6 +89,18 @@ func _furnish() -> void:
 	_spawn(world_of(FROM_QUARTER_CELL), &"from_quarter", "down")
 	_spawn(world_of(FROM_MARKET_CELL), &"start", "right")
 	_add_ambient_markers()
+
+func notice_board_world() -> Vector2:
+	return world_of(NOTICE_BOARD_CELL)
+
+func notice_board_cell() -> Vector2i:
+	return NOTICE_BOARD_CELL
+
+func _field_site(pos: Vector2, id: StringName) -> void:
+	var site := FIELD_SITE.instantiate()
+	site.site_id = id
+	site.position = pos
+	add_child(site)
 
 func basin_rect_world() -> Rect2:
 	return Rect2(Vector2(BASIN_RECT.position) * T, Vector2(BASIN_RECT.size) * T)

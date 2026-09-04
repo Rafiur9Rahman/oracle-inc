@@ -12,6 +12,9 @@ func run() -> Array[String]:
 	failures.clear()
 	ContentDB.ensure_loaded()
 	_catalogue_is_coherent()
+	_hours_gate_the_sites()
+	_a_closed_site_refuses_work()
+	_the_ledger_keeps_a_reason_to_exist()
 	_site_runs_the_real_operation()
 	_site_leaves_less_evidence_than_the_ledger()
 	_site_costs_the_same_as_the_ledger()
@@ -48,22 +51,113 @@ func _resolve_now(c: Campaign, oi: OperationInstance) -> void:
 func _catalogue_is_coherent() -> void:
 	for site_id: StringName in FieldSiteSystem.SITES:
 		var s: Dictionary = FieldSiteSystem.SITES[site_id]
-		for key in ["location", "operation", "title", "prompt", "blurb", "action"]:
+		for key in ["location", "operation", "title", "prompt", "blurb",
+				"shut_blurb", "hours", "action"]:
 			_check(s.has(key) and str(s[key]) != "",
 				"field site %s is missing %s" % [site_id, key])
 		_check(ContentDB.operation(StringName(s.get("operation", &""))) != null,
 			"field site %s names an operation that exists" % site_id)
+		var phases: Array = s.get("open_phases", [])
+		_check(not phases.is_empty(), "field site %s is never open" % site_id)
+		_check(phases.size() < TimeSystem.PHASE_COUNT,
+			"field site %s is open every phase, which defeats the point of hours" % site_id)
+		for phase in phases:
+			_check(phase is int and phase >= 0 and phase < TimeSystem.PHASE_COUNT,
+				"field site %s has an out-of-range phase %s" % [site_id, phase])
 	_check(FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE < 1.0,
 		"an in-person job must leave less evidence than the ledger, or sites are pointless")
 	_check(FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE > 0.0,
 		"an in-person job must still leave some trail, or the ledger is pointless")
 	_check(not FieldSiteSystem.exists(&"no_such_site"), "unknown site ids are rejected")
 
+func _hours_gate_the_sites() -> void:
+	# Walking between rooms costs no phase and no action points, so without
+	# hours a site would beat the ledger every single time and the City tab
+	# would be dead weight. These assertions are the guard on that design.
+	var always_open := true
+	for phase in TimeSystem.PHASE_COUNT:
+		var open_here := 0
+		for site_id: StringName in FieldSiteSystem.SITES:
+			if FieldSiteSystem.is_open_at(site_id, phase):
+				open_here += 1
+		if open_here < FieldSiteSystem.SITES.size():
+			always_open = false
+	_check(not always_open,
+		"no phase may have every field site open, or the ledger is strictly dominated")
+
+	_check(FieldSiteSystem.is_open_at(&"permit_office", 0),
+		"the permit office keeps clerk's hours and is open in the morning")
+	_check(not FieldSiteSystem.is_open_at(&"permit_office", 5),
+		"Civic Hall shuts for the evening, as its own signage says")
+	_check(not FieldSiteSystem.is_open_at(&"market_stalls", 5),
+		"the market traders are packed up by evening")
+	_check(not FieldSiteSystem.is_open_at(&"square_notice_board", 0),
+		"a notice posted at dawn has no crowd to read it")
+	_check(not FieldSiteSystem.is_open_at(&"no_such_site", 0),
+		"an unknown site is never open")
+
+	_check(not FieldSiteSystem.open_phase_names(&"permit_office").is_empty(),
+		"a site should be able to name the hours it keeps")
+
+func _a_closed_site_refuses_work() -> void:
+	GameState.new_game(810)
+	var c := GameState.campaign
+	c.company.coin = 200
+	c.company.action_points = 8
+	var p := _seal_one(c)
+
+	# Evening: Civic Hall is shut.
+	c.phase = 5
+	var chk := FieldSiteSystem.can_run(c, &"permit_office", p.id)
+	_check(not chk["ok"], "a closed permit office refuses work")
+	_check(str(chk["reason"]).begins_with("closed"),
+		"a closed site should say it is closed, not something vaguer")
+	var coin_before := c.company.coin
+	_check(FieldSiteSystem.run(c, &"permit_office", p.id) == null,
+		"running a closed site returns null")
+	_check(c.operations.is_empty(), "a closed site records no operation")
+	_check(c.company.coin == coin_before, "a closed site charges nothing")
+
+	# The same site, the same prophecy, during clerk's hours.
+	c.phase = 0
+	_check(FieldSiteSystem.can_run(c, &"permit_office", p.id)["ok"],
+		"the same site accepts the same work once it opens")
+	_check(FieldSiteSystem.run(c, &"permit_office", p.id) != null,
+		"an open permit office runs the job")
+
+func _the_ledger_keeps_a_reason_to_exist() -> void:
+	# Two guarantees, both load-bearing for the design:
+	#   1. at least one operation has no site at all (private desk work), and
+	#   2. the desk can do a site's job while that site is shut.
+	var sited: Array = []
+	for site_id: StringName in FieldSiteSystem.SITES:
+		sited.append(FieldSiteSystem.operation_for(site_id))
+	var unsited: Array = OperationSystem.ops_list().filter(
+		func(op_id: StringName) -> bool: return not sited.has(op_id))
+	_check(not unsited.is_empty(),
+		"at least one operation must stay ledger-only, or the City tab has no exclusive job")
+
+	GameState.new_game(811)
+	var c := GameState.campaign
+	c.company.coin = 200
+	c.company.action_points = 8
+	c.phase = 5   # Civic Hall shut
+	var p := _seal_one(c)
+	_check(not FieldSiteSystem.can_run(c, &"permit_office", p.id)["ok"],
+		"test setup: the permit office should be shut at this phase")
+	var oi := OperationSystem.run(c, &"bribe_official", p.id)
+	_check(oi != null,
+		"the desk can still do the job out of hours — that is what the ledger is for")
+	if oi != null:
+		_check(is_equal_approx(oi.evidence_scale, 1.0),
+			"working out of hours from the desk costs the full evidence trail")
+
 func _site_runs_the_real_operation() -> void:
 	GameState.new_game(800)
 	var c := GameState.campaign
 	c.company.coin = 200
 	c.company.action_points = 8
+	c.phase = 0
 	var p := _seal_one(c)
 	var oi := FieldSiteSystem.run(c, &"permit_office", p.id)
 	_check(oi != null, "the permit office should launch its operation")
@@ -80,6 +174,7 @@ func _site_leaves_less_evidence_than_the_ledger() -> void:
 	var desk := GameState.campaign
 	desk.company.coin = 200
 	desk.company.action_points = 8
+	desk.phase = 0
 	var dp := _seal_one(desk)
 	var d_oi := OperationSystem.run(desk, &"bribe_official", dp.id)
 	_resolve_now(desk, d_oi)
@@ -89,6 +184,7 @@ func _site_leaves_less_evidence_than_the_ledger() -> void:
 	var field := GameState.campaign
 	field.company.coin = 200
 	field.company.action_points = 8
+	field.phase = 0
 	var fp := _seal_one(field)
 	var f_oi := FieldSiteSystem.run(field, &"permit_office", fp.id)
 	_resolve_now(field, f_oi)
@@ -112,6 +208,7 @@ func _site_costs_the_same_as_the_ledger() -> void:
 	var c := GameState.campaign
 	c.company.coin = 200
 	c.company.action_points = 8
+	c.phase = 0
 	var p := _seal_one(c)
 	var coin_before := c.company.coin
 	var ap_before := c.company.action_points
@@ -126,6 +223,7 @@ func _site_refuses_what_the_ledger_refuses() -> void:
 	var c := GameState.campaign
 	c.company.coin = 200
 	c.company.action_points = 8
+	c.phase = 0
 	var p := _seal_one(c)
 	FieldSiteSystem.run(c, &"permit_office", p.id)
 	_check(not FieldSiteSystem.can_run(c, &"permit_office", p.id)["ok"],
@@ -138,6 +236,7 @@ func _site_refuses_what_the_ledger_refuses() -> void:
 	var broke := GameState.campaign
 	broke.company.coin = 0
 	broke.company.action_points = 8
+	broke.phase = 0
 	var bp := _seal_one(broke)
 	_check(not FieldSiteSystem.can_run(broke, &"permit_office", bp.id)["ok"],
 		"you cannot bribe an official with no coin")
@@ -156,6 +255,7 @@ func _scale_survives_a_delayed_resolution() -> void:
 	var c := GameState.campaign
 	c.company.coin = 200
 	c.company.action_points = 8
+	c.phase = 0
 	var p := _seal_one(c)
 	var oi := FieldSiteSystem.run(c, &"permit_office", p.id)
 	_check(oi.status == &"scheduled", "a delayed operation does not resolve at launch")
@@ -175,6 +275,7 @@ func _scale_survives_save_reload() -> void:
 	var c := GameState.campaign
 	c.company.coin = 200
 	c.company.action_points = 8
+	c.phase = 0
 	var p := _seal_one(c)
 	FieldSiteSystem.run(c, &"permit_office", p.id)
 	var json := JSON.stringify(Serializer.to_primitive(c.to_dict()))
@@ -190,6 +291,7 @@ func _ledger_path_is_unchanged() -> void:
 	var c := GameState.campaign
 	c.company.coin = 200
 	c.company.action_points = 8
+	c.phase = 0
 	var p := _seal_one(c)
 	var oi := OperationSystem.run(c, &"bribe_official", p.id)
 	_check(is_equal_approx(oi.evidence_scale, 1.0),

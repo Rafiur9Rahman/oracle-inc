@@ -541,9 +541,42 @@ func _test_field_site() -> void:
 		_fail("could not reach Market Street for the field-site check")
 		return
 	var market: Node = _root.get_node("Stage/World").get_child(0)
+	# The morning market is open at phase 0, so its prompt carries no "(closed)".
+	_player.teleport(market.call(&"market_stalls_world") + Vector2(0, -16), &"down")
+	await _frames(6)
+	var stalls: Node = _player.current_target()
+	if stalls == null or not (stalls is FieldSite):
+		_fail("probe did not find the market stalls field site")
+	elif stalls.get_prompt() != "Ask around the stalls":
+		_fail("market stalls prompt read '%s'" % stalls.get_prompt())
+
 	_player.teleport(market.call(&"square_exit_world"), &"right")
 	await _frames(70)
 	var square: Node = _root.get_node("Stage/World").get_child(0)
+	# The square board wants an evening crowd, so at phase 0 it must read as shut
+	# and refuse to offer any work. This is the guard on the hours design.
+	_player.teleport(square.call(&"notice_board_world") + Vector2(0, -16), &"down")
+	await _frames(6)
+	var board: Node = _player.current_target()
+	if board == null or not (board is FieldSite):
+		_fail("probe did not find the square notice board field site")
+	else:
+		if not board.get_prompt().ends_with("(closed)"):
+			_fail("a shut notice board should say so in its prompt, read '%s'"
+				% board.get_prompt())
+		board.interact()
+		await _frames(8)
+		var shut_panel := _root.get_node_or_null("FieldSitePanel")
+		if shut_panel == null:
+			_fail("closed field site did not open its panel")
+		else:
+			var offers: Array = shut_panel.find_children("", "Button", true, false).filter(
+				func(b: Button) -> bool: return b.text == "Pin it up")
+			if not offers.is_empty():
+				_fail("a closed field site must offer no work")
+			shut_panel.close()
+			await _frames(4)
+
 	_player.teleport(square.call(&"quarter_exit_world"), &"up")
 	await _frames(70)
 	if ExplorationSystem.current_location != &"civic_temple_quarter":

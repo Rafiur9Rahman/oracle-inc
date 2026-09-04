@@ -10,6 +10,7 @@ const ROWS := 18
 const DOOR := preload("res://scenes/world/door.tscn")
 const INTER := preload("res://scenes/world/interactable.tscn")
 const INFORMANT := preload("res://scenes/npcs/informant.tscn")
+const FIELD_SITE := preload("res://scenes/world/field_site.tscn")
 
 const SHOP_DOOR_CELL := Vector2i(12, 6)
 const SQUARE_EXIT_CELL := Vector2i(29, 9)
@@ -17,6 +18,9 @@ const FROM_SHOP_CELL := Vector2i(12, 7)
 const FROM_SQUARE_CELL := Vector2i(27, 9)
 const NOTICE_BOARD_CELL := Vector2i(15, 13)
 const INFORMANT_CELL := Vector2i(19, 13)
+## The west covered stall. Solid itself; the player stands on the open row above
+## it, the same way they read the notice board.
+const MARKET_STALLS_CELL := Vector2i(4, 12)
 const EAST_EXIT_ROWS := [8, 9, 10]
 
 const AMBIENT_HOMES := [Vector2i(6, 9), Vector2i(15, 8), Vector2i(24, 10)]
@@ -80,6 +84,8 @@ func _furnish() -> void:
 	_examine(world_of(Vector2i(10, 9)), "Touch the lamp post",
 		"The lamplighter's ladder is gone. The wick has still been trimmed for the night.")
 
+	_field_site(world_of(MARKET_STALLS_CELL), &"market_stalls")
+
 	_spawn(world_of(FROM_SHOP_CELL), &"from_shop", "down")
 	_spawn(world_of(FROM_SQUARE_CELL), &"from_square", "left")
 	_spawn(world_of(FROM_SHOP_CELL), &"start", "down")
@@ -96,6 +102,15 @@ func _furnish() -> void:
 
 func shop_door_world() -> Vector2:
 	return world_of(SHOP_DOOR_CELL)
+
+func market_stalls_world() -> Vector2:
+	return world_of(MARKET_STALLS_CELL)
+
+func _field_site(pos: Vector2, id: StringName) -> void:
+	var site := FIELD_SITE.instantiate()
+	site.site_id = id
+	site.position = pos
+	add_child(site)
 
 func notice_board_world() -> Vector2:
 	return world_of(NOTICE_BOARD_CELL)

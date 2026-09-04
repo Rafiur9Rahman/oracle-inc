@@ -12,6 +12,7 @@ func run() -> Array[String]:
 	await _room_nav_routes_around_the_desk()
 	await _market_nav_routes_around_a_stall()
 	await _town_maps_connect_and_route_around_landmarks()
+	await _field_sites_are_approachable()
 	await _visible_geometry_matches_walkability()
 	await _player_body_hits_room_collision()
 	await _player_can_sit_and_stand()
@@ -122,20 +123,15 @@ func _town_maps_connect_and_route_around_landmarks() -> void:
 		var avenue_path := quarter.nav_path(quarter_from_square.position, Vector2(264, 168))
 		_check(avenue_path.size() > 2, "civic quarter should route from the square to its main avenue")
 		# M20: the permit-office field site is useless if the player cannot
-		# actually walk from the district entrance to the clerk.
+		# actually walk from the district entrance to the clerk. Placement and
+		# approachability for every site are covered by
+		# _field_sites_are_approachable below.
 		var permit_path := quarter.nav_path(quarter_from_square.position,
 			quarter.permit_office_world())
 		_check(permit_path.size() > 2,
 			"civic quarter should route from the square entrance to the permit office")
 	_check(quarter.is_walkable(quarter.permit_office_cell()),
 		"the permit-office field site must stand on a walkable cell")
-	var sites: Array = quarter.get_children().filter(func(n: Node) -> bool: return n is FieldSite)
-	_check(sites.size() == 1, "civic quarter should host exactly one field site")
-	if not sites.is_empty():
-		_check(sites[0].site_id == &"permit_office",
-			"the civic quarter's field site should be the permit office")
-		_check(StringName(FieldSiteSystem.site(sites[0].site_id).get("location", &"")) == &"civic_temple_quarter",
-			"the permit office is authored as living in the civic/temple quarter")
 	quarter.queue_free()
 	await Engine.get_main_loop().process_frame
 
@@ -303,3 +299,56 @@ func _ambient_npcs_wander_and_stay_walkable() -> void:
 	room.queue_free()
 	await Engine.get_main_loop().process_frame
 	GameState.reset()
+
+## M20: every authored field site must be standable-next-to and routable from
+## the room's entrance. Some sites sit on open floor (the permit clerk) and some
+## sit on a solid prop the player reads from beside it (a stall, a notice
+## board), so the property that actually matters is approachability, not whether
+## the site's own cell is walkable.
+func _field_sites_are_approachable() -> void:
+	var rooms := {
+		&"lantern_market": "res://scenes/locations/lantern_market.tscn",
+		&"central_square": "res://scenes/locations/central_square.tscn",
+		&"civic_temple_quarter": "res://scenes/locations/civic_temple_quarter.tscn",
+	}
+	var seen: Array[StringName] = []
+
+	for location: StringName in rooms:
+		var room := load(rooms[location]).instantiate() as Room
+		Engine.get_main_loop().root.add_child(room)
+		await Engine.get_main_loop().process_frame
+
+		var entrance := room.spawn(&"start")
+		_check(entrance != null, "%s is missing its start spawn" % location)
+		for node in room.get_children():
+			if not (node is FieldSite):
+				continue
+			var site: FieldSite = node
+			seen.append(site.site_id)
+			_check(FieldSiteSystem.exists(site.site_id),
+				"%s hosts an unknown field site '%s'" % [location, site.site_id])
+			_check(StringName(FieldSiteSystem.site(site.site_id).get("location", &"")) == location,
+				"field site '%s' is authored for another district but placed in %s"
+					% [site.site_id, location])
+
+			var cell := room.cell_of(site.position)
+			var approach := Vector2i.ZERO
+			var found := false
+			for step in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+				if room.is_walkable(cell + step):
+					approach = cell + step
+					found = true
+					break
+			_check(found, "field site '%s' has no walkable cell beside it" % site.site_id)
+			if found and entrance != null:
+				var path := room.nav_path(entrance.position, room.world_of(approach))
+				_check(path.size() > 1,
+					"field site '%s' is not routable from the %s entrance"
+						% [site.site_id, location])
+		room.queue_free()
+		await Engine.get_main_loop().process_frame
+
+	# Nothing in the catalogue may be authored without actually being placed.
+	for site_id: StringName in FieldSiteSystem.SITES:
+		_check(seen.has(site_id),
+			"field site '%s' is in the catalogue but no room places it" % site_id)

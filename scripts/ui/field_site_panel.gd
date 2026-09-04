@@ -14,6 +14,7 @@ func _ready() -> void:
 	EventBus.operation_scheduled.connect(func(_id: StringName) -> void: _rebuild())
 	EventBus.operation_resolved.connect(func(_id: StringName) -> void: _rebuild())
 	EventBus.resources_changed.connect(func(_s: Dictionary) -> void: _rebuild())
+	EventBus.phase_advanced.connect(func(_w: int, _p: int) -> void: _rebuild())
 	_lock()
 	_rebuild()
 	Fx.fade_in(%Root, 0.12)
@@ -44,16 +45,35 @@ func _rebuild() -> void:
 		return
 
 	var op := ContentDB.operation(FieldSiteSystem.operation_for(site_id))
+	var open := FieldSiteSystem.is_open(c, site_id)
 	%Title.text = str(site.get("title", "A place in the city"))
-	%Blurb.text = str(site.get("blurb", ""))
-	var saved := int(round((1.0 - FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE) * 100.0))
-	%Terms.text = "%s in person — %d coin, %d action%s. Doing it yourself leaves about %d%% less for anyone to find than sending word from the shop." % [
-		op.display, op.coin_cost, op.action_cost,
-		"" if op.action_cost == 1 else "s", saved,
-	]
+	%Blurb.text = str(site.get("blurb" if open else "shut_blurb", ""))
+
+	if open:
+		var saved := int(round((1.0 - FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE) * 100.0))
+		%Terms.text = "%s in person — %d coin, %d action%s. Doing it yourself leaves about %d%% less for anyone to find than sending word from the shop." % [
+			op.display, op.coin_cost, op.action_cost,
+			"" if op.action_cost == 1 else "s", saved,
+		]
+	else:
+		# Closed is not a dead end: name the hours, and point at the desk, which
+		# can still do this job tonight at the usual exposure.
+		%Terms.text = "%s Come back at %s — or run \"%s\" from the ledger now and accept the fuller trail." % [
+			str(site.get("hours", "")),
+			", ".join(FieldSiteSystem.open_phase_names(site_id)),
+			op.display,
+		]
 
 	for child in %List.get_children():
 		child.queue_free()
+
+	# A closed site has no rows, so collapse the fixed-height scroll area rather
+	# than leaving a blank slab of parchment under the hours text.
+	var scroll := %List.get_parent() as Control
+	if scroll != null:
+		scroll.visible = open
+	if not open:
+		return
 
 	var eligible := FieldSiteSystem.eligible_prophecies(c)
 	if eligible.is_empty():
