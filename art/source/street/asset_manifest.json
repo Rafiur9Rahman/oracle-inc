@@ -1,0 +1,154 @@
+{
+  "milestone": "M21",
+  "location": "lantern_market",
+  "status": "planned — no chunk has been built yet",
+  "technical_frame": {
+    "engine": "Godot 4.7",
+    "view": "top-down three-quarter orthographic",
+    "viewport": "320x180",
+    "grid": "16x16",
+    "runtime_filter": "nearest",
+    "room_grid": "30x18 cells (480x288 px)",
+    "walkable_cells": 184
+  },
+  "palette_family": {
+    "reference": "the eight approved shop chunks in ../shop/asset_manifest.json",
+    "roles": "indigo, crimson, walnut, brass, amber — see docs/ART_DIRECTION.md",
+    "note": "Market Street is the same city at night in the rain. It should read as colder and wider than the shop interior, with the warm notes concentrated in lantern pools rather than spread across the scene."
+  },
+  "gameplay_anchors": {
+    "source": "art/source/street/anchors.json, regenerate with: godot --headless res://tools/anchor_dump.tscn -- --location lantern_market --out res://art/source/street/anchors.json",
+    "rule": "Every cell listed here is load-bearing. Art may be repainted over it, but the anchor's cell must not move, and the cells a player stands on to use it must stay walkable. Re-run anchor_dump after any chunk and diff it: a changed anchor means the art built around it needs revisiting.",
+    "doors": [
+      {"cell": [12, 6], "to": "oracle_shop", "spawn": "from_street", "note": "the one real opening in the north facade — the painted threshold must line up exactly"},
+      {"cell": [29, 9], "to": "central_square", "spawn": "from_market", "note": "east exit; rows 8, 9 and 10 at x=29 are the open lane"}
+    ],
+    "spawns": [
+      {"cell": [12, 7], "id": "from_shop", "facing": "down"},
+      {"cell": [12, 7], "id": "start", "facing": "down"},
+      {"cell": [27, 9], "id": "from_square", "facing": "left"}
+    ],
+    "interactions": [
+      {"cell": [24, 6], "kind": "examine", "prompt": "Look through the bakery window", "note": "on the north facade; carries Mara Venn's permit story hook"},
+      {"cell": [15, 13], "kind": "examine", "prompt": "Read the market notice board", "note": "on the central block; carries the missing-archivist and permit-hearing hooks"},
+      {"cell": [10, 9], "kind": "examine", "prompt": "Touch the lamp post", "note": "the lamp post is a real navigation obstacle, not decoration"},
+      {"cell": [4, 12], "kind": "field_site", "id": "market_stalls", "operation": "gather_information", "open_phases": [0, 1], "prompt": "Ask around the stalls", "note": "on the west stall front; the player stands on row 11 to use it"},
+      {"cell": [19, 13], "kind": "npc", "id": "informant", "prompt": "Speak to the informant", "note": "the informant stands on open ground between the central block and the east stall — that pocket must stay walkable and readable"}
+    ],
+    "ambient_homes": [
+      {"cell": [6, 9]},
+      {"cell": [15, 8]},
+      {"cell": [24, 10]}
+    ],
+    "solid_regions": [
+      {"rect_cells": [0, 0, 30, 7], "role": "north shopfront facade and roofs", "exception": "cell (12,6) is the Oracle shop threshold"},
+      {"rect_cells": [1, 12, 8, 5], "role": "west covered stall"},
+      {"rect_cells": [12, 13, 6, 3], "role": "central notice-board block"},
+      {"rect_cells": [21, 12, 8, 5], "role": "east covered stall"},
+      {"cells": [[10, 9], [19, 9]], "role": "lamp posts"},
+      {"role": "boundary walls: row 17, column 0, and column 29 except rows 8-10"}
+    ],
+    "walking_lanes": [
+      "rows 7-11 are the open street between the facade and the stalls — the main east-west route and every ambient NPC's ground",
+      "row 11 is the only approach to both stall fronts",
+      "column 12 rows 6-11 is the shop-door approach"
+    ]
+  },
+  "chunk_order": "Same shape as the approved shop slice: structure first, then the props that sit on it, then one continuous ground, then a single unifying light pass. Each chunk must pass the frame, palette, alpha, layer, collision and live-capture gates in docs/ART_DIRECTION.md before the next begins.",
+  "assets": [
+    {
+      "id": "street_shopfronts_01",
+      "order": 1,
+      "role": "north shopfront facade, awnings and the Oracle shop threshold",
+      "covers_cells": [0, 0, 30, 7],
+      "target_footprint": "30x7 16px tiles",
+      "runtime_size": "480x112",
+      "room_position": "0,0",
+      "required_layers": ["rear_wall", "facade_body", "awning_foreground", "local_light"],
+      "gameplay_anchors": [[12, 6], [24, 6]],
+      "acceptance": "the player cannot enter the facade, can use the shop door at (12,6), stays visible under the awning foreground, and the bakery-window prompt still reads at (24,6)",
+      "status": "planned",
+      "note": "First because it is the most visible surface and it sets the colour and material family every later street chunk copies — the same role the cupboard played in the shop."
+    },
+    {
+      "id": "street_west_stall_01",
+      "order": 2,
+      "role": "west covered stall, counter, crates and canopy",
+      "covers_cells": [1, 12, 8, 5],
+      "target_footprint": "8x5 16px tiles",
+      "runtime_size": "128x80",
+      "room_position": "16,192",
+      "required_layers": ["ground_contact", "stall_body", "counter_front", "local_light"],
+      "gameplay_anchors": [[4, 12]],
+      "acceptance": "the market_stalls field-site prompt still reads from row 11, the stall blocks exactly its authored cells, and no foreground layer hides a character standing on row 11",
+      "status": "planned"
+    },
+    {
+      "id": "street_notice_block_01",
+      "order": 3,
+      "role": "central notice-board block and its posting wall",
+      "covers_cells": [12, 13, 6, 3],
+      "target_footprint": "6x3 16px tiles",
+      "runtime_size": "96x48",
+      "room_position": "192,208",
+      "required_layers": ["block_body", "board_face", "local_light"],
+      "gameplay_anchors": [[15, 13]],
+      "acceptance": "the notice-board prompt still reads, and the painted board face is legibly a board rather than a wall",
+      "status": "planned"
+    },
+    {
+      "id": "street_east_stall_01",
+      "order": 4,
+      "role": "east covered stall and prop cluster",
+      "covers_cells": [21, 12, 8, 5],
+      "target_footprint": "8x5 16px tiles",
+      "runtime_size": "128x80",
+      "room_position": "336,192",
+      "required_layers": ["ground_contact", "stall_body", "counter_front", "local_light"],
+      "gameplay_anchors": [],
+      "acceptance": "the informant at (19,13) stays readable beside it and the east exit lane at rows 8-10 stays visually open",
+      "status": "planned",
+      "note": "Deliberately the same layer contract as the west stall so the two read as one market without being the same image."
+    },
+    {
+      "id": "street_lamps_01",
+      "order": 5,
+      "role": "the two lamp posts as real obstacles, plus the informant's pitch",
+      "covers_cells": [[10, 9], [19, 9]],
+      "target_footprint": "1x3 16px tiles each, drawn tall",
+      "required_layers": ["post_body", "lamp_light"],
+      "gameplay_anchors": [[10, 9], [19, 13]],
+      "acceptance": "both posts read as things you walk around rather than paint, the lamp-post prompt still works at (10,9), and the informant's ground at (19,13) stays clear",
+      "status": "planned",
+      "note": "Their light is the warm anchor the final pass builds on, so they land before the ground rather than after."
+    },
+    {
+      "id": "street_ground_01",
+      "order": 6,
+      "role": "one continuous wet road and pavement under everything approved so far",
+      "covers_cells": [0, 7, 30, 10],
+      "target_footprint": "30x10 16px tiles",
+      "runtime_size": "480x160",
+      "room_position": "0,112",
+      "required_layers": ["roadbed", "rain_sheen"],
+      "gameplay_anchors": [],
+      "acceptance": "every door, exit lane and stall approach stays clear; controlled stone variation and drainage without making the walking surface noisy; the old baked ground clutter is gone and the complete town-route test passes",
+      "status": "planned",
+      "note": "Ground last among the solids, exactly as the shop's floor chunk was — it is the piece that retires the remaining baked clutter, and it can only be judged once the things standing on it are final."
+    },
+    {
+      "id": "street_finish_01",
+      "order": 7,
+      "role": "edge depth and the unified rain/lantern light pass",
+      "covers_cells": [0, 0, 30, 18],
+      "target_footprint": "30x18 16px tiles",
+      "runtime_size": "480x288",
+      "room_position": "0,0",
+      "required_layers": ["edge_shade", "ambient_light"],
+      "gameplay_anchors": [],
+      "acceptance": "characters and prompts stay readable, cool rain spill and warm lantern pools are unified, the existing TownAtmosphere rain and lamp glows still read correctly on top, reduced motion is checked, and no gameplay state is touched",
+      "status": "planned",
+      "note": "Must coexist with the M17 TownAtmosphere component, which already draws animated rain and two lamp glows over this room. Check both together before approving; the shop had no equivalent, so this is the one chunk without a direct precedent."
+    }
+  ]
+}

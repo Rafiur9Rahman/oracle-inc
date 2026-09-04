@@ -1147,3 +1147,103 @@ Verification
   did not alter resolution.
 - The world smoke route passed.
 - git diff --check reported no whitespace errors.
+
+
+Whole-room reachability, and the Market Street chunk plan (M20e)
+================================================================
+Date: 4 September 2026
+
+Why this came first
+-------------------
+The M20c temple bug — 30 cells of garden walled off, an examine nobody could
+ever read — was found by accident, because a new test happened to cross that
+part of the map. That is not a system for catching the problem; it is luck. The
+same shape of bug is exactly what an art pass creates, because repainting a room
+invites moving a wall by one cell. So before planning any Market Street art, the
+guarantee got made general.
+
+The anchor dump tool
+--------------------
+Added tools/anchor_dump.gd + .tscn. It instantiates a location and writes its
+gameplay anchors to JSON: room grid, doors with their targets and spawns, named
+spawns, examinables, field sites, town rites, the informant, ambient homes, the
+walkable-cell count, and every solid cell collapsed into horizontal runs per row
+("row 12 is solid from x=1 to x=8" is a wall an artist can paint).
+
+  godot --headless res://tools/anchor_dump.tscn -- --location lantern_market \
+      --out res://art/source/street/anchors.json
+
+This is the "record every doorway, interaction, NPC route and solid boundary
+before art is replaced" step, done from the live map instead of from memory.
+Re-run it after any chunk and diff the result: a moved anchor means the art
+built around it needs revisiting.
+
+Whole-room reachability is now a test
+-------------------------------------
+Added _every_room_is_fully_reachable to test_navigation. For all five locations
+it floods the walkable grid from the room's entrance and asserts two properties:
+
+  1. No walkable island. Every walkable cell must be reachable from the
+     entrance, so a room can never quietly grow a pocket nobody can enter.
+  2. No stranded anchor. Every door, examinable, field site, rite, informant,
+     ambient home and spawn marker must be standable-on or standable-beside,
+     and that cell must be reachable.
+
+It immediately found a second bug of the same class, shipped long before M20:
+
+- Central Square's "Study the merchant guild doors" examine sat at cell (27, 5),
+  buried inside the guild block with all four neighbours solid. It could never
+  have been read in game. Moved to (27, 9), the guild's south face, where the
+  player stands on row 10 to use it.
+
+It also flagged back_room, correctly but unhelpfully: that room builds collision
+from its LAYOUT but never called build_nav, because no NPC paths there, so
+is_walkable was false for every cell and the whole room read as unreachable.
+back_room now builds a nav grid from the same LAYOUT its collision comes from.
+Nothing paths through it at runtime — this is purely so the safety net covers
+the room instead of skipping it.
+
+Market Street chunk plan
+------------------------
+Added art/source/street/anchors.json (generated) and
+art/source/street/asset_manifest.json (authored). The manifest records, for the
+30x18 / 184-walkable-cell room:
+
+- every gameplay anchor with its cell and why it matters — both doors, all three
+  spawns, the bakery window, the notice board, the lamp post, the market_stalls
+  field site and the informant's pitch;
+- the solid regions by role — north facade, three prop blocks, two lamp posts,
+  boundary walls — and the walking lanes that must stay clear, including that
+  row 11 is the only approach to either stall front;
+- a seven-chunk order following the shape the shop slice proved: structure
+  first (facade, then the three prop blocks, then the lamps), then one
+  continuous ground, then a single unifying light pass. Each chunk carries its
+  covered cells, target footprint, runtime size, room position, required layers,
+  the gameplay anchors it must not break, and its acceptance criterion.
+
+Two things the shop pass did not have to deal with are called out in the plan:
+the facade contains the only real opening in it (the Oracle shop threshold at
+cell (12,6)) and must line up exactly, and the final light chunk has to coexist
+with the M17 TownAtmosphere component already drawing animated rain and two lamp
+glows over this room — so that chunk has no direct precedent and both must be
+reviewed together.
+
+A cross-check confirms the manifest's recorded anchors are exactly the anchors
+the live map contains, with no drift in either direction.
+
+Verification
+------------
+- All 20 automated suites passed, including the new reachability pass over all
+  five rooms.
+- The world smoke route passed.
+- Both street JSON files parse, and the manifest's anchor set matches the
+  generated dump exactly.
+- git diff --check reported no whitespace errors.
+
+Note on a false start
+---------------------
+The reachability test initially failed to load at all rather than failing its
+assertions: `for step in [Vector2i.RIGHT, ...]` leaves `step` untyped, so a
+following `var n := c + step` cannot infer a type and the whole file is a parse
+error. A parse error in a suite reads as a hang in the runner, not as a failure.
+Typing the step array fixed it. Worth remembering when a suite stops responding.

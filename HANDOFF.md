@@ -78,6 +78,11 @@ Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master`
   could never be read and an ambient NPC was spawning into a sealed pocket. The
   temple's garden footbridge is now a canal crossing.
 
+> **Gotcha 2:** a GDScript *parse* error in a suite reads as a hang in the
+> runner, not as a failure. If `run_all` stops responding, suspect a parse error
+> first. `for step in [Vector2i.RIGHT, ...]` leaves `step` untyped, so a
+> following `var n := c + step` will not compile — type the array.
+
 **Test status:** 20 headless suites green (`res://tests/run_all.tscn`) +
 `res://tools/world_smoke.tscn` green. M18 adds visual-solid regression points,
 real `CharacterBody2D` collision, player sit/stand, occupancy and seated movement
@@ -184,6 +189,7 @@ GODOT=~/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_consol
 "$GODOT" --headless res://tests/run_all.tscn        # 18 suites, exit 0 = pass
 "$GODOT" --headless res://tools/world_smoke.tscn    # movement / doors / clients / informant
 "$GODOT" --headless res://tools/balance_sweep.tscn -- --seeds 200   # town balance dominance check
+"$GODOT" --headless res://tools/anchor_dump.tscn -- --location lantern_market   # gameplay anchors -> JSON
 "$GODOT" res://tools/shot.tscn                      # windowed shop+market screenshots -> user://
 ```
 

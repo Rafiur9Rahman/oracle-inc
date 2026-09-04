@@ -22,6 +22,11 @@ const BASIN_RECT := Rect2i(14, 9, 6, 4)
 ## field site's blurb when it stopped being flavour text and became the
 ## spread_rumour site.
 const NOTICE_BOARD_CELL := Vector2i(28, 19)
+## The guild's south face. This examine used to sit at (27, 5), buried inside
+## the guild block with no walkable cell beside it — the player could never
+## reach it. Same class of bug as the walled-off temple garden (M20c); found by
+## the whole-room reachability sweep added in the same pass.
+const GUILD_DOORS_CELL := Vector2i(27, 9)
 ## The basin rim, where a voice carries. The proclamation rite stands here; the
 ## basin's own examine line moved into the rite's blurb.
 const BASIN_RITE_CELL := Vector2i(17, 13)
@@ -85,7 +90,7 @@ func _furnish() -> void:
 
 	_town_rite(world_of(BASIN_RITE_CELL), &"square_proclamation")
 	_field_site(world_of(NOTICE_BOARD_CELL), &"square_notice_board")
-	_examine(world_of(Vector2i(27, 5)), "Study the merchant guild doors",
+	_examine(world_of(GUILD_DOORS_CELL), "Study the merchant guild doors",
 		"The guild seal is polished daily. Someone has recently scratched a small eye beneath it.")
 
 	_spawn(world_of(FROM_MARKET_CELL), &"from_market", "right")

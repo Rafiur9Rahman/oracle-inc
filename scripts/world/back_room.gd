@@ -49,3 +49,11 @@ func _ready() -> void:
 	s.facing = "right"
 	s.position = Vector2(160, 104)
 	$Spawns.add_child(s)
+
+	# No NPC paths in here, so this room went without a nav grid until M20d.
+	# It now builds one from the same LAYOUT the collision comes from, so the
+	# whole-room reachability check in test_navigation covers this room too
+	# instead of skipping it. Nothing at runtime paths through it; this is a
+	# safety net, not a behaviour change.
+	build_nav(LAYOUT[0].length(), LAYOUT.size(), func(x: int, y: int) -> bool:
+		return LAYOUT[y][x] == "#")

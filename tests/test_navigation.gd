@@ -13,6 +13,7 @@ func run() -> Array[String]:
 	await _market_nav_routes_around_a_stall()
 	await _town_maps_connect_and_route_around_landmarks()
 	await _field_sites_are_approachable()
+	await _every_room_is_fully_reachable()
 	await _visible_geometry_matches_walkability()
 	await _player_body_hits_room_collision()
 	await _player_can_sit_and_stand()
@@ -369,3 +370,119 @@ func _field_sites_are_approachable() -> void:
 	for rite_id: StringName in TownRiteSystem.RITES:
 		_check(seen.has(rite_id),
 			"town rite '%s' is in the catalogue but no room places it" % rite_id)
+
+## Whole-room reachability. Two bugs of this exact shape shipped before it
+## existed: M18's canal correction walled off all 30 cells of the temple garden,
+## and the Central Square guild-doors examine sat inside a solid block with no
+## walkable cell beside it. Both were invisible because nothing asserted that
+## the player can actually get to the things the room contains.
+##
+## Two properties, checked for every location:
+##   1. no walkable island — every walkable cell is reachable from the entrance,
+##      so a room can never quietly grow a pocket nobody can enter;
+##   2. no stranded anchor — every door, examinable, field site, rite, informant
+##      and ambient home is either standable-on or standable-beside, and that
+##      cell is reachable.
+func _every_room_is_fully_reachable() -> void:
+	var locations := {
+		&"oracle_shop": "res://scenes/locations/oracle_shop.tscn",
+		&"back_room": "res://scenes/locations/back_room.tscn",
+		&"lantern_market": "res://scenes/locations/lantern_market.tscn",
+		&"central_square": "res://scenes/locations/central_square.tscn",
+		&"civic_temple_quarter": "res://scenes/locations/civic_temple_quarter.tscn",
+	}
+	for location: StringName in locations:
+		var room := load(locations[location]).instantiate() as Room
+		Engine.get_main_loop().root.add_child(room)
+		await Engine.get_main_loop().process_frame
+
+		var cols := int(room.bounds.size.x / 16.0)
+		var rows := int(room.bounds.size.y / 16.0)
+		var entrance := _any_spawn(room)
+		if entrance == null:
+			_check(false, "%s has no spawn to enter from" % location)
+			room.queue_free()
+			continue
+
+		var reached := _flood(room, cols, rows, room.cell_of(entrance.position))
+		var walkable := 0
+		for y in rows:
+			for x in cols:
+				if room.is_walkable(Vector2i(x, y)):
+					walkable += 1
+		_check(reached.size() == walkable,
+			"%s has %d walkable cells but only %d are reachable from its entrance — a walled-off pocket"
+				% [location, walkable, reached.size()])
+
+		for node in room.get_children():
+			var label := _anchor_label(node)
+			if label.is_empty():
+				continue
+			_check(_approachable(room, reached, room.cell_of(node.position)),
+				"%s: '%s' cannot be reached by the player" % [location, label])
+		for group in ["Spawns", "AmbientSpawns"]:
+			var root := room.get_node_or_null(group)
+			if root == null:
+				continue
+			for m in root.get_children():
+				_check(_approachable(room, reached, room.cell_of(m.position)),
+					"%s: %s marker '%s' sits somewhere unreachable" % [location, group, m.name])
+
+		room.queue_free()
+		await Engine.get_main_loop().process_frame
+
+func _any_spawn(room: Room) -> Node2D:
+	var root := room.get_node_or_null("Spawns")
+	if root == null or root.get_child_count() == 0:
+		return null
+	var named := room.spawn(&"start")
+	return named if named != null else root.get_child(0) as Node2D
+
+func _anchor_label(node: Node) -> String:
+	if node is Door:
+		return "door to %s" % (node as Door).target_location
+	if node is FieldSite:
+		return "field site %s" % (node as FieldSite).site_id
+	if node is TownRite:
+		return "town rite %s" % (node as TownRite).rite_id
+	if node is Informant:
+		return "the informant"
+	if node is Interactable:
+		return (node as Interactable).prompt
+	return ""
+
+func _flood(room: Room, cols: int, rows: int, from_cell: Vector2i) -> Dictionary:
+	var seen := {}
+	if not room.is_walkable(from_cell):
+		from_cell = _nearest_walkable(room, from_cell)
+		if from_cell == Vector2i(-1, -1):
+			return seen
+	seen[from_cell] = true
+	var queue: Array[Vector2i] = [from_cell]
+	var steps: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		for step: Vector2i in steps:
+			var n := c + step
+			if n.x < 0 or n.y < 0 or n.x >= cols or n.y >= rows:
+				continue
+			if seen.has(n) or not room.is_walkable(n):
+				continue
+			seen[n] = true
+			queue.append(n)
+	return seen
+
+func _nearest_walkable(room: Room, c: Vector2i) -> Vector2i:
+	for step in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+		if room.is_walkable(c + step):
+			return c + step
+	return Vector2i(-1, -1)
+
+## An anchor is fine if the player can stand on it, or on any cell beside it.
+func _approachable(room: Room, reached: Dictionary, cell: Vector2i) -> bool:
+	if reached.has(cell):
+		return true
+	for step in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+		if reached.has(cell + step):
+			return true
+	return false

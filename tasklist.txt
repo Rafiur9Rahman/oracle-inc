@@ -44,22 +44,20 @@ Complete when: a full playthrough is recorded, both routes are worth using in
 different situations, and the numbers are written down in the change log.
 
 
-2. Plan the Market Street production chunks
---------------------------------------------
-- Review the live map at character scale against the concept art.
-- Divide the street into sections that can be rebuilt and approved one at a
-  time: storefronts, market stalls, street ground, exits and final lighting.
-- Record every doorway, interaction, NPC route, field site and solid boundary
-  before art is replaced — every town gameplay anchor now exists (three field
-  sites, two rites, the informant), which is the point of doing this after them.
-
-Complete when: the chunk order and gameplay anchors are added to the art
-manifest and the change log.
-
-
-3. Rebuild Market Street, chunk by chunk
+2. Rebuild Market Street, chunk by chunk   <-- NEXT, and it needs real art
 -----------------------------------------
-- Storefront and awning near the Oracle shop exit first.
+- The plan is done: art/source/street/asset_manifest.json holds the seven-chunk
+  order, each chunk's covered cells, footprint, room position, required layers,
+  the gameplay anchors it must not break, and its acceptance criterion.
+  art/source/street/anchors.json is the generated record of the live map;
+  re-generate and diff it after every chunk (tools/anchor_dump.tscn).
+- BLOCKED ON ART. Each chunk needs real generated source images normalized
+  through a tools/art/normalize_street_*.py script, the way all eight shop
+  chunks were. Placeholder blobs are not usable here: the current whole-room
+  concept background looks better than a greybox would, so dropping blobs in
+  would make the game visibly worse, not better. This needs an image-generation
+  pass, not more code.
+- Chunk 1 (street_shopfronts_01) is the one to start with.
 - Then stalls and prop clusters, keeping clear walking lanes for the player and
   ambient NPCs, with front-edge layers only where characters genuinely pass
   behind something.
@@ -75,7 +73,7 @@ Complete when: each chunk passes the frame, palette, alpha, layer, collision and
 live-capture gates in docs/ART_DIRECTION.md and is marked approved_runtime_v1.
 
 
-4. Replace remaining placeholder character presentation
+3. Replace remaining placeholder character presentation
 --------------------------------------------------------
 - Proper seated front and side poses for the Oracle and clients (M18's seated
   treatment is an idle frame behind a chair mask — coherent, but provisional).

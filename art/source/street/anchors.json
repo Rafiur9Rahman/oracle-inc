@@ -1,0 +1,343 @@
+{
+  "ambient_homes": [
+    {
+      "cell": [
+        6,
+        9
+      ],
+      "id": "ambient_0",
+      "world": [
+        104.0,
+        152.0
+      ]
+    },
+    {
+      "cell": [
+        15,
+        8
+      ],
+      "id": "ambient_1",
+      "world": [
+        248.0,
+        136.0
+      ]
+    },
+    {
+      "cell": [
+        24,
+        10
+      ],
+      "id": "ambient_2",
+      "world": [
+        392.0,
+        168.0
+      ]
+    }
+  ],
+  "bounds_px": {
+    "h": 288.0,
+    "w": 480.0,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "doors": [
+    {
+      "cell": [
+        12,
+        6
+      ],
+      "enter_facing": "up",
+      "target": "oracle_shop",
+      "target_spawn": "from_street",
+      "world": [
+        200.0,
+        104.0
+      ]
+    },
+    {
+      "cell": [
+        29,
+        9
+      ],
+      "enter_facing": "right",
+      "target": "central_square",
+      "target_spawn": "from_market",
+      "world": [
+        472.0,
+        152.0
+      ]
+    }
+  ],
+  "examinables": [
+    {
+      "cell": [
+        24,
+        6
+      ],
+      "prompt": "Look through the bakery window",
+      "world": [
+        384.0,
+        104.0
+      ]
+    },
+    {
+      "cell": [
+        15,
+        13
+      ],
+      "prompt": "Read the market notice board",
+      "world": [
+        248.0,
+        216.0
+      ]
+    },
+    {
+      "cell": [
+        10,
+        9
+      ],
+      "prompt": "Touch the lamp post",
+      "world": [
+        168.0,
+        152.0
+      ]
+    }
+  ],
+  "field_sites": [
+    {
+      "cell": [
+        4,
+        12
+      ],
+      "open_phases": [
+        0,
+        1
+      ],
+      "operation": "gather_information",
+      "prompt": "Ask around the stalls",
+      "site_id": "market_stalls",
+      "world": [
+        72.0,
+        200.0
+      ]
+    }
+  ],
+  "generated_by": "tools/anchor_dump.tscn",
+  "grid": {
+    "cols": 30,
+    "rows": 18
+  },
+  "location": "lantern_market",
+  "npcs": [
+    {
+      "cell": [
+        19,
+        13
+      ],
+      "kind": "informant",
+      "prompt": "Speak to the informant",
+      "world": [
+        312.0,
+        216.0
+      ]
+    }
+  ],
+  "solid_runs": [
+    {
+      "from_x": 0,
+      "row": 0,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 1,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 2,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 3,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 4,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 5,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 6,
+      "to_x": 11
+    },
+    {
+      "from_x": 13,
+      "row": 6,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 7,
+      "to_x": 0
+    },
+    {
+      "from_x": 29,
+      "row": 7,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 8,
+      "to_x": 0
+    },
+    {
+      "from_x": 0,
+      "row": 9,
+      "to_x": 0
+    },
+    {
+      "from_x": 10,
+      "row": 9,
+      "to_x": 10
+    },
+    {
+      "from_x": 19,
+      "row": 9,
+      "to_x": 19
+    },
+    {
+      "from_x": 0,
+      "row": 10,
+      "to_x": 0
+    },
+    {
+      "from_x": 0,
+      "row": 11,
+      "to_x": 0
+    },
+    {
+      "from_x": 29,
+      "row": 11,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 12,
+      "to_x": 8
+    },
+    {
+      "from_x": 21,
+      "row": 12,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 13,
+      "to_x": 8
+    },
+    {
+      "from_x": 12,
+      "row": 13,
+      "to_x": 17
+    },
+    {
+      "from_x": 21,
+      "row": 13,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 14,
+      "to_x": 8
+    },
+    {
+      "from_x": 12,
+      "row": 14,
+      "to_x": 17
+    },
+    {
+      "from_x": 21,
+      "row": 14,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 15,
+      "to_x": 8
+    },
+    {
+      "from_x": 12,
+      "row": 15,
+      "to_x": 17
+    },
+    {
+      "from_x": 21,
+      "row": 15,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 16,
+      "to_x": 8
+    },
+    {
+      "from_x": 21,
+      "row": 16,
+      "to_x": 29
+    },
+    {
+      "from_x": 0,
+      "row": 17,
+      "to_x": 29
+    }
+  ],
+  "spawns": [
+    {
+      "cell": [
+        12,
+        7
+      ],
+      "facing": "down",
+      "id": "from_shop",
+      "world": [
+        200.0,
+        120.0
+      ]
+    },
+    {
+      "cell": [
+        27,
+        9
+      ],
+      "facing": "left",
+      "id": "from_square",
+      "world": [
+        440.0,
+        152.0
+      ]
+    },
+    {
+      "cell": [
+        12,
+        7
+      ],
+      "facing": "down",
+      "id": "start",
+      "world": [
+        200.0,
+        120.0
+      ]
+    }
+  ],
+  "tile": 16,
+  "town_rites": [],
+  "walkable_cells": 184
+}
