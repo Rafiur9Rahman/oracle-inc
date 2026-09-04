@@ -5,6 +5,8 @@ extends CharacterBody2D
 ## (layer 16, mask 1) so it can never permanently block the player.
 
 const SPEED := 58.0
+const STANDING_SPRITE_POSITION := Vector2(0, -15)
+const SEATED_SPRITE_POSITION := Vector2(0, -11)
 
 ## Per-client walk sheets (3-col x 4-row: down, left, right, up).
 const SHEETS := {
@@ -42,10 +44,10 @@ func setup(room: Room, cid: StringName, start_state: int = St.ENTERING, seat: Ve
 	elif cd != null:
 		# no bespoke art yet: tint the default sheet so clients stay distinct
 		_sprite.self_modulate = Color.from_hsv(float(absi(hash(cd.display_name)) % 360) / 360.0, 0.35, 1.0)
-	if start_state >= St.WAITING and _seat.x >= 0:
+	if start_state in [St.WAITING, St.TO_DESK] and _seat.x >= 0:
 		global_position = _room.world_of(_seat)
 		_room.claim_seat(_seat)
-	elif start_state == St.CONSULTING:
+	elif start_state in [St.CONSULTING, St.REACTING, St.LEAVING]:
 		global_position = _room.desk_world()
 	else:
 		global_position = _room.entrance_world() + Vector2(0, 12)
@@ -95,18 +97,25 @@ func _enter(s: int) -> void:
 			_go(_room.world_of(_seat) if _seat.x >= 0 else _room.entrance_world())
 		St.WAITING:
 			_path = PackedVector2Array()
-			_face_dir(Vector2.DOWN)
+			velocity = Vector2.ZERO
+			_set_seated_pose(true)
+			_face_name(_room.seat_facing(_seat))
 		St.TO_DESK:
 			_room.release_seat(_seat)
+			_set_seated_pose(false)
 			_go(_room.desk_world())
 		St.CONSULTING:
 			_path = PackedVector2Array()
-			_face_dir(Vector2.UP)
+			velocity = Vector2.ZERO
+			_set_seated_pose(true)
+			_face_name(&"up")
 			EventBus.build_prophecy_requested.emit(client_id)
 		St.REACTING:
 			_path = PackedVector2Array()
+			velocity = Vector2.ZERO
 		St.LEAVING:
 			_room.release_seat(_seat)
+			_set_seated_pose(false)
 			_go(_room.exit_world())
 		St.DONE:
 			EventBus.client_departed.emit(client_id)
@@ -192,12 +201,17 @@ func _update_temp_solid() -> void:
 		_room.set_temp_solid(_cell, true)
 
 func _face_dir(v: Vector2) -> void:
-	var row := 0
 	if absf(v.x) > absf(v.y):
-		row = 2 if v.x > 0.0 else 1
+		_face_name(&"right" if v.x > 0.0 else &"left")
 	else:
-		row = 0 if v.y >= 0.0 else 3
-	_sprite.set_meta(&"row", row)
+		_face_name(&"down" if v.y >= 0.0 else &"up")
+
+func _face_name(direction: StringName) -> void:
+	var rows := {&"down": 0, &"left": 1, &"right": 2, &"up": 3}
+	_sprite.set_meta(&"row", int(rows.get(direction, 0)))
+
+func _set_seated_pose(seated: bool) -> void:
+	_sprite.position = SEATED_SPRITE_POSITION if seated else STANDING_SPRITE_POSITION
 
 func _animate(_delta: float) -> void:
 	var row: int = _sprite.get_meta(&"row", 0)

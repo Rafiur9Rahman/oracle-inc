@@ -14,7 +14,7 @@ Top-down GBA-style pixel exploration (the player walks the shop and city;
 clients physically arrive and queue) running on top of a complete deterministic
 simulation backend.
 
-Milestones M0–M14 complete:
+Milestones M0–M18 complete:
 
 - **M0–M10** — the full simulation: content DB, deterministic prophecy scoring
   and resolution, time/resources, appointments, prophecy builder, operations +
@@ -27,6 +27,14 @@ Milestones M0–M14 complete:
   reacts to her sealed prophecy, and leaves).
 - **M14** — the Lantern Market: a second walkable tiled location outside the
   shop, same navigation standard, reached through the front door and back.
+- **M15** — ambient market NPCs and a street informant who sells prophecy
+  dossiers.
+- **M16** — the approved shop and town concepts integrated as static prototype
+  backgrounds, with connected Market Street, Central Square, and Civic/Temple
+  Quarter rooms using hand-tuned collision and navigation grids.
+- **M17** — animated town atmosphere, readable exits and location cards.
+- **M18** — art-aligned world collision, a correctly positioned shop/back-room
+  door, and usable waiting chairs for the player and seated clients.
 
 ## Layout
 
@@ -63,6 +71,9 @@ godot --headless res://tools/world_smoke.tscn
 
 ## Notes on assets
 
-All art in `art/` is placeholder. Character sheets are mechanically downscaled
-from AI concept walkcycles (see `tools/make_char_sheets.py`); the shop tileset
-is greybox. No final art has been produced yet.
+All art in `art/` remains prototype-grade. Character sheets are mechanically
+downscaled from AI concept walkcycles (see `tools/make_char_sheets.py`). The
+integrated `art/maps/*.png` images are static concept backgrounds with separate
+invisible collision/nav; they are a visual prototype, not a substitute for the
+final layered 16×16 tileset pass. M19 will rebuild the Oracle shop as the first
+production-layered visual target before the same pipeline is applied town-wide.

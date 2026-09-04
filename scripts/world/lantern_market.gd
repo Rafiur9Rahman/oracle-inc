@@ -1,134 +1,126 @@
 extends Room
-## The Lantern Market — the walkable street outside the oracle shop. Placeholder
-## greybox built to the same standard as the shop: tiles + wall collision from a
-## generated layout, AStarGrid2D nav, named spawns. No NPCs yet (M15).
+## Market Street outside the Oracle shop. The approved concept is displayed as
+## a static prototype background; this script owns the invisible 16 px nav and
+## collision grid, transitions, interactables, ambient homes, and informant.
 
 const T := 16
-const COLS := 26
-const ROWS := 16
+const COLS := 30
+const ROWS := 18
 
 const DOOR := preload("res://scenes/world/door.tscn")
 const INTER := preload("res://scenes/world/interactable.tscn")
 const INFORMANT := preload("res://scenes/npcs/informant.tscn")
 
-const A_COBBLE := Vector2i(0, 0)
-const A_COBBLE_ALT := Vector2i(1, 0)
-const A_WALL := Vector2i(2, 0)
-const A_CAP := Vector2i(3, 0)
-const A_STALL := Vector2i(1, 1)
-const A_CRATE := Vector2i(2, 1)
-const A_BARREL := Vector2i(3, 1)
-const A_LAMP := Vector2i(0, 2)
-const A_PLANTER := Vector2i(1, 2)
-const A_DOOR := Vector2i(2, 2)
+const SHOP_DOOR_CELL := Vector2i(12, 6)
+const SQUARE_EXIT_CELL := Vector2i(29, 9)
+const FROM_SHOP_CELL := Vector2i(12, 7)
+const FROM_SQUARE_CELL := Vector2i(27, 9)
+const NOTICE_BOARD_CELL := Vector2i(15, 13)
+const INFORMANT_CELL := Vector2i(19, 13)
+const EAST_EXIT_ROWS := [8, 9, 10]
 
-## Cell -> atlas coord for every solid tile. Absence = walkable cobbles.
+const AMBIENT_HOMES := [Vector2i(6, 9), Vector2i(15, 8), Vector2i(24, 10)]
+
+## Cell -> true for every cell excluded from navigation and given collision.
 var _solid: Dictionary = {}
-
-## The 4-wide gap in the bottom wall that leads back to the shop.
-const GAP := [11, 12, 13, 14]
-
-## Home cells for the ambient street NPCs (MarketNpcSystem). Each must be open
-## cobbles — see _lay_out() for what is solid.
-const AMBIENT_HOMES := [Vector2i(8, 10), Vector2i(16, 7), Vector2i(20, 11)]
-
-## Where the street informant loiters (M15b). Open cobbles against the east edge,
-## reachable straight up column 23 from the open street.
-const INFORMANT_CELL := Vector2i(23, 11)
 
 func _ready() -> void:
 	_lay_out()
-	_paint()
+	_build_collision()
 	_furnish()
 	build_nav(COLS, ROWS, func(x: int, y: int) -> bool:
 		return _solid.has(Vector2i(x, y)))
 
 func _lay_out() -> void:
-	# buildings along the top, a frame down both sides
+	# Roofs and shop facades across the north edge. Row 6 used to be left open,
+	# allowing the player to walk into the painted storefronts. Only the Oracle
+	# shop threshold is a real opening in this slice.
+	_fill_rect(Rect2i(0, 0, COLS, 7))
+	_solid.erase(SHOP_DOOR_CELL)
+	# Boundary walls, leaving a three-cell route east to the central square.
 	for x in COLS:
-		_solid[Vector2i(x, 0)] = A_WALL
-		_solid[Vector2i(x, 1)] = A_CAP
+		_solid[Vector2i(x, ROWS - 1)] = true
 	for y in ROWS:
-		_solid[Vector2i(0, y)] = A_WALL
-		_solid[Vector2i(COLS - 1, y)] = A_WALL
-	# bottom wall, minus the shop gap
-	for x in COLS:
-		if x not in GAP:
-			_solid[Vector2i(x, ROWS - 2)] = A_CAP
-			_solid[Vector2i(x, ROWS - 1)] = A_WALL
-	# three market stalls along the top walkway
-	for sx in [3, 11, 19]:
-		for i in 4:
-			_solid[Vector2i(sx + i, 3)] = A_STALL
-		_solid[Vector2i(sx, 4)] = A_CRATE
-		_solid[Vector2i(sx + 3, 4)] = A_BARREL
-	# lamp posts and planters dotting the open street
-	for c in [Vector2i(6, 12), Vector2i(19, 12), Vector2i(12, 7)]:
-		_solid[c] = A_LAMP
-	for c in [Vector2i(3, 9), Vector2i(22, 9), Vector2i(16, 10)]:
-		_solid[c] = A_PLANTER
+		_solid[Vector2i(0, y)] = true
+		if y not in EAST_EXIT_ROWS:
+			_solid[Vector2i(COLS - 1, y)] = true
 
-func _paint() -> void:
-	var tiles: TileMapLayer = $Tiles
+	# The two covered stalls and central notice board visible in the concept.
+	_fill_rect(Rect2i(1, 12, 8, 5))
+	_fill_rect(Rect2i(12, 13, 6, 3))
+	_fill_rect(Rect2i(21, 12, 8, 5))
+
+	# Lamp posts are real navigation obstacles rather than painted decoration.
+	for cell in [Vector2i(10, 9), Vector2i(19, 9)]:
+		_solid[cell] = true
+
+func _fill_rect(rect: Rect2i) -> void:
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			_solid[Vector2i(x, y)] = true
+
+func _build_collision() -> void:
 	var walls: StaticBody2D = $Walls
-	for y in ROWS:
-		for x in COLS:
-			var cell := Vector2i(x, y)
-			var atlas: Vector2i = A_COBBLE if (x + y) % 2 == 0 else A_COBBLE_ALT
-			if _solid.has(cell):
-				atlas = _solid[cell]
-			tiles.set_cell(cell, 0, atlas)
-			if _solid.has(cell):
-				var cs := CollisionShape2D.new()
-				var shape := RectangleShape2D.new()
-				shape.size = Vector2(T, T)
-				cs.shape = shape
-				cs.position = Vector2(x * T + T * 0.5, y * T + T * 0.5)
-				walls.add_child(cs)
-	# hint the shop entrance in the gap
-	for x in [12, 13]:
-		tiles.set_cell(Vector2i(x, ROWS - 2), 0, A_DOOR)
+	for cell: Vector2i in _solid:
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(T, T)
+		var collision := CollisionShape2D.new()
+		collision.shape = shape
+		collision.position = world_of(cell)
+		walls.add_child(collision)
 
 func _furnish() -> void:
-	var gap_x := 12.5 * T  # centre of the shop gap
+	_door(world_of(SHOP_DOOR_CELL), &"oracle_shop", &"from_street", &"up")
+	_door(world_of(SQUARE_EXIT_CELL), &"central_square", &"from_market", &"right")
 
-	var back := DOOR.instantiate()
-	back.target_location = &"oracle_shop"
-	back.target_spawn = &"from_street"
-	back.enter_facing = &"up"
-	back.position = Vector2(gap_x, (ROWS - 2) * T + T * 0.5)
-	add_child(back)
+	_examine(Vector2(384, 104), "Look through the bakery window",
+		"Mara Venn's bakery. Fresh loaves cool behind the glass, but the permit notice still hangs beside the door.")
+	_examine(world_of(NOTICE_BOARD_CELL), "Read the market notice board",
+		"LANTERN MARKET\n\nPermit hearings resume Thursday.\n\nThe civic quarter archive closes at dusk.\n\nA reward is posted for word of the missing archivist.")
+	_examine(world_of(Vector2i(10, 9)), "Touch the lamp post",
+		"The lamplighter's ladder is gone. The wick has still been trimmed for the night.")
 
-	_examine(Vector2(5 * T, 4 * T + 6), "Look over the produce stall",
-		"Mara Venn's bread stall. Loaves out, no baker in sight — she keeps strange hours since the permit trouble.")
-	_examine(Vector2(13 * T, 4 * T + 6), "Read the market notice board",
-		"LANTERN MARKET\n\nPermit hearings resume Thursday.\n\nThe harbour road is closed for repairs.\n\nA reward is posted for word of the missing archivist.")
-	_examine(Vector2(12 * T + T * 0.5, 8 * T), "Touch the lamp post",
-		"The lamplighter's ladder leans against it, unattended. The wick is already trimmed for the night.")
-
-	_spawn(Vector2(gap_x, (ROWS - 4) * T + T * 0.5), &"from_shop", "up")
-	_spawn(Vector2(12 * T, 9 * T), &"start", "down")
+	_spawn(world_of(FROM_SHOP_CELL), &"from_shop", "down")
+	_spawn(world_of(FROM_SQUARE_CELL), &"from_square", "left")
+	_spawn(world_of(FROM_SHOP_CELL), &"start", "down")
 
 	for i in AMBIENT_HOMES.size():
-		var m := Marker2D.new()
-		m.name = "ambient_%d" % i
-		m.position = Vector2(AMBIENT_HOMES[i]) * T + Vector2(T, T) * 0.5
-		$AmbientSpawns.add_child(m)
+		var marker := Marker2D.new()
+		marker.name = "ambient_%d" % i
+		marker.position = world_of(AMBIENT_HOMES[i])
+		$AmbientSpawns.add_child(marker)
 
 	var informant := INFORMANT.instantiate()
-	informant.position = Vector2(INFORMANT_CELL) * T + Vector2(T, T) * 0.5
+	informant.position = world_of(INFORMANT_CELL)
 	add_child(informant)
 
-func _examine(pos: Vector2, label: String, body: String) -> void:
-	var i := INTER.instantiate()
-	i.prompt = label
-	i.lines = body
-	i.position = pos
-	add_child(i)
+func shop_door_world() -> Vector2:
+	return world_of(SHOP_DOOR_CELL)
 
-func _spawn(pos: Vector2, id: StringName, face: String) -> void:
-	var s := SpawnPoint.new()
-	s.name = String(id)
-	s.facing = face
-	s.position = pos
-	$Spawns.add_child(s)
+func notice_board_world() -> Vector2:
+	return world_of(NOTICE_BOARD_CELL)
+
+func square_exit_world() -> Vector2:
+	return world_of(SQUARE_EXIT_CELL)
+
+func _door(pos: Vector2, target: StringName, target_spawn: StringName, facing: StringName) -> void:
+	var door := DOOR.instantiate()
+	door.target_location = target
+	door.target_spawn = target_spawn
+	door.enter_facing = facing
+	door.position = pos
+	add_child(door)
+
+func _examine(pos: Vector2, label: String, body: String) -> void:
+	var item := INTER.instantiate()
+	item.prompt = label
+	item.lines = body
+	item.position = pos
+	add_child(item)
+
+func _spawn(pos: Vector2, id: StringName, facing: String) -> void:
+	var marker := SpawnPoint.new()
+	marker.name = String(id)
+	marker.facing = facing
+	marker.position = pos
+	$Spawns.add_child(marker)

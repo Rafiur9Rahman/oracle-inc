@@ -1,0 +1,287 @@
+{
+  "milestone": "M19",
+  "location": "oracle_shop",
+  "technical_frame": {
+    "engine": "Godot 4.7",
+    "view": "top-down three-quarter orthographic",
+    "viewport": "320x180",
+    "grid": "16x16",
+    "runtime_filter": "nearest"
+  },
+  "assets": [
+    {
+      "id": "shop_cupboard_01",
+      "role": "north-wall cupboard/bookshelf module",
+      "source": "art/source/shop/cupboard_concept_v01.png",
+      "generation": "OpenAI built-in image generation, 2026-09-04",
+      "source_size": "1145x1374",
+      "normalization_tool": "tools/art/normalize_shop_cupboard.py",
+      "target_footprint": "5x6 16px tiles",
+      "runtime_size": "80x96",
+      "room_position": "16,0",
+      "pivot": "bottom-center",
+      "collision_role": "solid furniture footprint at visible base",
+      "required_layers": ["body", "foreground_lip", "local_light"],
+      "runtime_assets": {
+        "body": "art/props/shop/cupboard_01_body.png",
+        "foreground_lip": "art/props/shop/cupboard_01_foreground.png",
+        "local_light": "art/props/shop/cupboard_01_light.png"
+      },
+      "palette_colours": {
+        "body": 91,
+        "foreground_lip": 21
+      },
+      "review_capture": "../Oracle inc concept art/runtime_m19_shop_chunk01_collision.png",
+      "status": "approved_runtime_v1",
+      "next_gate": "use as the colour/material reference for shop_window_bays_01"
+    },
+    {
+      "id": "shop_window_bays_01",
+      "role": "rain windows, curtains and wall structure",
+      "source": "art/source/shop/window_bays_concept_v01.png",
+      "prompt": "art/source/shop/window_bays_concept_v01_prompt.txt",
+      "generation": "OpenAI built-in image generation, 2026-09-04",
+      "source_size": "1619x971",
+      "normalization_tool": "tools/art/normalize_shop_window_bays.py",
+      "target_footprint": "10x6 16px tiles",
+      "runtime_size": "160x96",
+      "room_position": "80,-32",
+      "required_layers": ["rear_wall", "window_body", "curtain_foreground", "rain_light"],
+      "runtime_assets": {
+        "rear_wall": "art/props/shop/window_bays_01_rear_wall.png",
+        "window_body": "art/props/shop/window_bays_01_window_body.png",
+        "curtain_foreground": "art/props/shop/window_bays_01_curtain_foreground.png",
+        "rain_light": "art/props/shop/window_bays_01_rain_light.png"
+      },
+      "palette_colours": {
+        "rear_wall": 54,
+        "window_body": 44,
+        "curtain_foreground": 20
+      },
+      "review_capture": "../Oracle inc concept art/runtime_m19_shop_chunk02_collision.png",
+      "status": "approved_runtime_v1",
+      "next_gate": "create shop_notice_door_storage_01 using cupboard and window bays as family references"
+    },
+    {
+      "id": "shop_notice_door_storage_01",
+      "role": "notice board, back-room doorway and right storage",
+      "source": "art/source/shop/notice_door_storage_extracted_v01.png",
+      "generated_source": "art/source/shop/notice_door_storage_concept_v02.png",
+      "prompt": "art/source/shop/notice_door_storage_concept_v01_prompt.txt",
+      "generation": "OpenAI built-in image generation, 2026-09-04; deterministic border-connected alpha extraction after two generated RGB checkerboard attempts",
+      "source_size": "1448x1086",
+      "normalization_tool": "tools/art/normalize_shop_notice_door_storage.py",
+      "target_footprint": "8x6 16px tiles",
+      "runtime_size": "128x96",
+      "room_position": "208,0",
+      "doorway_anchor_world": "280,72",
+      "required_layers": ["doorway_shadow", "body", "foreground", "local_light"],
+      "runtime_assets": {
+        "doorway_shadow": "art/props/shop/notice_door_storage_01_doorway_shadow.png",
+        "body": "art/props/shop/notice_door_storage_01_body.png",
+        "foreground": "art/props/shop/notice_door_storage_01_foreground.png",
+        "local_light": "art/props/shop/notice_door_storage_01_light.png"
+      },
+      "palette_colours": {
+        "doorway_shadow": 12,
+        "body": 97,
+        "foreground": 15,
+        "local_light": 870
+      },
+      "review_captures": [
+        "../Oracle inc concept art/runtime_m19_shop_chunk03_collision.png",
+        "../Oracle inc concept art/runtime_m19_shop_chunk03_door.png"
+      ],
+      "status": "approved_runtime_v1",
+      "next_gate": "create shop_consultation_desk_01 with the three approved north-wall chunks as family references"
+    },
+    {
+      "id": "shop_consultation_desk_01",
+      "role": "desk, crystal, books and client chair",
+      "source": "art/source/shop/consultation_desk_extracted_v01.png",
+      "generated_source": "art/source/shop/consultation_desk_concept_v01.png",
+      "prompt": "art/source/shop/consultation_desk_concept_v01_prompt.txt",
+      "generation": "OpenAI built-in image generation, 2026-09-04; deterministic border-connected extraction removed the generated RGB checkerboard",
+      "source_size": "1448x1086",
+      "normalization_tool": "tools/art/normalize_shop_consultation_desk.py",
+      "target_footprint": "8x6 16px tiles",
+      "runtime_size": "128x96",
+      "room_position": "112,48",
+      "interaction_anchors_world": {
+        "ledger": "152,104",
+        "crystal": "176,104",
+        "appointment_book": "200,104",
+        "client_chair": "168,120"
+      },
+      "collision_role": "desk body uses the existing 6x3-tile solid footprint; rug remains walkable",
+      "required_layers": ["body", "chair_foreground", "local_light"],
+      "runtime_assets": {
+        "body": "art/props/shop/consultation_desk_01_body.png",
+        "chair_foreground": "art/props/shop/consultation_desk_01_foreground.png",
+        "local_light": "art/props/shop/consultation_desk_01_light.png"
+      },
+      "palette_colours": {
+        "body": 118,
+        "chair_foreground": 27,
+        "local_light": 374
+      },
+      "review_captures": [
+        "../Oracle inc concept art/runtime_m19_shop_chunk04.png",
+        "../Oracle inc concept art/runtime_m19_shop_chunk04_collision.png"
+      ],
+      "status": "approved_runtime_v1",
+      "next_gate": "create shop_waiting_nook_01 and preserve both usable waiting seats"
+    },
+    {
+      "id": "shop_waiting_nook_01",
+      "role": "waiting chairs, table, rug and plants",
+      "source": "art/source/shop/waiting_nook_extracted_v01.png",
+      "generated_source": "art/source/shop/waiting_nook_concept_v01.png",
+      "ground_source": "art/source/shop/waiting_nook_rug_concept_v01.png",
+      "prompts": [
+        "art/source/shop/waiting_nook_concept_v01_prompt.txt",
+        "art/source/shop/waiting_nook_rug_concept_v01_prompt.txt"
+      ],
+      "generation": "OpenAI built-in image generation, 2026-09-04; deterministic extraction removed the furniture source's RGB checkerboard; rug source supplied genuine alpha",
+      "source_sizes": {
+        "furniture": "1353x1163",
+        "rug": "1355x1161"
+      },
+      "normalization_tool": "tools/art/normalize_shop_waiting_nook.py",
+      "target_footprint": "7x7 16px tiles",
+      "runtime_size": "112x112",
+      "room_position": "16,80",
+      "seat_anchors_world": ["56,120", "88,120"],
+      "seat_facings": ["right", "left"],
+      "collision_role": "rug is walkable; the existing two-cell tea-table footprint remains solid; chair cells remain navigable for occupancy",
+      "required_layers": ["ground", "body", "chair_foreground", "local_light"],
+      "runtime_assets": {
+        "ground": "art/props/shop/waiting_nook_01_ground.png",
+        "body": "art/props/shop/waiting_nook_01_body.png",
+        "chair_foreground": "art/props/shop/waiting_nook_01_foreground.png",
+        "local_light": "art/props/shop/waiting_nook_01_light.png"
+      },
+      "palette_colours": {
+        "ground": 36,
+        "body": 98,
+        "chair_foreground": 46,
+        "local_light": 74
+      },
+      "review_captures": [
+        "../Oracle inc concept art/runtime_m19_shop_chunk05.png",
+        "../Oracle inc concept art/runtime_m19_shop_chunk05_seated.png"
+      ],
+      "status": "approved_runtime_v1",
+      "next_gate": "covered by the approved continuous shop_floor_01; the ground layer now owns only the nook rug"
+    },
+    {
+      "id": "shop_right_storage_01",
+      "role": "evidence drawer, coin box and prop clusters",
+      "source": "art/source/shop/right_storage_extracted_v01.png",
+      "generated_sources": [
+        "art/source/shop/right_storage_concept_v01.png",
+        "art/source/shop/right_storage_concept_v02.png"
+      ],
+      "prompts": [
+        "art/source/shop/right_storage_concept_v01_prompt.txt",
+        "art/source/shop/right_storage_concept_v02_prompt.txt"
+      ],
+      "generation": "OpenAI built-in image generation, 2026-09-04; second compact composition selected; deterministic border-connected extraction removed its RGB checkerboard",
+      "source_size": "948x1659",
+      "normalization_tool": "tools/art/normalize_shop_right_storage.py",
+      "target_footprint": "4x8 16px tiles",
+      "runtime_size": "64x128",
+      "room_position": "288,64",
+      "interaction_anchors_world": {
+        "evidence_drawer": "312,104",
+        "coin_box": "296,168"
+      },
+      "collision_role": "east wall and upper cabinet retain their existing solids; a 2x2-tile console footprint at cells 18,8 through 19,9 blocks the lower surface while the coin probe stays reachable immediately south",
+      "required_layers": ["ground", "body", "console_foreground", "local_light"],
+      "runtime_assets": {
+        "ground": "art/props/shop/right_storage_01_ground.png",
+        "body": "art/props/shop/right_storage_01_body.png",
+        "console_foreground": "art/props/shop/right_storage_01_foreground.png",
+        "local_light": "art/props/shop/right_storage_01_light.png"
+      },
+      "palette_colours": {
+        "ground": 45,
+        "body": 116,
+        "console_foreground": 50,
+        "local_light": 660
+      },
+      "review_captures": [
+        "../Oracle inc concept art/runtime_m19_shop_chunk06.png",
+        "../Oracle inc concept art/runtime_m19_shop_chunk06_collision.png",
+        "../Oracle inc concept art/runtime_m19_shop_chunk06_evidence.png"
+      ],
+      "status": "approved_runtime_v1",
+      "next_gate": "covered by the approved continuous shop_floor_01; the ground layer now owns only a compact contact shadow"
+    },
+    {
+      "id": "shop_floor_01",
+      "role": "floorboards, runner and ground variation",
+      "sources": {
+        "floorboards": "art/source/shop/floorboards_concept_v01.png",
+        "runner": "art/source/shop/floor_runner_concept_v01.png"
+      },
+      "prompts": [
+        "art/source/shop/floorboards_concept_v01_prompt.txt",
+        "art/source/shop/floor_runner_concept_v01_prompt.txt"
+      ],
+      "generation": "OpenAI built-in image generation, 2026-09-04; floor source supplied the exact runtime aspect and runner source supplied genuine alpha",
+      "source_sizes": {
+        "floorboards": "1870x841",
+        "runner": "887x1774"
+      },
+      "normalization_tool": "tools/art/normalize_shop_floor.py",
+      "target_footprint": "20x9 16px tiles",
+      "runtime_size": "320x144",
+      "room_position": "16,64",
+      "runner_visible_size": "56x112 at local 132,32",
+      "collision_role": "visual ground only; the existing room solid-cell dictionary remains the shared collision/navigation truth",
+      "required_layers": ["floorboards", "runner"],
+      "runtime_assets": {
+        "floorboards": "art/tiles/shop/floor_01_floorboards.png",
+        "runner": "art/tiles/shop/floor_01_runner.png"
+      },
+      "palette_colours": {
+        "floorboards": 25,
+        "runner": 85
+      },
+      "review_captures": [
+        "../Oracle inc concept art/runtime_m19_shop_chunk07.png",
+        "../Oracle inc concept art/runtime_m19_shop_chunk07_seated.png"
+      ],
+      "status": "approved_runtime_v1",
+      "next_gate": "covered by approved shop_finish_01"
+    },
+    {
+      "id": "shop_finish_01",
+      "role": "room-edge depth, rain-window spill and unified local-light integration",
+      "source": "deterministic authored gradients derived from approved chunk positions",
+      "normalization_tool": "tools/art/normalize_shop_finish.py",
+      "target_footprint": "22x14 16px tiles",
+      "runtime_size": "352x224",
+      "room_position": "0,0",
+      "required_layers": ["edge_shade", "ambient_light"],
+      "runtime_assets": {
+        "edge_shade": "art/props/shop/shop_finish_01_edge_shade.png",
+        "ambient_light": "art/props/shop/shop_finish_01_ambient_light.png"
+      },
+      "palette_colours": {
+        "edge_shade": 76,
+        "ambient_light": 9547
+      },
+      "layering": "edge shade at z=-2 behind actors; additive ambient light at z=7 with 0.34 self modulation above actors",
+      "collision_role": "presentation only; no collision or navigation changes",
+      "review_captures": [
+        "../Oracle inc concept art/runtime_m19_shop_final.png",
+        "../Oracle inc concept art/runtime_m19_shop_final_seated.png",
+        "../Oracle inc concept art/runtime_m19_shop_final_coin.png"
+      ],
+      "status": "approved_runtime_v1",
+      "next_gate": "reuse the approved chunk pipeline on the first Market Street production section"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/seat.gd" id="1_seat"]
+
+[sub_resource type="RectangleShape2D" id="seat_area"]
+size = Vector2(18, 18)
+
+[node name="Seat" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_seat")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("seat_area")
+
+[node name="Front" type="Sprite2D" parent="."]
+texture_filter = 1
+z_index = 5
+centered = false
+region_enabled = true

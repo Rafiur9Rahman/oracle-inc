@@ -1,0 +1,15 @@
+Recompose right_storage_concept_v01 into a shorter compact gameplay module for
+the same top-down 2D pixel-art oracle shop. Preserve its rich walnut, brass,
+indigo, blue ceramic, parchment and amber-light treatment, but fit a roughly
+4:6.5 silhouette suitable for a 64x112 canvas beside a 32px character.
+
+Use a three-drawer evidence cabinet at upper-right, a slim runner-covered
+console extending left in the lower half, an open coin box at the lower-left,
+and a modest blue jar with only two or three scrolls at lower-right. Keep just
+one light, one or two ledgers and one blue bottle. Remove the large bottom trunk
+and duplicate candles. Make one believable L-shaped wall workstation with the
+same elevated orthographic perspective as the live room.
+
+No character, chair, consultation desk, windows, doorway, plant, room floor,
+wall, HUD, labels, border, isometric base or variants. Use crisp hard pixel
+clusters and generous genuine transparent alpha.

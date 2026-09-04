@@ -1,0 +1,125 @@
+extends Room
+## Four-way town hub using the approved central-square concept as a static
+## prototype background. Only the west and north routes are open in this slice.
+
+const T := 16
+const COLS := 34
+const ROWS := 22
+
+const DOOR := preload("res://scenes/world/door.tscn")
+const INTER := preload("res://scenes/world/interactable.tscn")
+
+const MARKET_EXIT_CELL := Vector2i(0, 11)
+const QUARTER_EXIT_CELL := Vector2i(17, 0)
+const FROM_MARKET_CELL := Vector2i(2, 11)
+const FROM_QUARTER_CELL := Vector2i(17, 2)
+const WEST_EXIT_ROWS := [9, 10, 11, 12]
+const NORTH_EXIT_COLS := [15, 16, 17, 18]
+const BASIN_RECT := Rect2i(14, 9, 6, 4)
+
+const AMBIENT_HOMES := [
+	Vector2i(5, 11), Vector2i(12, 18), Vector2i(21, 6), Vector2i(27, 12),
+]
+
+var _solid: Dictionary = {}
+
+func _ready() -> void:
+	_lay_out()
+	_build_collision()
+	_furnish()
+	build_nav(COLS, ROWS, func(x: int, y: int) -> bool:
+		return _solid.has(Vector2i(x, y)))
+
+func _lay_out() -> void:
+	# Outer limits. The west road returns to Market Street and the north road
+	# leads to the civic quarter; the illustrated east/south roads are reserved.
+	for x in COLS:
+		if x not in NORTH_EXIT_COLS:
+			_solid[Vector2i(x, 0)] = true
+		_solid[Vector2i(x, ROWS - 1)] = true
+	for y in ROWS:
+		if y not in WEST_EXIT_ROWS:
+			_solid[Vector2i(0, y)] = true
+		_solid[Vector2i(COLS - 1, y)] = true
+
+	# Building fronts and four market stalls around the perimeter.
+	_fill_rect(Rect2i(1, 1, 11, 5))
+	_fill_rect(Rect2i(22, 1, 11, 5))
+	_fill_rect(Rect2i(2, 6, 8, 4))
+	_fill_rect(Rect2i(23, 6, 8, 4))
+	_fill_rect(Rect2i(5, 14, 8, 4))
+	_fill_rect(Rect2i(22, 14, 8, 4))
+	_fill_rect(BASIN_RECT)
+	_fill_rect(Rect2i(25, 19, 8, 2))
+
+	for cell in [Vector2i(13, 18), Vector2i(20, 18)]:
+		_solid[cell] = true
+
+func _fill_rect(rect: Rect2i) -> void:
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			_solid[Vector2i(x, y)] = true
+
+func _build_collision() -> void:
+	var walls: StaticBody2D = $Walls
+	for cell: Vector2i in _solid:
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(T, T)
+		var collision := CollisionShape2D.new()
+		collision.shape = shape
+		collision.position = world_of(cell)
+		walls.add_child(collision)
+
+func _furnish() -> void:
+	_door(world_of(MARKET_EXIT_CELL), &"lantern_market", &"from_square", &"left")
+	_door(world_of(QUARTER_EXIT_CELL), &"civic_temple_quarter", &"from_square", &"up")
+
+	_examine(world_of(Vector2i(17, 10)), "Inspect the celestial basin",
+		"Rain beads in the engraved channels. Every line points toward a different district of the city.")
+	_examine(world_of(Vector2i(28, 19)), "Read the square notice board",
+		"CENTRAL SQUARE\n\nPermit appeals: Civic Hall.\n\nEvening observance: Temple of the Turning Sky.\n\nEastern gate closed for repairs.")
+	_examine(world_of(Vector2i(27, 5)), "Study the merchant guild doors",
+		"The guild seal is polished daily. Someone has recently scratched a small eye beneath it.")
+
+	_spawn(world_of(FROM_MARKET_CELL), &"from_market", "right")
+	_spawn(world_of(FROM_QUARTER_CELL), &"from_quarter", "down")
+	_spawn(world_of(FROM_MARKET_CELL), &"start", "right")
+	_add_ambient_markers()
+
+func basin_rect_world() -> Rect2:
+	return Rect2(Vector2(BASIN_RECT.position) * T, Vector2(BASIN_RECT.size) * T)
+
+func market_exit_world() -> Vector2:
+	return world_of(MARKET_EXIT_CELL)
+
+func quarter_exit_world() -> Vector2:
+	return world_of(QUARTER_EXIT_CELL)
+
+func _add_ambient_markers() -> void:
+	for i in AMBIENT_HOMES.size():
+		var marker := Marker2D.new()
+		marker.name = "ambient_%d" % i
+		marker.position = world_of(AMBIENT_HOMES[i])
+		$AmbientSpawns.add_child(marker)
+
+func _door(pos: Vector2, target: StringName, target_spawn: StringName, facing: StringName) -> void:
+	var door := DOOR.instantiate()
+	door.target_location = target
+	door.target_spawn = target_spawn
+	door.enter_facing = facing
+	door.position = pos
+	add_child(door)
+
+func _examine(pos: Vector2, label: String, body: String) -> void:
+	var item := INTER.instantiate()
+	item.prompt = label
+	item.lines = body
+	item.position = pos
+	add_child(item)
+
+func _spawn(pos: Vector2, id: StringName, facing: String) -> void:
+	var marker := SpawnPoint.new()
+	marker.name = String(id)
+	marker.facing = facing
+	marker.position = pos
+	$Spawns.add_child(marker)

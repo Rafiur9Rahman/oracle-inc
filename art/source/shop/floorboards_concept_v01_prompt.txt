@@ -1,0 +1,10 @@
+Create the walkable-floor texture only for the referenced top-down pixel-art
+oracle shop. The final layer is 320x144, so use a matching wide rectangle of
+horizontal dark-walnut boards with deep plum and midnight-indigo undertones,
+warm chestnut highlights, restrained blue window reflections and occasional
+oxblood/gold wear. Use varied plank lengths, tiny knots and sparse handcrafted
+irregularity, lit gently from upper-left and quiet enough for character clarity.
+
+Fill the image edge to edge. No runner, rug, wall, threshold, furniture,
+character, props, symbols, HUD, frame, margin, transparency, room perspective or
+isometric base. One crisp production texture only.

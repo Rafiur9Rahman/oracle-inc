@@ -12,6 +12,7 @@ func run() -> Array[String]:
 	_force_unlock_restores()
 	_reset_clears_and_notifies()
 	_location_changes_emit_once()
+	_location_names_and_door_prompts_are_readable()
 	EventBus.movement_lock_changed.disconnect(_on_lock)
 	return failures
 
@@ -64,3 +65,16 @@ func _location_changes_emit_once() -> void:
 	ExplorationSystem.set_location(&"lantern_market")
 	EventBus.location_changed.disconnect(cb)
 	_check(seen == [&"oracle_shop", &"lantern_market"], "location_changed should fire only on real changes; got %s" % [seen])
+
+func _location_names_and_door_prompts_are_readable() -> void:
+	_check(Room.display_name_for(&"civic_temple_quarter") == "Civic & Temple Quarter",
+		"known locations should use their authored display names")
+	_check(Room.display_name_for(&"future_district") == "Future District",
+		"unknown location ids should fall back to a readable title")
+	var door := load("res://scenes/world/door.tscn").instantiate() as Door
+	door.target_location = &"central_square"
+	_check(door.get_prompt() == "Travel to Central Square",
+		"door prompt should name its destination")
+	_check((door.collision_layer & 4) != 0,
+		"doors should be visible to the player's interaction probe")
+	door.free()

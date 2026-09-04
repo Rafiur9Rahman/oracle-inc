@@ -1,0 +1,16 @@
+Generation mode: OpenAI built-in image generation
+Date: 4 September 2026
+
+Use case: stylized-concept
+Asset type: production source target for a layered 2D Godot waiting-nook furniture chunk
+Primary request: Create one compact Oracle-shop waiting nook with two distinct crimson upholstered armchairs facing inward toward each other, a small round walnut tea table exactly between them, a violet-and-gold rug beneath the grouping, and one compact potted jade plant as a corner accent.
+Input images: Image 1 is the original full-room layout and material reference; Image 2 is the current in-game room with four approved production chunks and defines color, detail density, scale, and lighting; Image 3 is the approved desk source and defines the newest pixel clustering, crimson upholstery, walnut, violet rug, and gold trim.
+Scene/backdrop: genuinely transparent outside the complete rug/furniture cluster; no checkerboard, no wall, no floor beyond the rug.
+Subject: two matching but not mirrored-identical high-backed armchairs in top-down three-quarter orthographic view. Left chair faces right; right chair faces left. Place a small round tea table between them with a tiny candle and vase/flowers, without blocking the readable chair seats. Add one restrained leafy potted plant near the lower-left corner of the rug.
+Style/medium: crisp handcrafted pixel-art source with deliberate clusters, readable chair silhouettes, rich restrained materials, and the same visual family as the approved shop references.
+Composition/framing: 7:6 compact isolated module designed for deterministic normalization to a 112x96 runtime canvas. Keep all edges uncropped. At final scale, left seat center must read near local (24,40), right seat center near local (88,40), and table center near local (56,48). Leave clear approach space below both seats. Rug may nearly fill the canvas but must not imply collision.
+Lighting/mood: cool rainy cobalt ambient fill from upper left, warm amber candle highlight, mysterious and welcoming.
+Color palette: deep ink, indigo shadow, dark walnut, oracle violet, crimson upholstery, muted jade, restrained gold, candle yellow, small parchment and flower accents.
+Materials/textures: carved walnut chair frames, red velvet cushions, woven celestial rug, brass table trim, glazed blue-violet plant pot.
+Constraints: exactly two chairs, one tea table, one compact plant; chairs must face each other left-to-right; their lower front rails must be clear enough to separate into an actor-foreground layer; no characters; no walls; no additional furniture; no cast shadow outside the rug; authentic transparent background.
+Avoid: readable text, labels, UI, watermark, signature, mockup border, white background, grey checkerboard, duplicated chairs, vertical chair arrangement, photorealism, blurry pseudo-pixels, excessive single-pixel noise.

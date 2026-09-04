@@ -188,6 +188,11 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 14 | The Lantern Market — second walkable location | done |
 | 15a | Ambient street life + nearest-facing interaction pick | done |
 | 15b | The street informant + prophecy dossiers | done |
+| 16 | Static concept-map integration + connected town districts | done |
+| 17 | Town atmosphere, location cards, and readable exits | done |
+| 18 | Physical world integrity + usable seating | done |
+| 19 | Layered production-art vertical slice (shop first) | done (shop) |
+| 20 | Town actions tied to the prophecy loop | in progress |
 
 ## Exploration layer (M11)
 
@@ -267,12 +272,12 @@ The M0–M10 simulation is untouched. On top of it:
     `ClientActor`'s unmapped-client fallback. Generic-townsfolk walkcycles are a
     concept-art request (see `Oracle inc concept art/NPC_ASSET_NOTES_v01.md`).
 - **`scripts/systems/market_npc_system.gd`** (`MarketNpcSystem`) — the
-  market-side parallel to `NPCScheduleSystem`. `populate(campaign, room)` is
+  exterior parallel to `NPCScheduleSystem`. `populate(campaign, room)` is
   called from `game_root._load_location` for every location; it no-ops unless
-  `room.location_id == &"lantern_market"`, then instances one `AmbientNpc` per
-  marker under the room's `AmbientSpawns` node. Idempotent (bails if the room
-  already holds an `AmbientNpc`). Ambient NPCs are **not** saved — a load simply
-  rebuilds the roster from `lantern_market.gd`'s `AMBIENT_HOMES`.
+  the room provides an `AmbientSpawns` node, then instances one `AmbientNpc`
+  per marker. Idempotent (bails if the room already holds an `AmbientNpc`).
+  Ambient NPCs are **not** saved — a load rebuilds the roster from that room's
+  authored markers.
 - **`Room.is_walkable(cell)`** — new helper: inside the nav region and not solid
   (static + temp). Used by the wander target picker.
 - **Nearest-facing interaction pick** — `Player.nearest_interactable(probe_pos,
@@ -320,3 +325,142 @@ The first wiring of the walkable world into the prophecy/intel loop.
   once-per-prophecy, broke, resolved-excluded, save round-trip); `world_smoke`
   gains `_test_informant` (seal → talk → panel locks → buy → dossier recorded →
   close unlocks).
+
+## Static concept-map integration (M16)
+
+- `art/maps/` contains game-scale copies of the approved shop, Market Street,
+  Central Square, and Civic/Temple Quarter concepts. Each location displays its
+  image through a nearest-filtered `Sprite2D` behind the world actors.
+- The concept images are presentation only. Scripts retain a separate 16×16
+  navigation and collision grid, so actors never depend on pixels or image
+  colours for gameplay. This makes the prototype reversible when a proper
+  layered tileset replaces the static backgrounds.
+- `lantern_market` remains the stable location id for Market Street, preserving
+  the M14/M15 ambient-NPC and informant flows. It now connects east to
+  `central_square`; the square connects north to `civic_temple_quarter`.
+- `MarketNpcSystem` populates any exterior room that provides an
+  `AmbientSpawns` container. Interior rooms simply omit the container.
+- Collision approximates roofs, facades, stalls, the square's central basin,
+  temple hedges, and the civic canal. It is hand-tuned to the concepts rather
+  than derived from their pixels.
+- `test_navigation` covers the new room spawns and landmark avoidance.
+  `world_smoke` traverses the full shop → market → square → civic route and
+  back, checking ambient populations along the way. `tools/shot.tscn` captures
+  all four integrated locations for visual review.
+
+This is intentionally a prototype art pass. Final production work still needs
+separate ground, building, prop, collision, foreground/occlusion, and weather
+layers on exact 16×16 tiles.
+
+## Town atmosphere and wayfinding (M17)
+
+- **`TownAtmosphere`** is a reusable, single-CanvasItem exterior presentation
+  component instanced by Market Street, Central Square, and the Civic/Temple
+  Quarter. It draws a deterministic local rain field and creates two subtle
+  `PointLight2D` lamp glows per map. Its local RNG is seeded by location id and
+  never touches campaign RNG. Reduced motion removes falling rain and freezes
+  lamp flicker at its base energy.
+- **Location cards** — `location_banner.tscn` is a responsive UI overlay below
+  the HUD. `game_root` calls it once after each successful room load; it uses a
+  short eased slide/fade, or an immediate timed card under reduced motion. The
+  card is decorative (`mouse_filter = IGNORE`) and never holds a movement lock.
+- **One display-name source** — `Room.display_name_for` owns authored names for
+  the current locations and provides a humanised fallback for future ids. Both
+  the location card and door prompts consume it, preventing label drift.
+- **Readable exits** — doors remain walk-on transitions, but now also occupy
+  interaction layer 4 and expose `get_prompt()` / `interact()`. Approaching a
+  threshold shows `Travel to <destination>` and pressing interact enters early;
+  a one-shot guard prevents duplicate transition events.
+- `test_exploration` covers display names and destination prompts;
+  `test_navigation` checks atmosphere coverage, rain population, and lamp
+  configuration on all exterior maps; `world_smoke` verifies location-card and
+  atmosphere state while traversing the playable town.
+
+## Physical world integrity + usable seating (M18)
+
+- **Art-aligned geometry** — the four integrated maps still use authored 16×16
+  gameplay data, but the obvious solid regions now follow the painted footlines:
+  the shop's north wall and consultation desk, Market Street's storefronts,
+  the complete rim of the central basin, and all four rows of the civic canal.
+  Doorways, the west bridge and the central avenue remain deliberately open.
+- **One navigation/collision truth** — each room builds `AStarGrid2D` and its
+  `StaticBody2D` shapes from the same solid-cell data. Tests cover both grid
+  walkability and the real `Player` body colliding with the world; pathfinding
+  success alone is no longer accepted as proof of physical collision.
+- **Visible back-room route** — the shop/back-room transition and return spawn
+  now align with the door painted into the north-east wall instead of an
+  invisible exit in the east bookcase.
+- **`Seat`** (`scripts/world/seat.gd`, `scenes/world/seat.tscn`) is a reusable
+  layer-4 interaction with an authored sit point, facing, stand point and
+  occupancy. The same room seat reservation prevents the player and a waiting
+  client claiming one chair. Pressing interact sits; movement is disabled while
+  occupied; pressing interact again stands at the safe authored exit.
+- **Seated presentation** — the two visible waiting chairs are usable. A small
+  foreground patch redraws each chair's front edge above the occupant, while
+  `Player` and `ClientActor` lower their idle sprite and use the chair's facing.
+  The consultation chair has the same foreground treatment for clients.
+- **Interim-art boundary** — this foreground-mask technique is deliberately a
+  prototype bridge. M19 replaces it with cleaned front/side seated character
+  frames and properly separated ground, object and foreground art layers.
+- **Verification** — `test_navigation` covers visual-solid regression points,
+  real body collision, occupancy, sit/stand and seated movement lock.
+  `world_smoke` performs the player chair flow inside the complete town route;
+  `tools/shot.tscn` emits a dedicated `shot_shop_seated.png` visual check.
+
+## Production-art vertical slice (M19 — shop environment complete)
+
+M19 promotes one representative location—the Oracle shop—to the production art
+pipeline before multiplying work across the town:
+
+1. Lock a 16×16 grid, character scale, palette roles and light direction.
+2. Separate ground, structure, furniture, foreground/occlusion and lighting.
+3. Produce cleaned standing/walking and seated front/side character atlases,
+   plus distinct generic townsfolk and informant art.
+4. Validate collision, silhouettes and animation at the native 320×180 view.
+5. Once approved, apply the same asset family and layer rules to Market Street,
+   Central Square and the Civic/Temple Quarter.
+
+The complete visual contract and per-chunk gates live in
+`docs/ART_DIRECTION.md`; the machine-readable shop inventory lives in
+`art/source/shop/asset_manifest.json`. The first target, `shop_cupboard_01`, is
+now an approved runtime v1 chunk: a deterministic tool normalizes the saved
+source into exact 80×96 body, foreground-rail and local-light layers. The scene
+mounts those layers at `(16, 0)` behind actors, and both native-scale and live
+collision captures have been reviewed. The rain-window bays are also approved
+runtime v1: deterministic 160×96 rear-wall, window, curtain and rain/light
+layers mounted at `(80, -32)`. The third notice-board, back-room-door and right
+storage family is approved as four deterministic 128×96 layers at `(208, 0)`.
+Its painted arch is locked to the working door at world `(280, 72)`, and both a
+doorway capture and the complete transition smoke test cover that alignment.
+The fourth consultation-desk family is approved as 128×96 body, chair-front and
+local-light layers at `(112, 48)`. Its three visible tabletop groups retain the
+ledger, crystal and appointment interaction anchors, while the actor-facing
+foreground is intentionally restricted to the client-chair band. The fifth
+waiting-nook family is approved as 112×112 ground, furniture, chair-front and
+light layers at `(16, 80)`. Its horizontal chair layout now matches the two
+existing `Seat` anchors and shares their occupancy rules. The sixth right-storage
+family is approved as 64×128
+ground, furniture, console-front and light layers at `(288, 64)`. The evidence
+drawer and coin-box anchors still resolve to the painted props, and a new 2×2
+console footprint joins the existing east-wall collision. The actor-facing mask
+is restricted to its lowest eight-pixel lip after a broader live pass hid the
+Oracle. The seventh floor family is approved as 320×144 plum-walnut floorboards
+and a separate celestial runner at `(16,64)`. It covers the complete walkable
+interior without replacing the room frame, permanently clears the baked prop
+residue, and lets the waiting/storage ground layers return to rug/shadow-only
+roles. The eighth and final family adds a room-sized edge-shade layer behind
+actors and a static additive ambient-light layer above them, unifying cool rain
+spill with the warm work areas without changing simulation state. The shop is
+now the approved production-art vertical slice; Market Street is the next map
+to adopt the same chunk, scale, depth, collision and capture contracts.
+
+M19 also corrected the greybox-era shop interactions revealed by the player's
+cupboard screenshot. The north-wall fixtures now extend to their painted bases,
+and ledger, appointments, city-map and evidence probes sit on the visible
+objects they describe rather than an unrelated cupboard.
+
+## Town gameplay integration (M20 — planned)
+
+M20 turns the stable spaces into gameplay: market intelligence, public
+reaction in the square, civic influence and temple interpretation must spend
+resources and visibly alter an active prophecy's later resolution.

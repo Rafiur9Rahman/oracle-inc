@@ -1,0 +1,83 @@
+ORACLE INC. — NEXT TASKS
+Updated: 4 September 2026
+
+Current position
+----------------
+The Oracle shop environment rebuild is complete. All eight production-art
+chunks, shop interactions, seating, collision and automated checks pass.
+
+
+1. Plan the Market Street production chunks
+--------------------------------------------
+- Review the live map at character scale and compare it with the concept art.
+- Divide the street into small sections that can be rebuilt and approved one at
+  a time: storefronts, market stalls, street ground, exits and final lighting.
+- Record every doorway, interaction, NPC route and solid boundary before art is
+  replaced.
+
+Complete when: the chunk order and gameplay anchors are added to the art
+manifest and the change log.
+
+
+2. Rebuild the first Market Street storefront section
+-----------------------------------------------------
+- Start with the most visible shopfront and awning near the Oracle shop exit.
+- Match the richer indigo, crimson, walnut, brass and amber visual family now
+  established inside the shop.
+- Separate the building body, foreground awning/sign edges and local lights.
+- Align the painted doorway with the working travel point and wall collision.
+
+Complete when: the player cannot enter the facade, can use the doorway, remains
+visible under the foreground pieces, and the live capture is approved.
+
+
+3. Rebuild the Market Street stalls and prop clusters
+----------------------------------------------------
+- Replace the baked stalls with character-scale counters, canopies, crates,
+  baskets, lanterns and signs.
+- Keep clear walking lanes for the player and ambient NPCs.
+- Add front-edge layers only where characters genuinely pass behind a stall.
+- Update solid cells and navigation to match the painted object bases.
+
+Complete when: player collision and NPC routes pass without anyone walking
+through a stall or becoming hidden by an oversized foreground layer.
+
+
+4. Replace the Market Street ground
+-----------------------------------
+- Create one continuous road/pavement layer beneath the approved storefronts
+  and stalls.
+- Add controlled stone variation, drainage, rain reflections and readable route
+  markings without making the walking surface visually noisy.
+- Preserve every entrance, map transition and main pedestrian path.
+
+Complete when: the old baked ground clutter is gone, exits remain clear, and
+the complete town-route test passes.
+
+
+5. Finish Market Street lighting and atmosphere
+-----------------------------------------------
+- Unify cool rain light with warm lantern pools using separate reversible
+  presentation layers.
+- Check normal and reduced-motion modes.
+- Capture the complete street with the player, ambient NPCs and informant active.
+
+Complete when: characters and prompts remain readable, lighting does not affect
+gameplay state, and the full automated test suite passes.
+
+
+6. Replace remaining placeholder character presentation
+-------------------------------------------------------
+- Create proper seated front and side poses for the Oracle and clients.
+- Replace the repeated tinted-Mara townsfolk with distinct NPC silhouettes.
+- Give the street informant their own readable walk/idle appearance.
+
+Complete when: seated characters fit both shop chairs, townsfolk are visually
+distinct, and all character sheets pass size, alpha and animation checks.
+
+
+Ongoing rule
+------------
+After every completed section: update CHANGE_LOG.txt, refresh the asset manifest,
+capture the result in the running game, and run the relevant collision/world and
+automated checks before starting the next section.

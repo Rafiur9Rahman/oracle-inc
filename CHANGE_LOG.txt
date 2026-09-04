@@ -1,0 +1,684 @@
+Oracle Inc. - Change Log
+Date: 3-4 September 2026
+
+Purpose
+-------
+Integrated the approved Oracle shop and town concept images into the playable
+Godot world as a reversible visual-prototype pass. The deterministic simulation
+backend was not changed.
+
+Map artwork
+-----------
+- Added art/maps/oracle_shop_background.png (352x224).
+- Added art/maps/lantern_market_background.png (480x288).
+- Added art/maps/central_square_background.png (544x352).
+- Added art/maps/civic_temple_quarter_background.png (512x320).
+- All backgrounds are nearest-neighbour reductions of the approved original
+  concepts. The original high-resolution concept files remain untouched in the
+  separate concept-art folder.
+
+Playable locations
+------------------
+- Replaced the visible Oracle shop greybox with the approved shop background.
+  Existing shop interactions, client pathfinding, seats, desk collision, street
+  door, and back-room door remain separate from the image.
+- Reworked Lantern Market into the approved Market Street layout while keeping
+  the stable lantern_market location id used by existing systems and saves.
+- Added a new Central Square room with a walkable loop around the celestial
+  basin and routes to Market Street and the civic quarter.
+- Added a new Civic and Temple Quarter room with the permit office, Sister
+  Calyx's temple, garden, canal crossings, archive hooks, and a route back to
+  Central Square.
+- The resulting route is:
+  Oracle Shop -> Market Street -> Central Square -> Civic/Temple Quarter.
+
+Gameplay integration
+--------------------
+- Added named spawn points and two-way doors for every new connection.
+- Added hand-tuned 16x16 collision and AStarGrid2D navigation to match the
+  concept layouts.
+- Preserved the Market Street informant and prophecy-dossier interaction.
+- Extended ambient-town population to any exterior room that provides
+  AmbientSpawns markers. Market Street has 3 ambient NPCs, Central Square has 4,
+  and the Civic/Temple Quarter has 3.
+- Added examinable story hooks at the bakery, market notice board, celestial
+  basin, merchant guild, permit office, temple, and archive annex.
+- Added a defensive unknown-location check before room loading.
+
+Testing and tools
+-----------------
+- Updated navigation coverage for the revised market stall and the two new
+  locations.
+- Extended the world smoke test to walk the complete town route in both
+  directions and verify the new ambient populations.
+- Extended the screenshot tool to capture the shop, market, central square,
+  and civic/temple quarter.
+- Updated README.md and docs/ARCHITECTURE.md to describe this integration.
+
+Known limitation
+----------------
+This is a fast static-background integration, not the final environment-art
+pipeline. The backgrounds contain baked lighting, props, and weather, while
+collision and interactions are separate invisible data. A production pass must
+rebuild the approved layouts as layered 16x16 tiles with separate ground,
+buildings, props, foreground occlusion, doors, collision, and rain/light layers.
+
+Verification
+------------
+Completed successfully:
+- Godot imported all four map textures and parsed the new scenes and scripts.
+- The full automated suite passed: all 18 suites reported zero failures.
+- The world smoke test passed, including the complete two-way town route.
+- Shop, Market Street, Central Square, and Civic/Temple Quarter screenshots
+  were reviewed at the normal 1:1 interface scale with no empty map edges.
+
+
+Town atmosphere and wayfinding (M17)
+====================================
+Date: 4 September 2026
+
+Presentation
+------------
+- Added a reusable TownAtmosphere component to Market Street, Central Square,
+  and the Civic/Temple Quarter.
+- Added lightweight animated rain across the complete outdoor room bounds.
+  Rain positions use a location-local random generator and never affect the
+  deterministic campaign simulation.
+- Added two subtle warm lamp glows to each outdoor map. Their flicker freezes
+  at a stable base brightness when reduced motion is enabled.
+- Added a centred location card below the HUD. It appears after every room load
+  with a short eased slide and fade, without blocking player input.
+- Under reduced motion, the card appears without sliding/fading and the rain is
+  hidden.
+
+Wayfinding
+----------
+- Added one authored location-name catalogue shared by the location card and
+  doors, with a readable fallback for future location ids.
+- Doors now show "Travel to <destination>" when approached from the facing
+  direction. They remain walk-on transitions, and can also be entered early by
+  pressing the interaction key.
+- Added a one-shot door guard so walking and interacting cannot emit duplicate
+  transition requests.
+
+Testing and documentation
+-------------------------
+- Added tests for location names, destination prompts, interaction visibility,
+  atmosphere coverage, rain population, and lamp configuration.
+- Extended the world smoke route to verify location-card updates and exterior
+  atmosphere while travelling through the town.
+- Updated docs/ARCHITECTURE.md with the M17 design and ownership rules.
+
+Verification
+------------
+Completed successfully:
+- Godot imported and parsed the new scripts and scenes without errors.
+- All 18 automated suites passed with zero assertion failures.
+- The world smoke test passed the complete two-way town route, confirmed every
+  location-card update and exterior atmosphere component, and detected the
+  Market Street destination prompt through the real player interaction probe.
+- Shop, Market Street, Central Square, and Civic/Temple Quarter were captured
+  and reviewed at normal settings. Rain remained readable without obscuring
+  actors, and the location card stayed clear beneath the HUD.
+- The same four maps were captured under reduced motion. Moving rain was absent
+  and the underlying maps, actors, and location card remained readable.
+
+
+Physical world integrity and usable seating (M18)
+=================================================
+Date: 4 September 2026
+
+Collision and navigation
+------------------------
+- Re-authored the Oracle shop collision to match the visible room instead of
+  the retired greybox layout. The north wall, consultation desk, wall cabinets,
+  tea table, plants, side walls and front wall now block the player correctly.
+- Moved the back-room transition from an invisible opening in the east bookcase
+  to the doorway painted into the north-east wall. The return spawn now places
+  the player safely in front of that door.
+- Extended Market Street's solid storefront line by one row while retaining the
+  Oracle shop threshold as the real entrance.
+- Extended the Central Square basin collision over its previously exposed upper
+  rim.
+- Made the complete four-row civic canal impassable except for the west bridge
+  and central avenue. Moved an ambient spawn out of the water.
+- Collision bodies and AStar navigation remain generated from the same authored
+  solid-cell data so player physics and NPC routing cannot disagree.
+
+Usable chairs
+-------------
+- Added a reusable Seat scene and script with an authored sit point, seated
+  facing, safe stand point and shared room occupancy.
+- The two visible waiting-room chairs in Oracle Inc. can now be used. Face an
+  available chair and press Interact to sit; press Interact again to stand.
+- Movement is disabled while seated, and room transitions safely release the
+  occupied chair.
+- Waiting clients and the player share the same reservations, preventing two
+  characters from claiming one seat.
+- Client waiting and consultation states now stop residual movement, lower the
+  sprite into a seated position and use the chair's authored facing.
+- Restored clients in consultation, reaction or departure states now resume at
+  the desk instead of briefly reappearing in their former waiting chair.
+
+Visual depth
+------------
+- Added exact foreground redraws for the front edge of each waiting chair and
+  the consultation chair. Characters now appear behind chair arms/seat fronts
+  instead of floating over the baked background.
+- Added a dedicated shop-seated screenshot to the visual capture tool.
+
+Known visual limitation and roadmap
+-----------------------------------
+The seated treatment deliberately reuses the matching side-facing idle frame
+behind a chair foreground mask. It is a coherent prototype and materially
+improves the interaction, but it is not the final character art. M19 will build
+clean fixed-cell seated front/side atlases and rebuild the Oracle shop with
+separate ground, structure, furniture, foreground/occlusion and lighting
+layers. After that target is approved, the same system will be applied across
+the town. M20 will then connect town locations to active prophecy outcomes.
+
+Testing and verification
+------------------------
+- Added authored solid/open regression points for the shop, Market Street,
+  Central Square and Civic/Temple Quarter.
+- Added a real CharacterBody2D collision test against the shop's north wall.
+- Added tests for chair discovery, occupancy, facing, movement locking and
+  standing/release behaviour.
+- Extended the full world smoke route with the live player chair interaction
+  and the newly aligned north-wall collision.
+- Godot rebuilt the class cache without parser/import errors.
+- All 18 automated suites passed with zero assertion failures.
+- The complete world smoke route passed.
+- Normal-scale screenshots of all four maps and a dedicated seated-player shop
+  capture were generated and visually reviewed.
+
+
+Shop production-art correction (M19 started)
+============================================
+Date: 4 September 2026
+
+Root cause confirmed
+--------------------
+- The original shop concept is 1572x1001, while the integrated room image is
+  352x224. Reducing the entire detailed illustration by roughly 4.5 times per
+  axis averaged away colour separation, material highlights and small props.
+- Godot imports the resulting PNG losslessly with mipmaps disabled. The visible
+  quality loss is therefore in the whole-room downscale, not texture
+  compression inside Godot.
+- Every cupboard, wall, floor and foreground edge is baked into one Sprite2D.
+  Even when the player's foot collider stops correctly, the full character is
+  drawn over the cupboard, creating the appearance that the player is inside it.
+
+Chunk-by-chunk production pipeline
+----------------------------------
+- Added docs/ART_DIRECTION.md with the locked 320x180 camera, 16x16 grid,
+  palette roles, depth layers, shop chunk order and per-chunk acceptance gate.
+- Added art/source/shop/asset_manifest.json to keep source targets separate from
+  tested runtime assets.
+- Created the first cupboard/bookshelf visual target using the original shop as
+  the strict palette, material, perspective and lighting reference.
+- Saved the generated source target as
+  art/source/shop/cupboard_concept_v01.png and retained a second copy in the
+  concept-art workspace as m19_shop_chunk_01_cupboard_concept_v01.png.
+- The cupboard is explicitly marked visual_target_not_runtime_ready. It must be
+  normalized to an exact 16px footprint, separated into body/foreground/light
+  layers and reviewed in-engine before replacing any current map pixels.
+
+Immediate cupboard and interaction correction
+----------------------------------------------
+- Extended the shop's north-wall fixture footprints to their painted bases so
+  the player's feet stop outside the cupboard, planter, map cabinet and right
+  bookshelf rather than inside their silhouettes.
+- Removed the old appointment interaction from the left cupboard. Ledger,
+  crystal, appointment-book, city-map and evidence probes now sit on the
+  visible desk or wall object they describe.
+- Extended navigation regression coverage for the corrected fixture cells and
+  moved the ledger smoke test onto the visible consultation desk.
+- Added a north-wall visual capture that drives the player into the real
+  collision instead of teleporting them into position.
+
+Verification completed
+----------------------
+- The cupboard source passed the asset inspection: valid 1145x1374 RGBA PNG,
+  real transparent pixels and no format errors. The manifest also parses as
+  valid JSON and keeps the source labelled as a visual target, not runtime art.
+- All 18 automated suites passed with zero assertion failures.
+- The complete playable-world smoke route passed. Its movement coverage now
+  tests the cupboard, waiting-area furniture and client collision separately,
+  using deterministic physics frames for the live movement check.
+- Generated and visually reviewed a fresh north-wall capture after driving the
+  player upward into collision. The player's feet stop on the floor below the
+  cupboard instead of entering the cabinet footprint.
+- `git diff --check` completed with no whitespace errors.
+
+
+Cupboard production chunk integrated (M19)
+===========================================
+Date: 4 September 2026
+
+Runtime art pipeline
+--------------------
+- Added tools/art/normalize_shop_cupboard.py so the first shop chunk can be
+  rebuilt deterministically from its saved source instead of edited by hand in
+  the imported map.
+- The tool ignores the source image's soft transparent halo, preserves the
+  visible cupboard's proportions, bottom-centres it on the grid, reduces noisy
+  near-duplicate colours and restores a hard pixel-art alpha edge.
+- Exported three independent 80x96 RGBA assets (5x6 tiles):
+  art/props/shop/cupboard_01_body.png,
+  art/props/shop/cupboard_01_foreground.png and
+  art/props/shop/cupboard_01_light.png.
+- The body uses 91 controlled colours and the separate eight-pixel base rail
+  uses 21. A warm local-light mask preserves candle/gold emphasis without
+  baking that effect into future actors.
+- Added art/source/shop/cupboard_01_native_preview.png for exact room-scale
+  comparison against the current background.
+
+Godot integration
+-----------------
+- Added CupboardChunk01 to the Oracle shop at grid position (16, 0), with body,
+  foreground-rail and additive local-light Sprite2D layers.
+- All wall-cupboard layers stay behind actors. The player can only approach
+  from the south, so drawing the rail over the actor would falsely clip their
+  torso and recreate the original "inside the cupboard" problem.
+- Nearest-neighbour filtering is explicit on every new layer. Existing
+  art-aligned collision continues to stop the player's feet below world y=96.
+- Extended the playable-world smoke check to require all three layers, their
+  80x96 size, their nearest filtering, their grid position and actor-safe depth.
+- Updated the art manifest, art-direction contract, architecture and handoff.
+  shop_cupboard_01 is now approved_runtime_v1; the rain-window bays are next.
+
+Visual review
+-------------
+- Saved a normal room capture as runtime_m19_shop_chunk01.png and a driven
+  collision capture as runtime_m19_shop_chunk01_collision.png in the concept-art
+  workspace. The cupboard now carries much clearer cobalt, violet, jade and
+  amber accents at gameplay scale while the player stops on the floor in front.
+
+Verification
+------------
+- Godot imported all three runtime PNGs and parsed the updated shop scene with
+  no asset or scene errors.
+- Raster QA confirmed exact 80x96 dimensions, usable alpha and controlled body
+  and rail palettes.
+- All 18 automated suites passed with zero assertion failures.
+- The complete playable-world smoke route passed, including the new cupboard
+  layer, texture-size, nearest-filter and actor-safe depth assertions.
+- `git diff --check` completed with no whitespace errors.
+
+Window-bay source target started
+--------------------------------
+- Created the next family source target: one connected three-bay rainy window,
+  curtain and walnut wall module using the approved cupboard plus the original
+  shop concept as strict visual references.
+- Saved it as art/source/shop/window_bays_concept_v01.png and archived a second
+  copy as m19_shop_chunk_02_window_bays_concept_v01.png in the concept-art
+  workspace.
+- Saved the final built-in image-generation prompt beside the source as
+  art/source/shop/window_bays_concept_v01_prompt.txt.
+- Source QA confirmed a valid 1619x971 RGBA PNG with real transparency.
+- The manifest targets a 160x96 runtime canvas (10x6 tiles) with separate rear
+  wall, window body, curtain foreground and rain/light layers. It remains
+  visual_target_not_runtime_ready until those deterministic gates are complete.
+
+
+Rain-window production chunk integrated (M19)
+=============================================
+Date: 4 September 2026
+
+Runtime art pipeline
+--------------------
+- Added tools/art/normalize_shop_window_bays.py. It hard-crops the generated
+  alpha halo, preserves aspect ratio, reduces colour noise and exports a fixed
+  160x96 (10x6 tile) runtime canvas.
+- Split every opaque source pixel into one of three non-duplicated material
+  layers: 54-colour walnut rear structure, 44-colour cobalt window body and
+  20-colour violet curtain foreground.
+- Exported a fourth gradient-capable rain/light mask for restrained additive
+  cobalt rain and amber reflections.
+- Added a native room preview and a checkerboard layer contact sheet beside the
+  source so both the composite and individual masks can be reviewed.
+
+Godot integration and visual correction
+---------------------------------------
+- Added WindowBaysChunk01 to the shop with four nearest-filtered Sprite2D layers.
+- The first in-engine candidate at (80, -16) made the bottom beam overlap the
+  consultation desk. The live capture caught this even though the standalone
+  preview looked acceptable.
+- Moved the complete chunk up exactly one 16px grid row to (80, -32). Its beam
+  now ends at world y=64, leaving the desk silhouette and interaction area clear.
+- All window layers remain behind actors, and the rain/light layer uses a low
+  additive strength so the blue glass stays vivid without bleaching the scene.
+- Extended the world smoke check to validate both production chunks, all seven
+  runtime layers, exact texture sizes, authored positions, nearest filtering and
+  actor-safe depth.
+
+Verification
+------------
+- Raster QA passed for all four 160x96 RGBA layers with usable transparency.
+- Godot imported the assets and parsed the updated shop scene without errors.
+- Saved and visually reviewed runtime_m19_shop_chunk02.png plus the driven
+  runtime_m19_shop_chunk02_collision.png capture in the concept-art workspace.
+- All 18 automated suites passed with zero assertion failures.
+- The complete playable-world smoke route passed.
+- The manifest now marks shop_window_bays_01 as approved_runtime_v1. Chunk 3 is
+  the notice board, back-room doorway and right storage.
+
+
+Notice-board, back-room-door and storage chunk integrated (M19)
+================================================================
+Date: 4 September 2026
+
+Source and recovery
+-------------------
+- Created one connected source module for the parchment city notice board,
+  open arched back-room entrance and narrow right-hand storage using the
+  approved cupboard, rainy windows and original room concept as visual-family
+  references.
+- Saved the original built-in image-generation prompt beside the sources as
+  art/source/shop/notice_door_storage_concept_v01_prompt.txt.
+- Preserved both generated attempts as notice_door_storage_concept_v01.png and
+  notice_door_storage_concept_v02.png. The generator baked a pale checkerboard
+  into RGB pixels twice, including after a requested transparent-background
+  edit, so neither image was falsely labelled runtime-ready.
+- Added deterministic border-connected backdrop extraction to produce the real
+  RGBA master notice_door_storage_extracted_v01.png with 534,429 transparent
+  pixels and no removal of enclosed paper, wood, curtain or doorway details.
+
+Runtime art pipeline
+--------------------
+- Added tools/art/normalize_shop_notice_door_storage.py and exported four exact
+  128x96 RGBA layers: doorway shadow, structural body, foreground trim and a
+  gradient-capable local-light mask.
+- The layer palettes contain 12, 97, 15 and 870 colours respectively. Every
+  file passed size and alpha QA, and the opaque layers use hard pixel edges.
+- Saved the native room composite and a four-layer checkerboard contact sheet
+  beside the source for reproducible visual review.
+
+Godot integration and doorway alignment
+---------------------------------------
+- Added NoticeDoorStorageChunk01 to the Oracle shop at grid position (208, 0).
+  Its four nearest-filtered Sprite2D layers stay behind characters; the amber
+  light mask uses restrained additive blending.
+- The normalized arch spans local x=54..94, putting its centre at world x=282,
+  within three pixels of the existing back-room entrance at world (280, 72).
+- Extended the smoke assertions to lock the chunk position, four texture sizes,
+  nearest filtering, actor-safe depth and the gameplay doorway anchor.
+- Added shot_shop_back_door.png to the visual capture route so the player can be
+  reviewed at the threshold before the automatic transition fires.
+
+Visual review and verification
+------------------------------
+- Saved and reviewed runtime_m19_shop_chunk03.png,
+  runtime_m19_shop_chunk03_collision.png and
+  runtime_m19_shop_chunk03_door.png in the concept-art workspace. The map board,
+  purple-curtained arch, lamp and book storage remain readable at game scale.
+- The complete playable-world smoke route passed, including the actual
+  back-room transition, collision, chair flow, clients and connected town.
+- All 18 automated suites passed with zero assertion failures, and
+  `git diff --check` found no whitespace errors.
+- The manifest now marks shop_notice_door_storage_01 approved_runtime_v1.
+  Chunk 4 is the consultation desk, crystal, books and client-chair foreground.
+
+
+Consultation-desk production chunk integrated (M19)
+===================================================
+Date: 4 September 2026
+
+Source and deterministic runtime pipeline
+-----------------------------------------
+- Generated a new isolated consultation cluster using the original shop, the
+  live chunk-3 room and the approved cupboard as strict visual-family inputs.
+  The source contains one celestial indigo rug, walnut desk, crimson client
+  chair, candles, ledger, crystal, green appointment book and quill.
+- Saved the built-in generation prompt as
+  art/source/shop/consultation_desk_concept_v01_prompt.txt and archived the
+  selected source in both the project and concept-art workspace.
+- The generated file contained an RGB checkerboard rather than genuine alpha.
+  Added connected-border extraction to remove only that pale neutral backdrop;
+  the resulting RGBA master contains 637,510 transparent pixels.
+- Added tools/art/normalize_shop_consultation_desk.py. It preserves proportions,
+  strengthens the approved colour/material treatment and exports exact 128x96
+  body, chair-foreground and additive local-light layers.
+- Final palettes contain 118 body colours, 27 chair-front colours and 374
+  gradient light colours. A native room preview and refreshed layer contact
+  sheet are saved beside the source.
+
+Godot integration and depth correction
+--------------------------------------
+- Added ConsultationDeskChunk01 at grid position (112, 48). Its nearest-filtered
+  body stays behind actors; the chair band and restrained candle/crystal light
+  sit above them where intentional.
+- Kept the working ledger, crystal and appointment anchors at world (152,104),
+  (176,104) and (200,104), with the client point at (168,120). The existing desk
+  collision remains the single source for both player blocking and navigation;
+  the decorative rug stays walkable.
+- Removed the old DeskChairFront crop from the whole-room background. The new
+  foreground file now owns that depth edge directly.
+- The first in-engine foreground candidate included the desk lip and runner.
+  Because fixed z-order then hid the Oracle's head above the chair, that version
+  was rejected. The accepted mask is limited to local (43,64)..(78,86), the same
+  world-space chair band used by the earlier proven seating treatment.
+- Extended the world smoke contract for all three 128x96 layers, their grid
+  position, nearest filtering and intentional actor-front depth.
+
+Visual review
+-------------
+- Added shot_shop_consultation_desk.png, which walks the real player north into
+  the desk collision before capturing the visible interaction prompt and depth.
+- Saved the approved live captures as runtime_m19_shop_chunk04.png and
+  runtime_m19_shop_chunk04_collision.png in the concept-art workspace. The
+  corrected render keeps the Oracle's head and upper body visible while the
+  lower body sits naturally behind the crimson chair front.
+- The complete playable-world smoke route passed after integration and again
+  after the foreground correction.
+- All 18 automated suites passed with zero assertion failures, the manifest
+  parsed as valid JSON, and `git diff --check` found no whitespace errors.
+- The manifest now marks shop_consultation_desk_01 approved_runtime_v1. Chunk 5
+  is the waiting nook, with both existing usable seats preserved.
+
+
+Waiting-nook production chunk integrated (M19)
+===============================================
+Date: 4 September 2026
+
+Source family and runtime layering
+----------------------------------
+- Generated an inward-facing two-chair waiting nook with a walnut tea table,
+  flowers, candle, celestial rug and jade corner plant using the original room,
+  live chunk-4 capture and approved desk as family references.
+- The furniture source again contained a baked RGB checkerboard. Connected-edge
+  extraction produced waiting_nook_extracted_v01.png with 580,882 transparent
+  pixels. A second built-in generation created a dedicated rug source with real
+  alpha so the furniture and ground could be scaled independently.
+- Saved both generation prompts beside their versioned sources and archived both
+  selected images in the concept-art workspace.
+- Added tools/art/normalize_shop_waiting_nook.py. It exports exact 112x112
+  ground, furniture body, paired chair-front and local-light layers with 48, 98,
+  46 and 74 colours respectively.
+
+Scale, clearing and seat alignment
+----------------------------------
+- Rejected the first 108px-wide furniture pass after its live capture: the
+  chairs dwarfed the 32px characters and the rug overlapped the consultation
+  desk. Rejected a second full-canvas-rug pass because it still dominated the
+  room and exposed old baked plants at its lower edge.
+- The approved pass uses 82px-wide furniture over an 88x72 rug. A 48px clean
+  floor strip sampled from matching rows of the original room is mirrored under
+  the nook to clear the obsolete vertical-chair/table/plant pixels before the
+  new ground is drawn. The later full-floor chunk is the permanent replacement
+  for this documented bridge.
+- Kept the stable seat cells at world (56,120) and (88,120), but redesigned the
+  art around them: the left chair faces right, the right chair faces left, and
+  the table sits on its existing central solid cells. The previous background
+  crops are disabled, so only the new chair-front layer masks seated actors.
+- The rug stays walkable, chair cells remain navigable/occupiable, and the same
+  room seat reservation prevents a player and scheduled client sharing a chair.
+
+Godot integration and review
+----------------------------
+- Added WaitingNookChunk01 at grid position (16,80). The ground stays at the
+  background depth, furniture sits behind actors, and chair fronts plus the
+  restrained candle glow appear above them intentionally.
+- Extended the smoke contract to require all four 112x112 nearest-filtered
+  layers, their position/depth roles and both exact seat cells.
+- Saved the approved runtime_m19_shop_chunk05.png and
+  runtime_m19_shop_chunk05_seated.png captures. They show the compact nook beside
+  the desk, the Oracle seated in the left chair and a client occupying the right
+  chair without overlap or oversized furniture.
+- The manifest now marks shop_waiting_nook_01 approved_runtime_v1. Chunk 6 is
+  the lower right-wall evidence drawer, coin box and prop storage.
+- Refreshed the final four-layer preview after the clean-floor and palette pass.
+  The complete world smoke route passed, all 18 automated suites remained
+  green, the asset manifest parsed successfully, and `git diff --check` found
+  no whitespace errors.
+
+
+Right-wall evidence and coin storage integrated (M19)
+======================================================
+Date: 4 September 2026
+
+Source selection and normalization
+----------------------------------
+- Generated a colourful walnut, brass, indigo, ceramic and parchment storage
+  module using the original room, current runtime and approved shop chunks as
+  family references. The first source had genuine alpha but its very tall
+  inventory-stack silhouette could not keep both gameplay anchors at 32px
+  character scale, so it was retained as a rejected source rather than forced
+  into the room.
+- Generated and selected a shorter L-shaped second composition with a
+  three-drawer evidence cabinet, runner-covered console, open coin box, compact
+  scroll jar and a single lantern. Its baked neutral RGB checkerboard was
+  removed through deterministic border-connected extraction, yielding
+  right_storage_extracted_v01.png with 928,093 transparent pixels.
+- Saved both generated sources and prompts in the project and concept-art
+  archive. Added tools/art/normalize_shop_right_storage.py to rebuild exact
+  64x128 ground, body, console-front and additive light layers.
+- The final layers contain 35, 116, 50 and 660 colours respectively and pass
+  exact-size, RGBA and nonempty-alpha validation. Native and four-layer previews
+  are stored beside the source.
+
+Godot integration, collision and depth
+--------------------------------------
+- Added RightStorageChunk01 at grid position (288,64). A same-row 48px clean
+  floor strip removes the retired baked right-wall props under the new module;
+  chunk 7 replaces this and the waiting-nook bridge with the permanent floor.
+- Preserved the evidence drawer at world (312,104) and coin box at (296,168).
+  Added a two-by-two solid console footprint at cells (18,8)..(19,9), while the
+  existing east-wall and upper-cabinet solids continue to protect the rest of
+  the object. Both probes stay reachable from the open room.
+- The first live foreground mask used local y=77..96 and covered the Oracle's
+  head and torso at the coin box. That pass was rejected. The approved mask is
+  limited to y=88..96, so only the lowest console/brass lip draws over the
+  character and their upper body remains readable.
+- Extended the world smoke contract for the four 64x128 layers, position,
+  nearest filtering, actor-front depth roles, exact anchors and successful
+  discovery of both named interactions.
+
+Visual review
+-------------
+- Added deterministic coin-box and evidence-drawer captures to tools/shot.gd.
+  Saved the final runtime_m19_shop_chunk06.png,
+  runtime_m19_shop_chunk06_collision.png and
+  runtime_m19_shop_chunk06_evidence.png images in the concept-art workspace.
+- The accepted renders show the new module at believable character scale, the
+  Oracle stopped at the console with a visible upper body, and both prompts
+  aligned to the painted furniture.
+- The complete playable-world smoke route passed after the corrected mask and
+  the manifest now marks shop_right_storage_01 approved_runtime_v1. Chunk 7 is
+  the room-wide floorboards and celestial runner replacement.
+- All 18 automated suites passed with zero assertion failures after the final
+  integration. The manifest parsed as valid JSON and `git diff --check` found
+  no whitespace errors. The first restricted test invocation could not write
+  its temporary save files; the normal permitted run passed every save test.
+
+
+Continuous shop floor and entrance runner integrated (M19)
+===========================================================
+Date: 4 September 2026
+
+Production floor sources
+------------------------
+- Generated a clean edge-to-edge 1870x841 horizontal floorboard source at the
+  exact 20:9 target aspect. It uses deep plum walnut, midnight-indigo window
+  reflection, warm chestnut wear, varied plank lengths and restrained knots
+  without furniture or room-frame pixels.
+- Generated a separate 887x1774 genuine-alpha celestial runner with a violet
+  field, aged-gold double border, crescent, diamond/eye and star motifs. Its 1:2
+  aspect maps directly to the intended entrance path without distortion.
+- Saved both sources and prompts in the project and concept-art archive. Added
+  tools/art/normalize_shop_floor.py to export exact 320x144 floorboards and
+  runner layers plus a complete native-room composite.
+- The normalized floorboards use 25 controlled colours; the full-canvas runner
+  layer uses 85. Both pass RGBA, exact-size and nonempty validation and have a
+  dedicated two-layer contact sheet.
+
+Integration and temporary-layer retirement
+------------------------------------------
+- Added ShopFloorChunk01 at room position (16,64), covering only the 20x9-tile
+  walkable interior. The original structural side walls, street-facing wall and
+  stone threshold remain visible around it.
+- Mounted the floorboards and runner behind every actor and production furniture
+  layer. The runner's visible 56x112 area begins at local (132,32), aligning its
+  lower tassels with the street threshold and its upper edge beneath the desk.
+- The continuous opaque ground now clears all remaining baked waiting chairs,
+  plants, right-wall table and floor clutter. Removed the waiting-nook mirrored
+  floor bridge so its Ground owns only the rug. Replaced the right-storage clean
+  strip with a compact contact shadow. Their previews and palette counts were
+  refreshed after the change.
+- Extended the smoke contract to require both 320x144 nearest-filtered layers at
+  their exact room position. Collision and navigation remain sourced entirely
+  from the existing solid-cell dictionary; the floor is visual only.
+
+Visual review
+-------------
+- Saved runtime_m19_shop_chunk07.png and
+  runtime_m19_shop_chunk07_seated.png in the concept-art workspace. The accepted
+  live render shows one continuous, more colourful floor, a clear entrance-to-
+  desk path, clean furniture silhouettes and an unchanged usable seated pose.
+- The complete playable-world smoke route passed with the new floor. The
+  manifest now marks shop_floor_01 approved_runtime_v1. Chunk 8 is the final
+  foreground-edge and local-light integration pass for the shop vertical slice.
+- All 18 automated suites passed after the permanent floor integration; the
+  manifest parsed successfully and `git diff --check` remained clean.
+
+
+Final shop edge-depth and ambient-light integration (M19)
+=========================================================
+Date: 4 September 2026
+
+Unified presentation layers
+---------------------------
+- Added tools/art/normalize_shop_finish.py to build two deterministic full-room
+  352x224 layers from the approved chunk positions. The edge-shade layer uses a
+  76-colour violet-black alpha ramp around structural sides, lower corners and
+  north-fixture bases. It renders at z=-2 behind actors.
+- The 9,547-colour gradient light layer combines soft cobalt rain-window shafts
+  with restrained amber pools at the cupboard, consultation desk, notice wall
+  and evidence/coin workstation. It renders additively at z=7 with 0.34 scene
+  modulation, so it colours both the environment and character silhouettes
+  without flattening their source sprites.
+- The effect is static and deterministic: it introduces no flicker and behaves
+  identically under reduced motion. Both layers pass exact-size, RGBA and alpha
+  validation; a native composite and two-layer contact sheet are retained.
+
+Scene integration and final visual review
+-----------------------------------------
+- Added ShopFinishChunk01 at room origin. Its edge shade stays behind actors and
+  its ambient light is the only room-wide actor-front layer. The existing local
+  chunk lights remain restrained points of detail beneath the unified pass.
+- Extended the world smoke contract to require both layers, their full room
+  dimensions, nearest filtering, authored position and intended depth roles.
+  Collision, navigation, interactions, seating and simulation remain unchanged.
+- Saved runtime_m19_shop_final.png, runtime_m19_shop_final_seated.png and
+  runtime_m19_shop_final_coin.png in the concept-art workspace. The accepted
+  live renders preserve readable sprites/prompts while adding cool rain spill,
+  warm work-area focus and stronger room-edge depth.
+- The shop environment's eight-chunk production-art vertical slice is complete.
+  Market Street is the next location to receive this same chunk-first pipeline;
+  bespoke seated character frames remain a separate open polish item.
+- Final verification passed: all 18 automated suites, the complete playable-
+  world smoke route, all four affected art-build script compile checks, the
+  eight-entry JSON asset manifest, and `git diff --check` are clean. The JSON
+  parse messages printed during test_save are its intentional corrupt-save
+  recovery cases; the suite reports zero failures.

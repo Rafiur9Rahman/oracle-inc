@@ -1,0 +1,58 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/location_banner.gd" id="1_banner"]
+
+[sub_resource type="StyleBoxFlat" id="banner_panel"]
+bg_color = Color(0.067, 0.075, 0.13, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.839, 0.659, 0.294, 0.78)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="LocationBanner" type="MarginContainer"]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 58.0
+offset_right = 230.0
+offset_bottom = 118.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1_banner")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("banner_panel")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 8
+
+[node name="Stack" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Kicker" type="Label" parent="Panel/Margin/Stack"]
+layout_mode = 2
+theme_type_variation = &"Gold"
+text = "LOCATION"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+
+[node name="Name" type="Label" parent="Panel/Margin/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Central Square"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22

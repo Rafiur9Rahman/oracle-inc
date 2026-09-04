@@ -1,0 +1,16 @@
+Generation mode: OpenAI built-in image generation
+Date: 4 September 2026
+
+Use case: stylized-concept
+Asset type: production source target for a layered 2D Godot shop furniture chunk
+Primary request: Create one isolated Oracle consultation-desk module: an indigo-and-gold rectangular rug, a carved dark-walnut writing desk, three clearly separated tabletop focal groups, and one crimson velvet client chair below the desk.
+Input images: Image 1 is the original full-room composition and exact furniture-layout reference; Image 2 is the current in-game room and approved scale/color context; Image 3 is the approved cupboard reference for pixel clusters, walnut, cobalt, violet, gold, and material rendering.
+Scene/backdrop: genuinely transparent background outside the furniture cluster; no checkerboard, no room walls, no extra floor beyond the complete rug.
+Subject: top-down three-quarter orthographic desk cluster. On the desktop, arrange warm candles and a small closed ledger on the left, a luminous blue-violet crystal orb in a gold stand at the center, and a green appointment book with a pale quill on the right. Put a single high-backed crimson client chair below the desk, slightly left of the desk's exact center, matching the supplied room layout.
+Style/medium: crisp handcrafted pixel-art source with deliberate clusters and readable materials, matching the approved references; richer and more colorful than a whole-room downscale.
+Composition/framing: 4:3 isolated module with generous transparent padding; complete object, no cropped edges. Design for deterministic normalization to a 128x96 runtime canvas. At final scale the rug should nearly fill the width, desk should occupy the upper-middle, and chair should remain distinct in the lower-middle. Keep the three tabletop groups spaced so their final interaction anchors can land near x40, x64, and x88 within the 128px canvas; chair center near x56.
+Lighting/mood: cool rainy cobalt ambient fill from upper left, warm amber candle highlights, restrained crystal glow; mysterious but welcoming.
+Color palette: deep ink shadow, indigo environment shadow, dark walnut, oracle violet, rain cobalt, crimson upholstery, parchment, jade green, restrained gold, candle yellow.
+Materials/textures: carved walnut and brass hardware, woven indigo rug with sparse celestial gold motifs, faceted/glass crystal, embossed green leather book, red velvet chair.
+Constraints: exactly one desk, one rug, and one client chair; preserve the original room's top-down three-quarter projection; object bases and walkable edges must be obvious at native game scale; no characters; no wall structure; no extra cabinets; no large cast shadow outside the rug; transparent outside the module.
+Avoid: readable text, labels, UI, watermark, signature, mockup border, white background, grey checkerboard, duplicated furniture, photorealism, soft blurry pseudo-pixels, excessive single-pixel noise.

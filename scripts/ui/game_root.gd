@@ -13,6 +13,8 @@ const LOCATIONS := {
 	&"oracle_shop": "res://scenes/locations/oracle_shop.tscn",
 	&"back_room": "res://scenes/locations/back_room.tscn",
 	&"lantern_market": "res://scenes/locations/lantern_market.tscn",
+	&"central_square": "res://scenes/locations/central_square.tscn",
+	&"civic_temple_quarter": "res://scenes/locations/civic_temple_quarter.tscn",
 }
 
 var _player: CharacterBody2D
@@ -58,6 +60,9 @@ func _fit_stage() -> void:
 	%Stage.position = ((win - BASE * k) * 0.5).round()
 
 func _load_location(location_id: StringName, spawn_id: StringName) -> void:
+	if not LOCATIONS.has(location_id):
+		push_error("Unknown location: %s" % location_id)
+		return
 	if _room != null:
 		_room.queue_free()
 	var scene: PackedScene = load(LOCATIONS[location_id])
@@ -81,6 +86,7 @@ func _load_location(location_id: StringName, spawn_id: StringName) -> void:
 	ExplorationSystem.set_location(location_id)
 	NPCScheduleSystem.populate(GameState.campaign, _room)
 	MarketNpcSystem.populate(GameState.campaign, _room)
+	%LocationBanner.show_location(Room.display_name_for(location_id))
 
 func _on_door(location_id: StringName, spawn_id: StringName, _facing: StringName) -> void:
 	if ExplorationSystem.held_tags().has(&"transition"):

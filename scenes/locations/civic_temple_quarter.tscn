@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/civic_temple_quarter.gd" id="1_quarter"]
+[ext_resource type="Texture2D" path="res://art/maps/civic_temple_quarter_background.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/world/town_atmosphere.tscn" id="3_atmo"]
+
+[node name="CivicTempleQuarter" type="Node2D"]
+script = ExtResource("1_quarter")
+location_id = &"civic_temple_quarter"
+bounds = Rect2(0, 0, 512, 320)
+
+[node name="Background" type="Sprite2D" parent="."]
+texture_filter = 1
+z_index = -10
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="TownAtmosphere" parent="." instance=ExtResource("3_atmo")]
+area_size = Vector2(512, 320)
+lamp_points = PackedVector2Array(232, 218, 296, 218)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="AmbientSpawns" type="Node2D" parent="."]

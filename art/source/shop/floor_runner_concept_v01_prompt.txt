@@ -1,0 +1,11 @@
+Create one isolated long celestial runner for the referenced top-down pixel-art
+oracle shop, designed to normalize to roughly 56x112 beside a 32px character.
+Use royal indigo and violet wool, restrained wine-red accents, an aged-gold
+double border and sparse readable embroidery: small star, crescent moon,
+diamond/eye constellation and radiant eight-point star. Add slight edge wear,
+short lower tassels and only an immediate contact shadow.
+
+Match the approved desk and waiting rugs without copying either. No furniture,
+character, floorboards, walls, doorway, props, HUD, text, checkerboard or
+variants. One straight symmetrical rug on genuine transparent alpha with crisp
+intentional pixel clusters.

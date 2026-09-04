@@ -6,6 +6,8 @@ extends CharacterBody2D
 ## Collision layers: 1 world, 2 player, 4 interactables, 8 doors.
 
 const SPEED := 62.0
+const STANDING_SPRITE_POSITION := Vector2(0, -15)
+const SEATED_SPRITE_POSITION := Vector2(0, -11)
 ## Walk sheets are a strict 3-col x 4-row grid. Row order: down, left, right, up.
 const ROW := {&"down": 0, &"left": 1, &"right": 2, &"up": 3}
 const FACE_VEC := {
@@ -15,16 +17,24 @@ const FACE_VEC := {
 var facing: StringName = &"down"
 var _walk_time := 0.0
 var _target: Node = null
+var _seat: Seat = null
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _probe: Area2D = $Probe
 
 func _ready() -> void:
+	add_to_group(&"player")
 	_probe.area_entered.connect(func(_a: Area2D) -> void: _refresh_target())
 	_probe.area_exited.connect(func(_a: Area2D) -> void: _refresh_target())
 	_apply_frame()
 
 func _physics_process(delta: float) -> void:
+	if is_seated():
+		velocity = Vector2.ZERO
+		_walk_time = 0.0
+		_apply_frame()
+		return
+
 	var dir := Vector2.ZERO
 	if not ExplorationSystem.is_locked():
 		dir = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
@@ -43,13 +53,55 @@ func _physics_process(delta: float) -> void:
 	_apply_frame()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"interact") and not ExplorationSystem.is_locked() and _target != null:
-		_target.interact()
+	if not event.is_action_pressed(&"interact") or ExplorationSystem.is_locked():
+		return
+	if is_seated():
+		_seat.interact_with(self)
+		get_viewport().set_input_as_handled()
+	elif _target != null:
+		if _target.has_method(&"interact_with"):
+			_target.interact_with(self)
+		else:
+			_target.interact()
 		get_viewport().set_input_as_handled()
 
 ## The interactable currently in front of the player, or null.
 func current_target() -> Node:
 	return _target
+
+func is_seated() -> bool:
+	return is_instance_valid(_seat)
+
+func sit_on(seat: Seat, pos: Vector2, face: StringName) -> void:
+	_seat = seat
+	global_position = pos.round()
+	facing = face
+	velocity = Vector2.ZERO
+	_walk_time = 0.0
+	_sprite.position = SEATED_SPRITE_POSITION
+	_target = seat
+	_apply_frame()
+	EventBus.interaction_prompt_changed.emit(seat.get_prompt())
+
+func stand_from_seat(pos: Vector2, face: StringName) -> void:
+	_seat = null
+	global_position = pos.round()
+	facing = face
+	velocity = Vector2.ZERO
+	_walk_time = 0.0
+	_sprite.position = STANDING_SPRITE_POSITION
+	_target = null
+	_apply_frame()
+	EventBus.interaction_prompt_changed.emit("")
+
+## Called when the occupied chair leaves the tree during a room transition.
+func cancel_seat(seat: Seat) -> void:
+	if _seat != seat:
+		return
+	_seat = null
+	_sprite.position = STANDING_SPRITE_POSITION
+	_target = null
+	EventBus.interaction_prompt_changed.emit("")
 
 ## Of the areas overlapping the probe, the interactable closest to the probe
 ## point (which sits just ahead of the player in the facing direction). Static
@@ -68,10 +120,15 @@ static func nearest_interactable(probe_pos: Vector2, areas: Array) -> Node:
 	return best
 
 func teleport(pos: Vector2, face: StringName) -> void:
+	if is_instance_valid(_seat):
+		var old_seat := _seat
+		_seat = null
+		old_seat.release_occupant(self)
 	global_position = pos.round()
 	facing = face
 	velocity = Vector2.ZERO
 	_walk_time = 0.0
+	_sprite.position = STANDING_SPRITE_POSITION
 	_apply_frame()
 
 # --- internals --------------------------------------------------------
@@ -88,6 +145,8 @@ func _apply_frame() -> void:
 	_sprite.frame = int(ROW[facing]) * 3 + col
 
 func _refresh_target() -> void:
+	if is_seated():
+		return
 	var best := nearest_interactable(_probe.global_position, _probe.get_overlapping_areas())
 	if best == _target:
 		return

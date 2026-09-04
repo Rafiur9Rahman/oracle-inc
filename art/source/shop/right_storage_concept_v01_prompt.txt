@@ -1,0 +1,15 @@
+Create one isolated production concept-art module for the lower right-wall
+storage corner of a top-down 2D pixel-art oracle shop RPG. Match the original
+room, the live chunk-5 game capture, the approved notice/back-door source, the
+consultation desk and the waiting nook as one strict visual family.
+
+The final object must read beside a 32px character inside a 64x112 runtime
+canvas at world (288,80). Build a narrow walnut evidence drawer at upper-right,
+a slim indigo-runner console below it, and an open brass coin box toward the
+lower-left. Add restrained scrolls, a deep-blue ceramic vessel, evidence
+packets and one small amber light. Use rich walnut, oxblood, violet-blue,
+parchment, jade and aged-brass separation with crisp hard pixel clusters.
+
+No character, chair, desk, window, doorway, room floor, wall, HUD, text,
+border, frame, plant, isometric base or multiple variations. Keep the complete
+object cluster isolated on genuine transparent alpha.

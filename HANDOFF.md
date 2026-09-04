@@ -1,10 +1,10 @@
 # Oracle Inc. — session handoff
 
-_Last updated: 2026-09-03_
+_Last updated: 2026-09-04_
 
 ## Where we are
 
-**Milestones M0–M15 complete and committed. M15 not yet pushed.**
+**Milestones M0–M15 committed. M16–M18 are complete locally and not committed.**
 Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master` · HEAD = `M15: ambient street life + the street informant` (`8b4d6d9`).
 
 - **M0–M10** — the full deterministic simulation backend (menu-driven originally,
@@ -32,11 +32,25 @@ Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master`
   `prophecies_panel` then shows a Difficulty/Exposure/odds block for bought
   prophecies. Not Orso — he stays a scheduled client. See `docs/ARCHITECTURE.md`
   §§"Ambient street life (M15a)" / "The street informant + prophecy dossiers".
+- **M16–M17** — the approved shop and three town concepts are connected as
+  playable static-background rooms, with hand-authored collision/navigation,
+  ambient crowds, rain/lamp atmosphere, location cards and readable exits.
+- **M18** — corrected the major art/collision mismatches, aligned the back-room
+  transition with its visible door, and added reusable player/client seating in
+  the shop. The real player body, seat occupancy and town route are covered by
+  automated tests and the world smoke scene.
+- **M19 shop environment complete** — all eight production-art chunks pass the
+  frame, palette, alpha, layer, collision and live-capture gates documented in
+  `docs/ART_DIRECTION.md` and `art/source/shop/asset_manifest.json`: cupboard,
+  rain windows, notice/back-room wall, consultation desk, waiting nook,
+  evidence/coin workstation, continuous floor/runner, and the final edge/light
+  integration. Both chairs and every named shop interaction remain usable.
+  Character-specific seated frames remain a separate open polish item.
 
-**Test status:** 18 headless suites green (`res://tests/run_all.tscn` — new
-`test_informant.gd`; M15a adds 2 cases to `test_navigation`) +
-`res://tools/world_smoke.tscn` green (adds `_test_market_ambient`,
-`_test_informant`).
+**Test status:** 18 headless suites green (`res://tests/run_all.tscn`) +
+`res://tools/world_smoke.tscn` green. M18 adds visual-solid regression points,
+real `CharacterBody2D` collision, player sit/stand, occupancy and seated movement
+locking to `test_navigation`, plus the live chair flow to the smoke route.
 
 > **Gotcha:** new `class_name` scripts aren't visible to headless
 > `run_all.tscn` until the class cache is rebuilt. After adding one, run
@@ -50,23 +64,28 @@ down/left/right/up, col 1 idle). Regenerate with `tools/make_char_sheets.py`
 from `D:\Programs\Oracle inc concept art\` (outside the repo). Still
 placeholder-grade (mechanical downscale, not hand-pixelled).
 
-## OPEN DECISION — environment/background art
+## Environment/background art status
 
 The concept folder also has environment art:
 `oracle_shop_empty_concept_v01.png`, `town_market_street_concept_v01.png`,
 `town_central_market_square_concept_v01.png`,
 `town_civic_temple_quarter_concept_v01.png`, plus `TOWN_CONCEPT_NOTES_v01.md`.
 
-**These are NOT wired in.** The shop and market use placeholder SVG tile atlases.
-The notes explicitly say the concepts are mood/layout references, not tilemaps,
-and shouldn't be imported directly. Options discussed:
-- A: use each concept as a static background `Sprite2D` with the existing
-  collision/nav hand-tuned to match (fast, throwaway before a real tileset).
-- B: full 16×16 layered tileset pass (real pixel-art work, days).
-- C: keep greyboxing, defer all art to one dedicated pass.
-
-**The user said "wait, don't do anything yet" on this.** Do not touch the
-environment art or start an art pass until they choose.
+The concepts are now wired as static prototype backgrounds (M16). M18 tightened
+their physical alignment, but they still contain baked props, lighting and
+weather. The M19 shop environment slice is now complete: the cupboard, rainy
+windows, notice-board/back-room-door wall and consultation-desk chunks have
+passed their grid, palette, alpha, layer, collision and in-engine gates. The
+waiting nook has also passed, including two real seated-player/client captures.
+The lower right-wall evidence/coin workstation is now approved too: both prompts
+remain reachable, its console has art-aligned collision, and the corrected front
+lip keeps the player readable. The continuous 320×144 floor/runner chunk is now
+approved as well; it removes the remaining baked floor props and retires both
+temporary copied-floor bridges without changing collision. The approved final
+edge-depth and ambient-light pass now unifies cool rain spill and warm work areas
+without changing gameplay. Reuse this pipeline on Market Street next. Do not
+call the remaining whole-room PNGs or generated source targets final tiles or
+production art.
 
 ## Open follow-ups (not blocking)
 
@@ -83,13 +102,16 @@ environment art or start an art pass until they choose.
   Mara line). Neither was in M15 scope.
 - Captain Orso Vale's loyal-informant-vs-smuggler arc (design doc §Characters)
   is untouched — a later dedicated milestone, not this nameless street contact.
+- **Seated art is provisional** — M18 lowers the appropriate idle frame behind
+  an exact chair-front mask, which reads correctly in context but is not a
+  bespoke seated animation. M19 should normalize the existing front/side seated
+  concepts into fixed runtime cells and create the missing Oracle seated poses.
 
 ## How to work here
 
-- **Stop for review after each milestone** — *except* the user explicitly
-  authorised running M15a → M15b back to back without a sign-off gate between
-  them. Still: state goal + acceptance criteria, smallest slice, run all tests,
-  report what changed.
+- The user explicitly asked work to continue without waiting for milestone
+  agreement. Still state the goal and acceptance criteria, use the smallest
+  safe slice, run all tests, and report what changed.
 - **Do not** restart the project, replace the architecture, or discard the
   prophecy / operation / evidence / event / ending / settings / save / testing
   systems. The M0–M10 simulation stays as the backend, untouched.

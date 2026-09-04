@@ -1,0 +1,14 @@
+Generation mode: OpenAI built-in image generation
+Date: 4 September 2026
+
+Use case: stylized-concept
+Asset type: isolated ground layer for the Oracle-shop waiting nook
+Primary request: Create one complete rectangular violet-and-gold celestial area rug only, matching the supplied Oracle shop furniture family.
+Input images: Image 1 defines the waiting-nook rug colors and celestial motifs; Image 2 defines the approved rug pixel clustering and gold border treatment; Image 3 defines the current in-game scale and cool rainy lighting.
+Scene/backdrop: genuine transparent background outside the rug; no checkerboard, no floor, no furniture.
+Subject: a low-profile woven rectangular rug viewed in the same top-down three-quarter orthographic projection as the references, with a restrained double gold border, a central crescent/oracle motif, sparse stars, and darker indigo wear toward the center.
+Style/medium: crisp handcrafted pixel-art source with deliberate clusters and the exact same palette/material family as the supplied rugs.
+Composition/framing: 7:6 canvas, rug nearly fills the width and height, complete uncropped edges, useful as a full 112x96 ground-clearing layer beneath smaller furniture.
+Lighting/mood: cool cobalt ambient light with restrained warm gold thread; low contrast enough to remain walkable.
+Constraints: exactly one flat rug; no raised objects; no shadows outside the rug; transparent outside the complete rug.
+Avoid: chairs, tables, plants, candles, characters, walls, floorboards, readable text, labels, UI, watermark, signature, mockup frame, white background, grey checkerboard, photorealism, blur, excessive noise.

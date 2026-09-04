@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_root.gd" id="1_gr"]
 [ext_resource type="PackedScene" path="res://scenes/shared/top_bar.tscn" id="2_hud"]
 [ext_resource type="PackedScene" path="res://scenes/shared/interaction_prompt.tscn" id="3_ip"]
 [ext_resource type="PackedScene" path="res://scenes/dialogue/dialogue_box.tscn" id="4_db"]
 [ext_resource type="PackedScene" path="res://scenes/shared/pause_menu.tscn" id="5_pm"]
+[ext_resource type="PackedScene" path="res://scenes/shared/location_banner.tscn" id="6_lb"]
 
 [node name="GameRoot" type="Control"]
 layout_mode = 3
@@ -44,6 +45,8 @@ render_target_update_mode = 4
 [node name="HUD" parent="Overlays" instance=ExtResource("2_hud")]
 
 [node name="InteractionPrompt" parent="Overlays" instance=ExtResource("3_ip")]
+
+[node name="LocationBanner" parent="Overlays" instance=ExtResource("6_lb")]
 
 [node name="DialogueBox" parent="Overlays" instance=ExtResource("4_db")]
 

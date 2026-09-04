@@ -11,6 +11,10 @@ func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 
+func _physics_frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
 func _fail(msg: String) -> void:
 	push_error("world_smoke: " + msg)
 	ok = false
@@ -29,12 +33,17 @@ func _ready() -> void:
 		return
 	if ExplorationSystem.current_location != &"oracle_shop":
 		_fail("did not start in the oracle shop")
+	_check_location_presentation(&"oracle_shop", false)
 
+	_test_shop_art_chunk()
 	await _test_collision()
+	await _test_right_storage_interactions()
+	await _test_player_seat()
 	await _test_lock()
 	await _test_ledger()
 	await _test_client_arrives()
 	await _test_market_round_trip()
+	await _test_town_route()
 	await _test_market_ambient()
 	await _test_informant()
 	await _test_door_and_rest()
@@ -43,6 +52,104 @@ func _ready() -> void:
 	GameState.reset()
 	get_tree().quit(0 if ok else 1)
 
+func _test_shop_art_chunk() -> void:
+	var room: Node = _root.get_node("Stage/World").get_child(0)
+	_check_shop_art_chunk(
+		room,
+		&"ShopFloorChunk01",
+		Vector2(16, 64),
+		Vector2i(320, 144),
+		[&"Floorboards", &"Runner"],
+	)
+	_check_shop_art_chunk(
+		room,
+		&"CupboardChunk01",
+		Vector2(16, 0),
+		Vector2i(80, 96),
+		[&"Body", &"Foreground", &"LocalLight"],
+	)
+	_check_shop_art_chunk(
+		room,
+		&"WindowBaysChunk01",
+		Vector2(80, -32),
+		Vector2i(160, 96),
+		[&"RearWall", &"WindowBody", &"CurtainForeground", &"RainLight"],
+	)
+	_check_shop_art_chunk(
+		room,
+		&"NoticeDoorStorageChunk01",
+		Vector2(208, 0),
+		Vector2i(128, 96),
+		[&"DoorwayShadow", &"Body", &"Foreground", &"LocalLight"],
+	)
+	_check_shop_art_chunk(
+		room,
+		&"ConsultationDeskChunk01",
+		Vector2(112, 48),
+		Vector2i(128, 96),
+		[&"Body", &"Foreground", &"LocalLight"],
+		[&"Foreground", &"LocalLight"],
+	)
+	_check_shop_art_chunk(
+		room,
+		&"WaitingNookChunk01",
+		Vector2(16, 80),
+		Vector2i(112, 112),
+		[&"Ground", &"Body", &"Foreground", &"LocalLight"],
+		[&"Foreground", &"LocalLight"],
+	)
+	_check_shop_art_chunk(
+		room,
+		&"RightStorageChunk01",
+		Vector2(288, 64),
+		Vector2i(64, 128),
+		[&"Ground", &"Body", &"Foreground", &"LocalLight"],
+		[&"Foreground", &"LocalLight"],
+	)
+	_check_shop_art_chunk(
+		room,
+		&"ShopFinishChunk01",
+		Vector2.ZERO,
+		Vector2i(352, 224),
+		[&"EdgeShade", &"AmbientLight"],
+		[&"AmbientLight"],
+	)
+	if room.call(&"back_room_door_world") != Vector2(280, 72):
+		_fail("shop back-room door moved away from the painted doorway")
+	if room.call(&"evidence_interaction_world") != Vector2(312, 104):
+		_fail("shop evidence probe moved away from its painted drawer")
+	if room.call(&"coin_box_interaction_world") != Vector2(296, 168):
+		_fail("shop coin-box probe moved away from its reachable front edge")
+
+func _check_shop_art_chunk(
+		room: Node,
+	chunk_name: StringName,
+	expected_position: Vector2,
+	expected_size: Vector2i,
+	layer_names: Array,
+	actor_foreground_layers: Array = []) -> void:
+	var chunk := room.get_node_or_null(NodePath(chunk_name)) as Node2D
+	if chunk == null:
+		_fail("shop art chunk %s was not mounted" % chunk_name)
+		return
+	if chunk.position != expected_position:
+		_fail("shop art chunk %s is off its authored grid position" % chunk_name)
+
+	for layer_name: StringName in layer_names:
+		var layer := chunk.get_node_or_null(NodePath(layer_name)) as Sprite2D
+		if layer == null or layer.texture == null:
+			_fail("shop art chunk %s is missing its %s layer" % [chunk_name, layer_name])
+			continue
+		if Vector2i(layer.texture.get_width(), layer.texture.get_height()) != expected_size:
+			_fail("shop art chunk %s has a mis-sized %s layer" % [chunk_name, layer_name])
+		if layer.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST:
+			_fail("shop art chunk %s has a filtered %s layer" % [chunk_name, layer_name])
+		if layer_name in actor_foreground_layers:
+			if layer.z_index <= 0:
+				_fail("shop art chunk %s has a %s layer below actors" % [chunk_name, layer_name])
+		elif layer.z_index >= 0:
+			_fail("shop art chunk %s has a %s layer that can cover actors" % [chunk_name, layer_name])
+
 func _test_collision() -> void:
 	_player.teleport(Vector2(320, 112), &"right")
 	Input.action_press(&"move_right")
@@ -50,6 +157,56 @@ func _test_collision() -> void:
 	Input.action_release(&"move_right")
 	if _player.global_position.x > 340.0:
 		_fail("player crossed the east wall (x=%.1f)" % _player.global_position.x)
+	_player.teleport(Vector2(104, 96), &"up")
+	Input.action_press(&"move_up")
+	await _frames(90)
+	Input.action_release(&"move_up")
+	if _player.global_position.y < 100.0:
+		_fail("player entered the painted north-wall cupboard (y=%.1f)" % _player.global_position.y)
+
+func _test_right_storage_interactions() -> void:
+	_player.teleport(Vector2(298, 104), &"right")
+	await _frames(6)
+	var evidence_target: Node = _player.current_target()
+	if evidence_target == null or evidence_target.get_prompt() != "Check the evidence drawer":
+		_fail("player could not reach the painted evidence drawer")
+
+	_player.teleport(Vector2(296, 186), &"up")
+	await _frames(6)
+	var coin_target: Node = _player.current_target()
+	if coin_target == null or coin_target.get_prompt() != "Open the coin box":
+		_fail("player could not reach the painted coin box")
+
+func _test_player_seat() -> void:
+	var room: Node = _root.get_node("Stage/World").get_child(0)
+	var seats: Array = room.get_children().filter(func(n: Node) -> bool: return n is Seat)
+	if seats.size() != 2:
+		_fail("shop did not expose two usable waiting chairs")
+		return
+	var seat_cells: Array = seats.map(func(seat: Seat) -> Vector2i: return seat.seat_cell)
+	if not seat_cells.has(Vector2i(3, 7)) or not seat_cells.has(Vector2i(5, 7)):
+		_fail("waiting-chair interactions are not centered on the painted seats")
+		return
+	var seat := seats[0] as Seat
+	_player.teleport(seat.global_position + seat.exit_offset, &"up")
+	await _frames(6)
+	var target: Node = _player.current_target()
+	if target != seat:
+		_fail("facing a waiting chair did not expose its interaction")
+		return
+	seat.interact_with(_player)
+	if not _player.is_seated() or not seat.is_occupied():
+		_fail("chair interaction did not seat and claim the player")
+		return
+	var seated_position := _player.global_position
+	Input.action_press(&"move_right")
+	await _frames(20)
+	Input.action_release(&"move_right")
+	if _player.global_position.distance_to(seated_position) > 0.1:
+		_fail("player moved while seated")
+	seat.interact_with(_player)
+	if _player.is_seated() or seat.is_occupied():
+		_fail("second chair interaction did not stand and release the player")
 
 func _test_lock() -> void:
 	_player.teleport(Vector2(160, 120), &"down")
@@ -68,12 +225,15 @@ func _test_lock() -> void:
 		_fail("player did not move after force_unlock")
 
 func _test_ledger() -> void:
-	# face the notice board (56,40); probe finds it; interact opens the ledger
-	_player.teleport(Vector2(56, 58), &"up")
+	# Face the real ledger on the consultation desk. Greybox-era interaction
+	# points over the north-wall cupboard are deliberately no longer used.
+	var room: Node = _root.get_node("Stage/World").get_child(0)
+	var ledger_pos: Vector2 = room.call(&"ledger_interaction_world")
+	_player.teleport(ledger_pos + Vector2(0, 18), &"up")
 	await _frames(6)
 	var t: Node = _player.current_target()
 	if t == null or not t.has_method("interact"):
-		_fail("probe did not find the notice board")
+		_fail("probe did not find the consultation-desk ledger")
 		return
 	t.interact()
 	await _frames(6)
@@ -114,16 +274,29 @@ func _test_client_arrives() -> void:
 		_fail("Mara did not path away from the door (state=%d, moved=%.0f)" % [mara.state, mara.global_position.distance_to(spawn_pos)])
 		return
 
-	# player is never blocked by her (mask excludes NPCs)
-	_player.teleport(Vector2(60, 100), &"down")
+	# Let her reach the authored chair before testing the player's NPC mask. The
+	# old probe started inside the newly-corrected cupboard footprint, so it was
+	# measuring the wall rather than whether Mara blocked the player.
+	for i in 600:
+		if mara.state == 2:  # WAITING
+			break
+		await get_tree().process_frame
+	if mara.state != 2:
+		_fail("Mara did not reach a waiting chair (state=%d)" % mara.state)
+		return
+
+	# Player is never blocked by her (mask excludes NPCs). Use the open aisle so
+	# the waiting-area tea table cannot be mistaken for an NPC collision.
+	var client_pos := Vector2(112, 136)
+	mara.global_position = client_pos
+	_player.teleport(client_pos + Vector2(0, 28), &"up")
 	Input.action_press(&"move_up")
-	await _frames(30)
+	await _physics_frames(45)
 	Input.action_release(&"move_up")
-	if _player.global_position.y > 101.0:
-		_fail("player could not move near the client")
+	if _player.global_position.y >= client_pos.y - 8.0:
+		_fail("player could not pass the client (start_y=%.1f, client_y=%.1f, end_y=%.1f)" % [client_pos.y + 28.0, client_pos.y, _player.global_position.y])
 
 	# greeting logic: sit her, talk, dismiss -> she heads for the desk
-	mara._enter(2)  # WAITING
 	mara.interact()
 	await _frames(2)
 	_root.get_node("Overlays/DialogueBox")._advance()
@@ -135,22 +308,31 @@ func _test_client_arrives() -> void:
 
 func _test_market_round_trip() -> void:
 	# out the shop's street door into the Lantern Market
+	_player.teleport(Vector2(168, 194), &"down")
+	await _frames(6)
+	var exit_target: Node = _player.current_target()
+	if exit_target == null or not (exit_target is Door):
+		_fail("approaching the street door did not expose its travel prompt")
+	elif exit_target.get_prompt() != "Travel to Market Street":
+		_fail("street-door prompt did not name Market Street")
 	_player.teleport(Vector2(168, 214), &"up")
 	await _frames(70)
 	if ExplorationSystem.current_location != &"lantern_market":
 		_fail("shop street door did not lead to the market (loc=%s)" % ExplorationSystem.current_location)
 		return
 
-	# the street is walkable — step north off the entrance
+	# The shop now opens from a northern frontage: step south into the street.
 	var y0 := _player.global_position.y
-	Input.action_press(&"move_up")
+	Input.action_press(&"move_down")
 	await _frames(30)
-	Input.action_release(&"move_up")
-	if _player.global_position.y > y0 - 4.0:
-		_fail("could not walk north into the market")
+	Input.action_release(&"move_down")
+	if _player.global_position.y < y0 + 4.0:
+		_fail("could not walk south into the market")
 
 	# examine the notice board
-	_player.teleport(Vector2(208, 88), &"up")
+	var market: Node = _root.get_node("Stage/World").get_child(0)
+	var board_pos: Vector2 = market.call(&"notice_board_world")
+	_player.teleport(board_pos + Vector2(0, -18), &"down")
 	await _frames(6)
 	var board: Node = _player.current_target()
 	if board == null or not board.has_method("interact"):
@@ -169,11 +351,73 @@ func _test_market_round_trip() -> void:
 		if ExplorationSystem.is_locked():
 			_fail("dialogue did not release after the notice board")
 
-	# back through the gap to the shop
-	_player.teleport(Vector2(200, 232), &"down")
+	# Back through the Oracle's street-facing door.
+	_player.teleport(market.call(&"shop_door_world"), &"up")
 	await _frames(70)
 	if ExplorationSystem.current_location != &"oracle_shop":
-		_fail("market gap door did not lead back to the shop (loc=%s)" % ExplorationSystem.current_location)
+		_fail("market shop door did not lead back to the shop (loc=%s)" % ExplorationSystem.current_location)
+
+func _test_town_route() -> void:
+	# Shop -> Market Street -> Central Square -> Civic/Temple Quarter and back.
+	_player.teleport(Vector2(168, 214), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"lantern_market":
+		_fail("could not reach Market Street for the town-route check")
+		return
+	_check_location_presentation(&"lantern_market", true)
+	var market: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(market.call(&"square_exit_world"), &"right")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"central_square":
+		_fail("Market Street did not lead to the central square")
+		return
+	_check_location_presentation(&"central_square", true)
+
+	var square: Node = _root.get_node("Stage/World").get_child(0)
+	var square_crowd: Array = square.get_children().filter(func(n: Node) -> bool: return n is AmbientNpc)
+	if square_crowd.size() != 4:
+		_fail("central square did not spawn 4 ambient NPCs (got %d)" % square_crowd.size())
+	_player.teleport(square.call(&"quarter_exit_world"), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"civic_temple_quarter":
+		_fail("central square did not lead to the civic/temple quarter")
+		return
+	_check_location_presentation(&"civic_temple_quarter", true)
+
+	var quarter: Node = _root.get_node("Stage/World").get_child(0)
+	var quarter_crowd: Array = quarter.get_children().filter(func(n: Node) -> bool: return n is AmbientNpc)
+	if quarter_crowd.size() != 3:
+		_fail("civic/temple quarter did not spawn 3 ambient NPCs (got %d)" % quarter_crowd.size())
+	_player.teleport(quarter.call(&"square_exit_world"), &"down")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"central_square":
+		_fail("civic/temple quarter did not return to the central square")
+		return
+
+	square = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(square.call(&"market_exit_world"), &"left")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"lantern_market":
+		_fail("central square did not return to Market Street")
+		return
+	market = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(market.call(&"shop_door_world"), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"oracle_shop":
+		_fail("the complete town route did not return to the shop")
+
+func _check_location_presentation(location_id: StringName, expect_atmosphere: bool) -> void:
+	var banner := _root.get_node_or_null("Overlays/LocationBanner")
+	if banner == null:
+		_fail("location banner is not mounted")
+	elif banner.last_location != Room.display_name_for(location_id):
+		_fail("location banner did not update for %s" % location_id)
+	var room: Node = _root.get_node("Stage/World").get_child(0)
+	var atmosphere := room.get_node_or_null("TownAtmosphere")
+	if expect_atmosphere and atmosphere == null:
+		_fail("%s has no town atmosphere" % location_id)
+	elif not expect_atmosphere and atmosphere != null:
+		_fail("interior %s should not have outdoor atmosphere" % location_id)
 
 func _test_market_ambient() -> void:
 	# M15a: the Lantern Market is populated with strolling ambient NPCs that keep
@@ -203,8 +447,8 @@ func _test_market_ambient() -> void:
 	Input.action_release(&"move_up")
 	if _player.global_position.y > y0 - 4.0:
 		_fail("an ambient NPC blocked the player")
-	# leave via the gap so the next test starts from the shop
-	_player.teleport(Vector2(200, 232), &"down")
+	# Leave via the Oracle's street-facing door so the next test starts inside.
+	_player.teleport(market.call(&"shop_door_world"), &"up")
 	await _frames(70)
 
 func _test_informant() -> void:
@@ -259,14 +503,15 @@ func _test_informant() -> void:
 	await _frames(4)
 	if ExplorationSystem.is_locked():
 		_fail("closing the informant panel left movement locked")
-	_player.teleport(Vector2(200, 232), &"down")
+	_player.teleport(market.call(&"shop_door_world"), &"up")
 	await _frames(70)
 
 func _test_door_and_rest() -> void:
 	# into the back room, rest at the bed, phase advances
 	var phase0 := GameState.campaign.phase
 	var week0 := GameState.campaign.week
-	_player.teleport(Vector2(336, 120), &"right")  # onto the back-room door
+	var shop: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(shop.call(&"back_room_door_world"), &"up")
 	await _frames(70)
 	if ExplorationSystem.current_location != &"back_room":
 		_fail("back-room door did not transition")

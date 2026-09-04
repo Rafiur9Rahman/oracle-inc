@@ -1,0 +1,38 @@
+Use case: stylized-concept
+Asset type: source target for a modular 2D Godot environment chunk
+
+Primary request: Create one isolated north-wall rainy window-and-curtain module
+for the Oracle Inc. fortune-telling shop. It should contain a cohesive row of
+three tall window bays with sturdy dark-walnut frames, deep violet curtains,
+cobalt-blue rainy night glass, a few warm amber reflections, and restrained
+celestial brass ornament. This is an environment component, not a whole room.
+
+Input images: Image 1 is the original complete shop concept and locks the
+top-down three-quarter orthographic camera, architectural language, rainy
+atmosphere, and room palette. Image 2 is the approved cupboard family seed and
+locks material rendering, hard pixel-cluster edges, contrast,
+cobalt/violet/jade/amber colour separation, and practical-light direction.
+
+Composition/framing: Wide horizontal module, centered, fully visible, uncropped,
+transparent outside the wall/window silhouette. Designed to normalize later
+into an approximately 10-by-6 grid of 16px tiles (160x96) while keeping the
+three window openings readable at that size.
+
+Style/medium: Polished late-32-bit-era pixel-art production concept with
+deliberate clusters, crisp silhouette, clear material separation, and low noise.
+
+Lighting/mood: Cool cobalt rain outside, dim indigo wall shadows, small warm
+amber reflections from the shop interior; mysterious but readable.
+
+Constraints: Exactly one connected three-bay window module; preserve the
+reference camera, palette roles, walnut material, curtain folds, gold restraint,
+edge language, and light direction; genuine transparent background; strong
+large shapes that survive heavy reduction.
+
+Avoid: Characters, chairs, desks, shelves, plants, loose props, floor, ceiling,
+full-room scenery, readable text, signage, UI, borders, mockup frames, grids,
+duplicated modules, cropped edges, signatures, watermarks, photorealism,
+isometric projection, soft painterly blur.
+
+Generation mode: OpenAI built-in image generation.
+Generated: 4 September 2026.

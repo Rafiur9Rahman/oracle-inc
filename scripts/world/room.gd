@@ -4,6 +4,13 @@ extends Node2D
 ## named entry markers. Subclasses that host NPCs also build the nav grid.
 
 const CELL := 16
+const LOCATION_NAMES := {
+	&"oracle_shop": "Oracle Inc.",
+	&"back_room": "Private Archive",
+	&"lantern_market": "Market Street",
+	&"central_square": "Central Square",
+	&"civic_temple_quarter": "Civic & Temple Quarter",
+}
 
 @export var location_id: StringName
 @export var bounds: Rect2 = Rect2(0, 0, 320, 180)
@@ -11,6 +18,13 @@ const CELL := 16
 var _astar := AStarGrid2D.new()
 var _seats: Array[Vector2i] = []
 var _taken: Dictionary = {}   ## "x,y" -> true
+var _seat_facings: Dictionary = {}   ## "x,y" -> StringName
+
+static func display_name_for(id: StringName) -> String:
+	var known: String = LOCATION_NAMES.get(id, "")
+	if not known.is_empty():
+		return known
+	return String(id).replace("_", " ").capitalize()
 
 func build_nav(cols: int, rows: int, is_solid: Callable) -> void:
 	_astar.region = Rect2i(0, 0, cols, rows)
@@ -52,21 +66,42 @@ func is_walkable(c: Vector2i) -> bool:
 		and not _astar.is_point_solid(c))
 
 func register_seats(cells: Array) -> void:
-	_seats.assign(cells)
+	_seats.clear()
+	_taken.clear()
+	_seat_facings.clear()
+	for cell: Vector2i in cells:
+		register_seat(cell)
+
+## Registers a client waiting position and its authored seated direction.
+## Keeping this beside navigation data lets ClientActor and the visible Seat
+## use the same location instead of maintaining two drifting coordinate lists.
+func register_seat(c: Vector2i, facing: StringName = &"down") -> void:
+	if not _seats.has(c):
+		_seats.append(c)
+	_seat_facings[_seat_key(c)] = facing
 
 func take_seat() -> Vector2i:
 	for s: Vector2i in _seats:
-		if not _taken.has("%d,%d" % [s.x, s.y]):
-			_taken["%d,%d" % [s.x, s.y]] = true
+		if not is_seat_taken(s):
+			_taken[_seat_key(s)] = true
 			return s
 	return Vector2i(-1, -1)
 
 func claim_seat(c: Vector2i) -> void:
 	if c.x >= 0:
-		_taken["%d,%d" % [c.x, c.y]] = true
+		_taken[_seat_key(c)] = true
 
 func release_seat(c: Vector2i) -> void:
-	_taken.erase("%d,%d" % [c.x, c.y])
+	_taken.erase(_seat_key(c))
+
+func is_seat_taken(c: Vector2i) -> bool:
+	return _taken.has(_seat_key(c))
+
+func seat_facing(c: Vector2i) -> StringName:
+	return _seat_facings.get(_seat_key(c), &"down")
+
+func _seat_key(c: Vector2i) -> String:
+	return "%d,%d" % [c.x, c.y]
 
 func _nearest_open(c: Vector2i) -> Vector2i:
 	for r in range(1, 6):

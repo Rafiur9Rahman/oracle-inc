@@ -11,6 +11,11 @@ func run() -> Array[String]:
 	_seat_take_and_release()
 	await _room_nav_routes_around_the_desk()
 	await _market_nav_routes_around_a_stall()
+	await _town_maps_connect_and_route_around_landmarks()
+	await _visible_geometry_matches_walkability()
+	await _player_body_hits_room_collision()
+	await _player_can_sit_and_stand()
+	await _outdoor_maps_have_atmosphere()
 	_interaction_pick_prefers_the_nearest()
 	await _ambient_npcs_wander_and_stay_walkable()
 	return failures
@@ -72,7 +77,7 @@ func _room_nav_routes_around_the_desk() -> void:
 	# from the entrance to a spot behind the desk — must not cut through it
 	var path := room.nav_path(room.call(&"entrance_world"), Vector2(152, 40))
 	_check(path.size() > 2, "expected a multi-step route behind the desk, got %d" % path.size())
-	var desk := Rect2(108, 44, 104, 52)  # the '=' tiles, rows 3-5 / cols 7-12
+	var desk: Rect2 = room.call(&"desk_rect_world")
 	for pt: Vector2 in path:
 		_check(not desk.has_point(pt), "route passes through the desk at %s" % pt)
 	room.queue_free()
@@ -82,14 +87,152 @@ func _market_nav_routes_around_a_stall() -> void:
 	var room := load("res://scenes/locations/lantern_market.tscn").instantiate() as Room
 	Engine.get_main_loop().root.add_child(room)
 	await Engine.get_main_loop().process_frame
-	# from the open street up into the walkway behind the middle stall
-	var path := room.nav_path(Vector2(196, 130), Vector2(196, 40))
+	# Route from above the west stall to its east side without crossing the stall.
+	var path := room.nav_path(Vector2(24, 184), Vector2(152, 248))
 	_check(path.size() > 2, "expected a route around the market stall, got %d" % path.size())
-	var stall := Rect2(176, 48, 64, 16)  # the stall counters at row 3, cols 11-14
+	var stall := Rect2(16, 192, 128, 80)
 	for pt: Vector2 in path:
 		_check(not stall.has_point(pt), "route passes through the stall at %s" % pt)
 	room.queue_free()
 	await Engine.get_main_loop().process_frame
+
+func _town_maps_connect_and_route_around_landmarks() -> void:
+	var square := load("res://scenes/locations/central_square.tscn").instantiate() as Room
+	Engine.get_main_loop().root.add_child(square)
+	await Engine.get_main_loop().process_frame
+	var square_from_market := square.spawn(&"from_market")
+	var square_from_quarter := square.spawn(&"from_quarter")
+	_check(square_from_market != null, "central square is missing its market spawn")
+	_check(square_from_quarter != null, "central square is missing its civic-quarter spawn")
+	if square_from_market != null and square_from_quarter != null:
+		var square_path := square.nav_path(square_from_market.position, square_from_quarter.position)
+		_check(square_path.size() > 2, "central square should route between market and civic-quarter exits")
+		var basin: Rect2 = square.call(&"basin_rect_world")
+		for pt: Vector2 in square_path:
+			_check(not basin.has_point(pt), "central-square route crosses the basin at %s" % pt)
+	square.queue_free()
+	await Engine.get_main_loop().process_frame
+
+	var quarter := load("res://scenes/locations/civic_temple_quarter.tscn").instantiate() as Room
+	Engine.get_main_loop().root.add_child(quarter)
+	await Engine.get_main_loop().process_frame
+	var quarter_from_square := quarter.spawn(&"from_square")
+	_check(quarter_from_square != null, "civic quarter is missing its square spawn")
+	if quarter_from_square != null:
+		var avenue_path := quarter.nav_path(quarter_from_square.position, Vector2(264, 168))
+		_check(avenue_path.size() > 2, "civic quarter should route from the square to its main avenue")
+	quarter.queue_free()
+	await Engine.get_main_loop().process_frame
+
+func _visible_geometry_matches_walkability() -> void:
+	# M18 regression points correspond to obvious painted geometry. These are
+	# intentionally authored checks: the source PNG is presentation, while this
+	# grid is the gameplay truth that must stay aligned with it.
+	var cases := [
+		{
+			"path": "res://scenes/locations/oracle_shop.tscn",
+			"blocked": [Vector2i(10, 2), Vector2i(10, 5), Vector2i(3, 4), Vector2i(14, 5), Vector2i(4, 7)],
+			"open": [Vector2i(10, 10), Vector2i(10, 13), Vector2i(17, 4)],
+		},
+		{
+			"path": "res://scenes/locations/lantern_market.tscn",
+			"blocked": [Vector2i(4, 6)],
+			"open": [Vector2i(12, 6)],
+		},
+		{
+			"path": "res://scenes/locations/central_square.tscn",
+			"blocked": [Vector2i(17, 9)],
+			"open": [Vector2i(17, 8)],
+		},
+		{
+			"path": "res://scenes/locations/civic_temple_quarter.tscn",
+			"blocked": [Vector2i(12, 16)],
+			"open": [Vector2i(7, 16), Vector2i(16, 16)],
+		},
+	]
+	for item: Dictionary in cases:
+		var room := load(item.path).instantiate() as Room
+		Engine.get_main_loop().root.add_child(room)
+		await Engine.get_main_loop().process_frame
+		for cell: Vector2i in item.blocked:
+			_check(not room.is_walkable(cell), "%s lets actors enter visible geometry at %s" % [item.path, cell])
+		for cell: Vector2i in item.open:
+			_check(room.is_walkable(cell), "%s blocks an authored doorway/bridge at %s" % [item.path, cell])
+		room.queue_free()
+		await Engine.get_main_loop().process_frame
+
+func _player_body_hits_room_collision() -> void:
+	# AStar tests alone cannot prove CharacterBody2D sees StaticBody2D. Drive the
+	# real player body into the shop's newly aligned north wall.
+	var room := load("res://scenes/locations/oracle_shop.tscn").instantiate() as Room
+	var player := load("res://scenes/player/player.tscn").instantiate() as Player
+	Engine.get_main_loop().root.add_child(room)
+	Engine.get_main_loop().root.add_child(player)
+	player.set_physics_process(false)
+	player.teleport(Vector2(104, 96), &"up")
+	await Engine.get_main_loop().physics_frame
+	var hit := player.move_and_collide(Vector2(0, -80))
+	_check(hit != null, "the real player body passed through the shop's north wall")
+	_check(player.global_position.y >= 68.0,
+		"north-wall collision stopped too deep inside the painted wall (y=%.1f)" % player.global_position.y)
+	player.queue_free()
+	room.queue_free()
+	await Engine.get_main_loop().process_frame
+
+func _player_can_sit_and_stand() -> void:
+	ExplorationSystem.force_unlock()
+	var room := load("res://scenes/locations/oracle_shop.tscn").instantiate() as Room
+	var player := load("res://scenes/player/player.tscn").instantiate() as Player
+	Engine.get_main_loop().root.add_child(room)
+	Engine.get_main_loop().root.add_child(player)
+	await Engine.get_main_loop().physics_frame
+	var seats: Array = room.get_children().filter(func(n: Node) -> bool: return n is Seat)
+	_check(seats.size() == 2, "the shop should expose its two visible waiting chairs")
+	if seats.is_empty():
+		player.queue_free()
+		room.queue_free()
+		await Engine.get_main_loop().process_frame
+		return
+	var seat := seats[0] as Seat
+	seat.interact_with(player)
+	_check(player.is_seated(), "interacting with a free chair did not seat the player")
+	_check(seat.is_occupied(), "chair did not claim its player occupant")
+	_check(seat.get_prompt() == "Stand up", "occupied chair did not offer the stand prompt")
+	_check(player.facing == seat.sit_facing, "chair did not apply its authored seated facing")
+	var seated_position := player.global_position
+	Input.action_press(&"move_down")
+	for i in 8:
+		await Engine.get_main_loop().physics_frame
+	Input.action_release(&"move_down")
+	_check(player.global_position == seated_position, "the player moved while seated")
+	seat.interact_with(player)
+	_check(not player.is_seated(), "interacting again did not stand the player up")
+	_check(not seat.is_occupied(), "standing did not release the chair")
+	player.queue_free()
+	room.queue_free()
+	await Engine.get_main_loop().process_frame
+
+func _outdoor_maps_have_atmosphere() -> void:
+	var paths := [
+		"res://scenes/locations/lantern_market.tscn",
+		"res://scenes/locations/central_square.tscn",
+		"res://scenes/locations/civic_temple_quarter.tscn",
+	]
+	for path: String in paths:
+		var room := load(path).instantiate() as Room
+		Engine.get_main_loop().root.add_child(room)
+		await Engine.get_main_loop().process_frame
+		var atmosphere := room.get_node_or_null(^"TownAtmosphere")
+		_check(atmosphere != null, "%s is missing TownAtmosphere" % path)
+		if atmosphere != null:
+			_check(atmosphere.area_size == room.bounds.size,
+				"%s atmosphere does not cover the room bounds" % path)
+			_check(int(atmosphere.call(&"rain_drop_count")) >= 28,
+				"%s atmosphere did not build its rain field" % path)
+			_check(int(atmosphere.call(&"lamp_count")) == 2,
+				"%s atmosphere should configure two lamp glows" % path)
+		room.queue_free()
+		await Engine.get_main_loop().process_frame
 
 func _interaction_pick_prefers_the_nearest() -> void:
 	# M15a: the probe picks the closest interactable, not the first one it sees.

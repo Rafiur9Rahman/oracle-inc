@@ -1,0 +1,47 @@
+Use case: stylized-concept
+Asset type: source target for the third modular 2D Godot environment chunk
+
+Primary request: Create one connected north/right-wall interior module for the
+Oracle Inc. fortune-telling shop containing three clearly separated features: a
+parchment-and-map notice board on the left, a dark arched doorway into the
+private back room slightly right of centre, and a narrow built-in
+evidence/storage cabinet on the far right. The doorway must be the strongest
+silhouette and have an obvious open threshold.
+
+Input images: Image 1 is the original full shop concept and locks the top-down
+three-quarter orthographic camera, architecture, proportions and intended
+placement. Image 2 is the approved cupboard family seed and locks walnut
+carving, hard pixel clusters, cobalt/violet/jade/amber colour separation and
+practical-light treatment. Image 3 is the approved rainy-window family seed and
+locks wall beams, violet fabric, restrained brass and cool/warm light balance.
+
+Composition/framing: One connected 4:3 wall module, centered, fully visible and
+uncropped on genuine transparency. Design for deterministic normalization to an
+8-by-6 grid of 16px tiles (128x96). Put the centre of the doorway about 56
+percent across the module so that, when placed at world x=208, its threshold
+aligns near world x=280. Keep the notice board readable as an object without
+readable writing. Keep the storage cabinet narrow.
+
+Style/medium: Polished late-32-bit-era pixel-art production concept, deliberate
+hard clusters, crisp silhouette, controlled detail and clear material boundaries.
+
+Lighting/mood: Cool indigo room shadow with one restrained amber wall sconce
+near the doorway; mysterious, warm and legible.
+
+Color palette: Deep ink, indigo shadow, walnut brown, oracle violet, cobalt
+accents, muted jade, parchment, restrained gold and candle amber, matching the
+supplied family references.
+
+Constraints: Exactly one notice board, one open arched doorway and one narrow
+storage cabinet; preserve reference camera, material rendering, edge language,
+contrast and light direction; door opening and threshold must survive reduction;
+transparent outside the connected wall silhouette.
+
+Avoid: Characters, chairs, desks, free-standing tables, plants, windows,
+exterior scenery, floor extending into the room, readable text, letters,
+numbers, signage, UI, borders, mockup frames, grids, duplicate doors, cropped
+edges, signatures, watermarks, photorealism, isometric projection, soft
+painterly blur.
+
+Generation mode: OpenAI built-in image generation.
+Generated: 4 September 2026.
