@@ -22,6 +22,12 @@ var final_probability: float = 0.0
 var roll: float = 0.0
 var verdict: StringName = &"fail"
 
+## Influences that did not move the probability but did change the outcome —
+## a temple reading widening the room to interpret, a public proclamation
+## amplifying the reaction. Plain sentences, shown under the factor list so the
+## player can point at why a verdict or a delta came out the way it did.
+var notes: Array = []
+
 var credibility_delta: int = 0
 var suspicion_delta: int = 0
 var coin_delta: int = 0
@@ -35,6 +41,7 @@ func to_dict() -> Dictionary:
 		"final_probability": final_probability,
 		"roll": roll,
 		"verdict": String(verdict),
+		"notes": notes.duplicate(),
 		"credibility_delta": credibility_delta,
 		"suspicion_delta": suspicion_delta,
 		"coin_delta": coin_delta,
@@ -51,6 +58,8 @@ func readable() -> String:
 	lines.append("  %-38s        roll %.0f%% vs %.0f%%" % [
 		"", roll * 100.0, final_probability * 100.0,
 	])
+	for n in notes:
+		lines.append("  · %s" % n)
 	lines.append("VERDICT: %s   (cred %+d, suspicion %+d, coin %+d, insight %+d)" % [
 		String(verdict).to_upper(), credibility_delta, suspicion_delta, coin_delta, insight_delta,
 	])

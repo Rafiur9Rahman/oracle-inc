@@ -17,7 +17,11 @@ static func resolve_week(c: Campaign) -> void:
 
 static func _resolve_one(c: Campaign, p: ProphecyInstance) -> void:
 	var evidence_level := OperationSystem.evidence_level_for(c, p.id)
-	var report := ProphecySystem.resolve(p, c.world_view(), c.rng.stream(&"resolution"), evidence_level)
+	# Town rites change how the result is read, not whether it happens.
+	var report := ProphecySystem.resolve(
+		p, c.world_view(), c.rng.stream(&"resolution"), evidence_level,
+		TownRiteSystem.interpretive_aid(c, p.id),
+		TownRiteSystem.publicity(c, p.id))
 
 	p.status = &"resolved"
 	p.report = report.to_dict()

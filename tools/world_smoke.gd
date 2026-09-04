@@ -47,6 +47,7 @@ func _ready() -> void:
 	await _test_market_ambient()
 	await _test_informant()
 	await _test_field_site()
+	await _test_town_rite()
 	await _test_door_and_rest()
 
 	print("world_smoke: ", "OK" if ok else "FAIL")
@@ -667,4 +668,96 @@ func _test_field_site() -> void:
 	await _frames(70)
 	if ExplorationSystem.current_location != &"oracle_shop":
 		_fail("could not walk home from the permit office (loc=%s)"
+			% ExplorationSystem.current_location)
+
+func _test_town_rite() -> void:
+	# M20c: the temple reading, performed by the real player at the real temple.
+	# Getting here also proves the M20c canal footbridge: before it, the whole
+	# temple garden was walled off and this walk was impossible.
+	_player.teleport(Vector2(168, 214), &"up")
+	await _frames(70)
+	var market: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(market.call(&"square_exit_world"), &"right")
+	await _frames(70)
+	var square: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(square.call(&"quarter_exit_world"), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"civic_temple_quarter":
+		_fail("could not reach the civic/temple quarter for the rite check")
+		return
+
+	var quarter: Node = _root.get_node("Stage/World").get_child(0)
+	var rite: Node = null
+	for ch in quarter.get_children():
+		if ch is TownRite:
+			rite = ch
+	if rite == null:
+		_fail("the temple rite did not spawn in the civic/temple quarter")
+		return
+	if rite.rite_id != &"temple_reading":
+		_fail("civic quarter rite has the wrong id: %s" % rite.rite_id)
+
+	# Walk the last stretch across the garden bridge instead of teleporting, so
+	# the reachability the nav test asserts is also true of the real body.
+	var c := GameState.campaign
+	c.company.insight = 10
+	c.company.action_points = 12
+	if FieldSiteSystem.eligible_prophecies(c).is_empty():
+		var tmpl: StringName = ProphecyBuilder.templates_for(&"mara_venn")[0]
+		var draft := ProphecyBuilder.new_draft(tmpl, &"mara_venn", c.week)
+		draft.deadline_id = ContentDB.template(tmpl).permitted_deadlines[0]
+		draft.confidence_id = &"omen"
+		ProphecyBuilder.seal(c, draft)
+	var pid: StringName = TownRiteSystem.eligible_prophecies(c)[0].id
+	var insight_before := c.company.insight
+
+	_player.teleport(quarter.call(&"temple_world") + Vector2(0, 16), &"up")
+	await _frames(6)
+	var t: Node = _player.current_target()
+	if t == null or not t.has_method("interact"):
+		_fail("probe did not find the temple rite")
+		return
+	if t.get_prompt() != "Ask Sister Calyx for a reading":
+		_fail("temple prompt read '%s'" % t.get_prompt())
+	t.interact()
+	await _frames(6)
+	if not ExplorationSystem.held_tags().has(&"menu"):
+		_fail("opening the temple rite did not lock movement")
+	var panel := _root.get_node_or_null("TownRitePanel")
+	if panel == null:
+		_fail("town rite panel not mounted")
+		return
+
+	var asks: Array = panel.find_children("", "Button", true, false).filter(
+		func(b: Button) -> bool: return b.text == "Ask for her reading" and not b.disabled)
+	if asks.is_empty():
+		_fail("temple panel offered no reading to ask for")
+	else:
+		asks[0].pressed.emit()
+		await _frames(4)
+		if not TownRiteSystem.has_rite(c, pid, &"temple_reading"):
+			_fail("asking for the reading did not record the rite")
+		if c.company.insight != insight_before - 2:
+			_fail("the temple reading did not charge its insight cost")
+		if not c.evidence.is_empty():
+			_fail("a rite must leave no evidence")
+		if not is_equal_approx(TownRiteSystem.interpretive_aid(c, pid),
+				TownRiteSystem.TEMPLE_INTERPRETIVE_AID):
+			_fail("the reading is not feeding interpretive aid into resolution")
+	panel.close()
+	await _frames(4)
+	if ExplorationSystem.is_locked():
+		_fail("closing the town rite panel left movement locked")
+
+	# Home, so the next check starts in the shop.
+	_player.teleport(quarter.call(&"square_exit_world"), &"down")
+	await _frames(70)
+	var back_square: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(back_square.call(&"market_exit_world"), &"left")
+	await _frames(70)
+	var back_market: Node = _root.get_node("Stage/World").get_child(0)
+	_player.teleport(back_market.call(&"shop_door_world"), &"up")
+	await _frames(70)
+	if ExplorationSystem.current_location != &"oracle_shop":
+		_fail("could not walk home from the temple (loc=%s)"
 			% ExplorationSystem.current_location)

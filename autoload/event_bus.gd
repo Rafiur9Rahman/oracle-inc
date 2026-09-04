@@ -89,6 +89,11 @@ signal client_state_changed(client_id: StringName, state: StringName)
 ## The player is standing at a field site. game_root mounts the field-site panel.
 signal field_site_requested(site_id: StringName)
 
+## A town rite was performed on a prophecy (temple reading, public proclamation).
+signal town_rite_performed(rite_id: StringName, prophecy_id: StringName)
+## The player is standing at a town rite's place. game_root mounts its panel.
+signal town_rite_requested(rite_id: StringName)
+
 # --- Informant (Informant / InformantSystem, M15b) -------------------
 ## The player spoke to the street informant. game_root mounts the informant panel.
 signal informant_requested

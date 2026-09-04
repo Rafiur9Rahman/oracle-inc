@@ -9,6 +9,7 @@ const RESOLUTION_DIALOG := preload("res://scenes/resolution/resolution_dialog.ts
 const EVENT_DIALOG := preload("res://scenes/event/event_dialog.tscn")
 const INFORMANT_PANEL := preload("res://scenes/dialogue/informant_panel.tscn")
 const FIELD_SITE_PANEL := preload("res://scenes/dialogue/field_site_panel.tscn")
+const TOWN_RITE_PANEL := preload("res://scenes/dialogue/town_rite_panel.tscn")
 const START_LOCATION := &"oracle_shop"
 const LOCATIONS := {
 	&"oracle_shop": "res://scenes/locations/oracle_shop.tscn",
@@ -23,6 +24,7 @@ var _room: Room
 var _ledger: CanvasLayer = null
 var _informant_panel: CanvasLayer = null
 var _field_site_panel: CanvasLayer = null
+var _town_rite_panel: CanvasLayer = null
 
 func _ready() -> void:
 	if GameState.campaign == null:
@@ -37,6 +39,7 @@ func _ready() -> void:
 	EventBus.ledger_requested.connect(_open_ledger)
 	EventBus.informant_requested.connect(_open_informant)
 	EventBus.field_site_requested.connect(_open_field_site)
+	EventBus.town_rite_requested.connect(_open_town_rite)
 	EventBus.build_prophecy_requested.connect(_open_builder)
 	EventBus.rest_requested.connect(_on_rest)
 	EventBus.scenario_ended.connect(_on_scenario_ended)
@@ -139,6 +142,17 @@ func _open_field_site(site_id: StringName) -> void:
 	_field_site_panel.site_id = site_id
 	add_child(_field_site_panel)
 	_field_site_panel.tree_exited.connect(func() -> void: _field_site_panel = null)
+
+func _open_town_rite(rite_id: StringName) -> void:
+	if _town_rite_panel != null and is_instance_valid(_town_rite_panel):
+		return
+	if not TownRiteSystem.exists(rite_id):
+		push_warning("Unknown town rite: %s" % rite_id)
+		return
+	_town_rite_panel = TOWN_RITE_PANEL.instantiate()
+	_town_rite_panel.rite_id = rite_id
+	add_child(_town_rite_panel)
+	_town_rite_panel.tree_exited.connect(func() -> void: _town_rite_panel = null)
 
 func _on_rest() -> void:
 	if ExplorationSystem.is_locked() or GameState.campaign.ended:

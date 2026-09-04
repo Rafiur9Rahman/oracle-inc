@@ -902,3 +902,150 @@ Known limitations
 - No site has its own art yet. All three sit on painted background props and are
   found by prompt, not by a visual marker. That lands with the town's chunk
   treatment.
+
+
+Dossier snapshots, town rites, and a walled-off temple (M20c)
+=============================================================
+Date: 4 September 2026
+
+1. The dossier is now a reading, not a live feed
+------------------------------------------------
+Before this change the ledger recomputed ProphecySystem.estimate every time the
+Prophecies tab was drawn, so one 12-coin purchase bought permanently
+self-updating odds: buy the word once, run three operations, watch the numbers
+improve for free. The informant was selling a subscription by accident.
+
+- flags["dossiers"] changed from a list of prophecy ids to a map of
+  id -> {week, phase, odds, difficulty, exposure, ops}. The reading is frozen
+  at the moment of purchase and displayed with the week and phase it was taken,
+  which is both the honest fiction and the fix.
+- Because a frozen reading goes stale, the informant will now sell a fresh one
+  on a prophecy whose situation has actually moved. Staleness is exact and
+  deterministic: operations are the only thing the player does that changes a
+  sealed prophecy's odds, so the recorded operation count is the test. No
+  clocks, no guessing, and no update the player did not pay for.
+- The ledger labels an overtaken reading "out of date" rather than quietly
+  showing a stale number as if it were current.
+- Saves written before this change stored a plain list. Those dossiers stay
+  valid — the player paid for them — but are marked legacy, treated as stale so
+  a real reading can be bought, and shown with a live reading rather than
+  inventing a moment that was never recorded. The flag migrates in place on
+  first read.
+
+2. Town rites: the square and the temple do something
+-----------------------------------------------------
+Added TownRiteSystem, a sibling of FieldSiteSystem for the two things you can do
+to a sealed prophecy that are not operations. A field site runs an OperationDef:
+coin, risk, evidence. A rite is social — no coin, no evidence, cannot fail — and
+it changes not whether the prophecy comes true but how the city reads the result.
+
+  temple_reading       Civic/Temple Quarter, at the temple.  2 insight, 1 action
+    Sister Calyx's rival interpretation widens what counts as fulfilment. A
+    near-miss lands as "interpretive" instead of "exact"; an outright miss can
+    land as "partial" instead of "fail". This is the design doc's §5.5
+    interpretive fulfilment and the Temple Ward's "rival interpretations of
+    fate" made mechanical.
+
+  square_proclamation  Central Square, at the celestial basin.  1 action
+    You read it aloud where the district hears. The credibility and suspicion
+    the verdict pays out are amplified in BOTH directions, so a proclaimed
+    failure is worse than a quiet one. This is the rite that can hurt you.
+
+Neither touches the probability. They cannot be used to buy a better roll; they
+change the consequences, which is the honest lever for a company whose product
+is public prediction. A test asserts the probability and the RNG draw order are
+identical with and without both rites.
+
+Resolution channel
+------------------
+- ProphecySystem.resolve() gained interpretive_aid (default 0.0) and publicity
+  (default 1.0). Both defaults are exactly the pre-M20 behaviour, and neither
+  draws from the RNG, so the determinism contract's fixed draw order is
+  unchanged. A test pins the defaulted call against an explicit no-rite call
+  across 50 seeds.
+- The aid is applied to a local flexibility value; the prophecy's own qualities
+  are left alone.
+- ResolutionSystem passes both from TownRiteSystem, the same way it already
+  passes the evidence level.
+- ResolutionReport gained a notes list for influences that changed the outcome
+  without moving the probability, so the player can point at why a verdict or a
+  delta came out the way it did. Notes round-trip through to_dict and appear in
+  readable().
+
+New scenes and nodes
+--------------------
+- scripts/world/town_rite.gd and scenes/world/town_rite.tscn: an Area2D on
+  layer 4 carrying only its authored rite_id, found by the existing
+  nearest-facing probe.
+- scripts/ui/town_rite_panel.gd and scenes/dialogue/town_rite_panel.tscn. It
+  deliberately states what the rite does to the result rather than to the odds,
+  since that distinction is the whole point.
+- The temple and the celestial basin stopped being flavour-text examines. Their
+  written lines moved into the rites' blurbs, so no writing was lost.
+
+3. The temple garden was walled off, and nobody knew
+-----------------------------------------------------
+Generalising the M20a placement test to cover rites immediately failed: the
+temple was not routable from the district entrance. A reachability sweep
+confirmed all 30 open cells of the temple garden — the temple itself, its gate
+and one ambient NPC home at (25,11) — were sealed behind the canal.
+
+The cause was M18's canal correction. Making the full four-row canal impassable
+"except for the west bridge and central avenue" also removed the only approach
+to the garden gate at x=25..27. The old "Approach the temple" examine had been
+unreachable ever since; it could never have been read in game, and the ambient
+NPC assigned to that garden was spawning into an isolated pocket.
+
+Fixed by adding the temple's own garden footbridge to CANAL_CROSSINGS. The
+sweep now reaches all 30 garden cells. This is a deliberate, documented change
+to M18's collision, not an accident: the temple's own description mentions a
+garden gate that previously had nothing leading to it.
+
+Testing
+-------
+- Added tests/test_town_rites.gd (20th suite). The load-bearing case resolves
+  the same prophecy at the same seed with and without both rites and requires
+  an identical probability and roll. Others verify costs and the recorded rite,
+  one-per-prophecy, insight gating (and that the free proclamation is still
+  available when out of insight), that rites file no evidence and record no
+  operation, and that they survive a save round-trip.
+- Two statistical cases run 200 seeds each: a temple reading must produce more
+  interpretive/partial verdicts and must never harden a verdict, and a
+  proclamation must leave the verdict and coin untouched while amplifying
+  credibility in both directions — the test fails unless it observes both a
+  louder success and a louder failure.
+- Extended test_informant with four cases: the reading is frozen at purchase and
+  does not drift after an operation resolves (the exploit), a moved situation
+  makes the word stale and buyable again, legacy list dossiers still load and
+  migrate, and the snapshot survives a save round-trip.
+- test_navigation's placement pass now covers both field sites and town rites,
+  and fails if either catalogue holds a row no room places.
+- The world smoke route performs the temple reading with the real player: walks
+  the town, finds the rite, checks its prompt, opens the panel, presses the
+  button, and verifies the recorded rite, the insight charge, that no evidence
+  was filed, and that the aid reaches resolution — then walks home.
+- tools/shot.gd gained town_rite_prompt and town_rite_panel captures, and now
+  closes the field-site panel it opens instead of leaving it over every later
+  capture.
+
+Verification
+------------
+- All 20 automated suites passed with zero assertion failures.
+- The complete playable-world smoke route passed, including the new rite leg.
+- Both new captures were reviewed at normal interface scale. The temple prompt
+  reads in the garden courtyard that was unreachable before this change, and the
+  panel shows the rite's cost and its effect on the result.
+- git diff --check reported no whitespace errors.
+
+Known limitations
+-----------------
+- TEMPLE_INTERPRETIVE_AID (0.25) and SQUARE_PUBLICITY (1.6) are first guesses
+  with the same caveat as the field-site numbers: never played across a full
+  seven-week scenario. All of them sit in authored tables so they retune
+  together.
+- TownRite and FieldSite share a shape but not a meaning, and their panels are
+  near-identical in structure. Two instances is not yet a pattern worth
+  abstracting; if a third kind of town interaction appears, extract a common
+  "town interaction panel" then rather than now.
+- Neither rite has its own art. Both sit on painted background props and are
+  found by prompt.

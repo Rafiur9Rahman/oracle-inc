@@ -82,23 +82,49 @@ func _add_prophecy_row(p: ProphecyInstance) -> void:
 ## Difficulty and Exposure as bands (never raw decimals, §15), plus the current
 ## odds. Only shown for a prophecy the player has paid the informant for.
 func _add_dossier(col: VBoxContainer, p: ProphecyInstance) -> void:
-	var world := GameState.campaign.world_view()
-	var bands := {}
-	for r in ProphecyBuilder.reading(p, world):
-		bands[r["name"]] = r["band"]
-	var odds := int(round(ProphecySystem.estimate(p, world) * 100.0))
+	var c := GameState.campaign
+	var d := InformantSystem.dossier(c, p.id)
+	var difficulty := ""
+	var exposure := ""
+	var odds := 0
+	var taken := ""
+
+	if d.get("legacy", false):
+		# Bought before readings were recorded: no snapshot exists, so show the
+		# live reading rather than invent a moment that was never saved.
+		var world := c.world_view()
+		var bands := {}
+		for r in ProphecyBuilder.reading(p, world):
+			bands[r["name"]] = r["band"]
+		difficulty = str(bands.get("Difficulty", "?"))
+		exposure = str(bands.get("Exposure risk", "?"))
+		odds = int(round(ProphecySystem.estimate(p, world) * 100.0))
+		taken = "as things stand"
+	else:
+		difficulty = str(d.get("difficulty", "?"))
+		exposure = str(d.get("exposure", "?"))
+		odds = int(round(float(d.get("odds", 0.0)) * 100.0))
+		taken = "week %d, %s" % [
+			int(d.get("week", c.week)),
+			TimeSystem.phase_name(int(d.get("phase", 0))),
+		]
 
 	col.add_child(HSeparator.new())
 	var head := Label.new()
-	head.text = "The word around town"
+	head.text = "The word around town  (%s)" % taken
 	head.add_theme_color_override("font_color", Color(0.5647, 0.4392, 0.7))
 	head.add_theme_font_size_override("font_size", 13)
 	col.add_child(head)
 
 	var body := Label.new()
-	body.text = "Difficulty %s   ·   Exposure %s   ·   odds now ≈ %d%%" % [
-		bands.get("Difficulty", "?"), bands.get("Exposure risk", "?"), odds,
+	var line := "Difficulty %s   ·   Exposure %s   ·   odds ≈ %d%%" % [
+		difficulty, exposure, odds,
 	]
+	# A frozen reading that events have overtaken should say so, or the player
+	# will read a stale number as current.
+	if InformantSystem.is_stale(c, p.id):
+		line += "   ·   out of date"
+	body.text = line
 	body.add_theme_color_override("font_color", Color(0.5647, 0.4392, 0.7))
 	body.add_theme_font_size_override("font_size", 13)
 	col.add_child(body)

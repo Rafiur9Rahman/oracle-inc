@@ -9,12 +9,18 @@ const ROWS := 20
 const DOOR := preload("res://scenes/world/door.tscn")
 const INTER := preload("res://scenes/world/interactable.tscn")
 const FIELD_SITE := preload("res://scenes/world/field_site.tscn")
+const TOWN_RITE := preload("res://scenes/world/town_rite.tscn")
 
 const SQUARE_EXIT_CELL := Vector2i(16, 19)
 const FROM_SQUARE_CELL := Vector2i(16, 17)
 const SOUTH_EXIT_COLS := [15, 16, 17]
 const CANAL_ROW := 14
-const CANAL_CROSSINGS := [7, 8, 15, 16, 17]
+## Crossings over the four-row canal: the west footbridge, the central avenue,
+## and the temple's own garden bridge. The last was missing until M20c, which
+## left all 30 cells of the temple garden — the temple itself, its gate and one
+## ambient NPC home — walled off behind the water. The garden gate the temple's
+## own description mentions had nothing leading to it.
+const CANAL_CROSSINGS := [7, 8, 15, 16, 17, 25, 26, 27]
 
 const AMBIENT_HOMES := [Vector2i(10, 9), Vector2i(17, 11), Vector2i(25, 11)]
 
@@ -22,6 +28,10 @@ const AMBIENT_HOMES := [Vector2i(10, 9), Vector2i(17, 11), Vector2i(25, 11)]
 ## records window. Kept as a named cell because the navigation tests assert the
 ## player can actually reach it.
 const PERMIT_OFFICE_CELL := Vector2i(8, 8)
+## The temple steps. Sister Calyx's reading replaced the flavour-text examine
+## that used to sit here; its line about the unlatched garden gate moved into
+## the rite's blurb.
+const TEMPLE_CELL := Vector2i(24, 9)
 
 var _solid: Dictionary = {}
 
@@ -79,8 +89,7 @@ func _furnish() -> void:
 	_door(world_of(SQUARE_EXIT_CELL), &"central_square", &"from_quarter", &"down")
 
 	_field_site(world_of(PERMIT_OFFICE_CELL), &"permit_office")
-	_examine(world_of(Vector2i(24, 9)), "Approach the temple",
-		"The Temple of the Turning Sky is quiet. Sister Calyx has left the garden gate unlatched.")
+	_town_rite(world_of(TEMPLE_CELL), &"temple_reading")
 	_examine(world_of(Vector2i(10, 9)), "Check the archive annex",
 		"The public archive slot is empty. A torn docket bears Mara Venn's permit number.")
 
@@ -111,6 +120,15 @@ func permit_office_world() -> Vector2:
 
 func permit_office_cell() -> Vector2i:
 	return PERMIT_OFFICE_CELL
+
+func temple_world() -> Vector2:
+	return world_of(TEMPLE_CELL)
+
+func _town_rite(pos: Vector2, id: StringName) -> void:
+	var rite := TOWN_RITE.instantiate()
+	rite.rite_id = id
+	rite.position = pos
+	add_child(rite)
 
 func _field_site(pos: Vector2, id: StringName) -> void:
 	var site := FIELD_SITE.instantiate()

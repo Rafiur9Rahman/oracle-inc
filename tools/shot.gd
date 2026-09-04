@@ -133,6 +133,27 @@ func _ready() -> void:
 			target.interact()
 			await _frames(20)
 			_grab("field_site_panel")
+			# Close it, or it stays on screen behind every later capture.
+			var site_panel := root.get_node_or_null("FieldSitePanel")
+			if site_panel != null:
+				site_panel.close()
+				await _frames(6)
+
+	# M20c: the temple reading, reached across the garden bridge that M20c added.
+	if player and quarter.has_method("temple_world"):
+		GameState.campaign.company.insight = 10
+		player.teleport(quarter.call(&"temple_world") + Vector2(0, 16), &"up")
+		# The probe needs physics frames to pick up its new overlaps, and the
+		# prompt only re-emits when the target actually changes.
+		for i in 12:
+			await get_tree().physics_frame
+		await _frames(10)
+		_grab("town_rite_prompt")
+		var rite_target: Node = player.current_target()
+		if rite_target != null and rite_target.has_method("interact"):
+			rite_target.interact()
+			await _frames(20)
+			_grab("town_rite_panel")
 
 	get_tree().quit(0)
 

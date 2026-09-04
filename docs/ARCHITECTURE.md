@@ -537,7 +537,46 @@ so the player learns it from outside; its panel swaps in `shut_blurb`, names the
 phases it reopens, and points at the ledger, which can do that job now at full
 exposure. The panel rebuilds on `phase_advanced`.
 
-**Not yet done in M20:** the square's public-reaction and the temple's
-interpretation hooks, and site-specific art. All three sites sit on painted
-background props and are found by prompt rather than a visual marker; that lands
-when the town gets the M19 chunk treatment.
+### Town rites (M20c)
+
+A **rite** is the other half of the town: the things you do to a sealed prophecy
+that are *not* operations. A field site runs an `OperationDef` — coin, risk,
+evidence. A rite is social: no coin, no evidence, cannot fail. It changes not
+whether the prophecy comes true but how the city reads the result.
+
+| Rite | Place | Cost | Effect |
+|---|---|---|---|
+| `temple_reading` | Civic/Temple Quarter, the temple | 2 insight, 1 action | Widens what counts as fulfilment (`TEMPLE_INTERPRETIVE_AID`): a near-miss reads as *interpretive*, a miss can read as *partial*. |
+| `square_proclamation` | Central Square, the basin | 1 action | Amplifies the credibility **and** suspicion the verdict pays out (`SQUARE_PUBLICITY`). A proclaimed failure is worse than a quiet one. |
+
+Neither touches the probability, so neither can buy a better roll — they change
+the consequences, which is the honest lever for a company whose product is
+public prediction. A test asserts the probability and the RNG draw order are
+byte-identical with and without both rites.
+
+`ProphecySystem.resolve()` gained `interpretive_aid` (default `0.0`) and
+`publicity` (default `1.0`); `ResolutionSystem` passes them from
+`TownRiteSystem` exactly as it already passes the evidence level. Both defaults
+are the pre-M20 behaviour and neither draws from the RNG, so the determinism
+contract is unchanged. `ResolutionReport.notes` carries the player-readable
+explanation for influences that changed the outcome without moving the odds.
+
+`TownRite` is deliberately a sibling of `FieldSite` rather than a `kind` on it:
+folding rites into `FieldSite` would have meant an `OperationDef` that is not an
+operation. The two panels are structurally similar; two instances is not yet a
+pattern worth abstracting.
+
+### The informant's dossier is a snapshot (M20c)
+
+`flags["dossiers"]` is a map of prophecy id → `{week, phase, odds, difficulty,
+exposure, ops}`. The reading is frozen at purchase, because the ledger used to
+recompute `estimate` on every draw and one purchase bought permanently
+self-updating odds. A reading whose recorded operation count no longer matches
+the prophecy's is *stale*, and the informant will sell a fresh one — an exact,
+deterministic test with no clocks. Pre-M20 saves stored a plain list; those
+entries migrate in place, are marked legacy, and fall back to a live reading
+rather than inventing a moment that was never recorded.
+
+**Not yet done in M20:** site- and rite-specific art. All five town interaction
+points sit on painted background props and are found by prompt rather than a
+visual marker; that lands when the town gets the M19 chunk treatment.

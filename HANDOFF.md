@@ -62,7 +62,23 @@ Repo: <https://github.com/Rafiur9Rahman/oracle-inc> (private) · branch `master`
   Adding a site is a row in `FieldSiteSystem.SITES` + a `FieldSite` node in the
   room scene, no new code. See `docs/ARCHITECTURE.md` §"Field sites (M20a)".
 
-**Test status:** 19 headless suites green (`res://tests/run_all.tscn`) +
+- **M20c — town rites + dossier snapshots.** The square and the temple now do
+  something. A **rite** is the non-operation half of the town: no coin, no
+  evidence, cannot fail, and it changes how the city *reads* the result rather
+  than the odds. `temple_reading` (2 insight, 1 action) widens what counts as
+  fulfilment; `square_proclamation` (1 action) amplifies credibility **and**
+  suspicion from the verdict, so a proclaimed failure is worse than a quiet one.
+  `ProphecySystem.resolve()` gained two defaulted parameters for this and
+  `ResolutionReport` gained `notes`. The informant's dossier is now a reading
+  frozen at purchase (it used to recompute live, so one buy gave permanently
+  self-updating odds); he sells a fresh one once operations have moved the
+  situation.
+  **Also fixed a real pre-existing bug:** all 30 cells of the temple garden were
+  walled off by M18's canal correction, so the old "Approach the temple" examine
+  could never be read and an ambient NPC was spawning into a sealed pocket. The
+  temple's garden footbridge is now a canal crossing.
+
+**Test status:** 20 headless suites green (`res://tests/run_all.tscn`) +
 `res://tools/world_smoke.tscn` green. M18 adds visual-solid regression points,
 real `CharacterBody2D` collision, player sit/stand, occupancy and seated movement
 locking to `test_navigation`, plus the live chair flow to the smoke route. M20
@@ -121,10 +137,9 @@ tiles or production art.
 - **Site hours are unplayed too.** The three `open_phases` tables were chosen so
   the routes trade against each other, not from playtest data. They sit in the
   same authored table as the evidence scale so both retune together.
-- **Dossier odds are live, not snapshotted** — the block recomputes
-  `ProphecySystem.estimate` each time the tab is drawn, so buying "the word"
-  and then running an operation shows the new odds for free. If that reads as
-  too generous, snapshot the reading into `flags["dossiers"]` at buy time.
+- **Rite numbers are unplayed** — `TEMPLE_INTERPRETIVE_AID` (0.25) and
+  `SQUARE_PUBLICITY` (1.6) are first guesses, same caveat as the field-site
+  numbers. All the town's tuning sits in authored tables so it retunes together.
 - **Code-health #4/#5** from the M15 pre-review are still open (defensive
   nav-cell clear on despawn; `ClientActor._greeting` dead ternary + hardcoded
   Mara line). Neither was in M15 scope.
@@ -184,6 +199,7 @@ router should auto-load the relevant Godot skills when you start a task.
 | Ambient NPCs | `scripts/world/ambient_npc.gd`, `scripts/systems/market_npc_system.gd` |
 | Informant | `scripts/world/informant.gd`, `scripts/systems/informant_system.gd`, `scripts/ui/informant_panel.gd` |
 | Field sites | `scripts/systems/field_site_system.gd` (catalogue + tuning), `scripts/world/field_site.gd`, `scripts/ui/field_site_panel.gd` |
+| Town rites | `scripts/systems/town_rite_system.gd` (catalogue + tuning), `scripts/world/town_rite.gd`, `scripts/ui/town_rite_panel.gd` |
 | Movement lock | `scripts/systems/exploration_system.gd` (static lock stack) |
 | Ledger overlay | `scripts/ui/ledger_overlay.gd` + `scenes/shared/ledger_overlay.tscn` |
 | Interactables / doors | `scripts/world/interactable.gd`, `door.gd` |

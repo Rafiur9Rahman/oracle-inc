@@ -300,7 +300,8 @@ func _ambient_npcs_wander_and_stay_walkable() -> void:
 	await Engine.get_main_loop().process_frame
 	GameState.reset()
 
-## M20: every authored field site must be standable-next-to and routable from
+## M20: every authored field site and town rite must be standable-next-to and
+## routable from
 ## the room's entrance. Some sites sit on open floor (the permit clerk) and some
 ## sit on a solid prop the player reads from beside it (a stall, a notice
 ## board), so the property that actually matters is approachability, not whether
@@ -321,34 +322,50 @@ func _field_sites_are_approachable() -> void:
 		var entrance := room.spawn(&"start")
 		_check(entrance != null, "%s is missing its start spawn" % location)
 		for node in room.get_children():
-			if not (node is FieldSite):
+			# Field sites and town rites are different systems but the same
+			# physical promise: the player must be able to walk up to them.
+			var id := &""
+			var kind := ""
+			var authored := &""
+			if node is FieldSite:
+				id = (node as FieldSite).site_id
+				kind = "field site"
+				authored = StringName(FieldSiteSystem.site(id).get("location", &""))
+				_check(FieldSiteSystem.exists(id),
+					"%s hosts an unknown field site '%s'" % [location, id])
+			elif node is TownRite:
+				id = (node as TownRite).rite_id
+				kind = "town rite"
+				authored = StringName(TownRiteSystem.rite(id).get("location", &""))
+				_check(TownRiteSystem.exists(id),
+					"%s hosts an unknown town rite '%s'" % [location, id])
+			else:
 				continue
-			var site: FieldSite = node
-			seen.append(site.site_id)
-			_check(FieldSiteSystem.exists(site.site_id),
-				"%s hosts an unknown field site '%s'" % [location, site.site_id])
-			_check(StringName(FieldSiteSystem.site(site.site_id).get("location", &"")) == location,
-				"field site '%s' is authored for another district but placed in %s"
-					% [site.site_id, location])
+			seen.append(id)
+			_check(authored == location,
+				"%s '%s' is authored for another district but placed in %s"
+					% [kind, id, location])
 
-			var cell := room.cell_of(site.position)
+			var cell := room.cell_of(node.position)
 			var approach := Vector2i.ZERO
 			var found := false
-			for step in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+			for step in [Vector2i.ZERO, Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
 				if room.is_walkable(cell + step):
 					approach = cell + step
 					found = true
 					break
-			_check(found, "field site '%s' has no walkable cell beside it" % site.site_id)
+			_check(found, "%s '%s' has no walkable cell beside it" % [kind, id])
 			if found and entrance != null:
 				var path := room.nav_path(entrance.position, room.world_of(approach))
 				_check(path.size() > 1,
-					"field site '%s' is not routable from the %s entrance"
-						% [site.site_id, location])
+					"%s '%s' is not routable from the %s entrance" % [kind, id, location])
 		room.queue_free()
 		await Engine.get_main_loop().process_frame
 
-	# Nothing in the catalogue may be authored without actually being placed.
+	# Nothing in either catalogue may be authored without actually being placed.
 	for site_id: StringName in FieldSiteSystem.SITES:
 		_check(seen.has(site_id),
 			"field site '%s' is in the catalogue but no room places it" % site_id)
+	for rite_id: StringName in TownRiteSystem.RITES:
+		_check(seen.has(rite_id),
+			"town rite '%s' is in the catalogue but no room places it" % rite_id)

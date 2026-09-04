@@ -147,7 +147,21 @@ static func estimate(p: ProphecyInstance, world: WorldState) -> float:
 
 ## `evidence_level` is the sum of open evidence weights pointing at this prophecy
 ## (OperationSystem.evidence_level_for). 0 for an unmanipulated prophecy.
-static func resolve(p: ProphecyInstance, world: WorldState, rng: RandomNumberGenerator, evidence_level: float = 0.0) -> ResolutionReport:
+##
+## `interpretive_aid` widens the room to interpret without touching the odds —
+## a temple reading that publicly agrees a symbolic fulfilment counts. It makes
+## a near-miss land as "interpretive" and an outright miss as "partial".
+##
+## `publicity` scales the credibility and suspicion the verdict pays out, in
+## both directions: proclaim a prophecy in the square and the city hears how it
+## turns out, whichever way that is.
+##
+## Both default to the untouched values, so a resolution with no town rites
+## behaves exactly as it did before M20. Neither draws from the RNG, so the
+## determinism contract's fixed draw order is unchanged.
+static func resolve(p: ProphecyInstance, world: WorldState, rng: RandomNumberGenerator,
+		evidence_level: float = 0.0, interpretive_aid: float = 0.0,
+		publicity: float = 1.0) -> ResolutionReport:
 	var outcome := ContentDB.outcome(ContentDB.template(p.template_id).outcome_id)
 	var conf := _confidence_or_default(p.confidence_id)
 	var q := score(p, world)
@@ -172,20 +186,31 @@ static func resolve(p: ProphecyInstance, world: WorldState, rng: RandomNumberGen
 	# Concrete trail (evidence threads) + a small residual from having acted.
 	var evidence := evidence_level + 0.04 * p.operations.size()
 
+	# A temple reading widens the room to interpret. q itself is left alone so
+	# the prophecy's own qualities stay the prophecy's own qualities.
+	var flexibility := clampf(q.flexibility + interpretive_aid, 0.0, 1.0)
+
 	if success:
 		if p.operations.size() > 0 and exposure_roll < clampf(evidence - 0.6, 0.0, 0.85):
 			r.verdict = &"exposed"
-		elif interp_roll < q.flexibility * 0.6 and roll > r.final_probability - 0.12:
+		elif interp_roll < flexibility * 0.6 and roll > r.final_probability - 0.12:
 			r.verdict = &"interpretive"
 		else:
 			r.verdict = &"exact"
 	else:
-		if q.flexibility > 0.35 and roll < r.final_probability + 0.10:
+		if flexibility > 0.35 and roll < r.final_probability + 0.10:
 			r.verdict = &"partial"
 		else:
 			r.verdict = &"fail"
 
 	_apply_rewards(r, q, conf, evidence, p.operations.size(), outcome.base_probability)
+
+	if interpretive_aid > 0.0:
+		r.notes.append("A temple reading stood behind it, widening what could count as fulfilment.")
+	if not is_equal_approx(publicity, 1.0):
+		r.credibility_delta = int(round(r.credibility_delta * publicity))
+		r.suspicion_delta = int(round(r.suspicion_delta * publicity))
+		r.notes.append("You proclaimed it in the square, so the city heard how it ended.")
 	return r
 
 # --- helpers -------------------------------------------------------------

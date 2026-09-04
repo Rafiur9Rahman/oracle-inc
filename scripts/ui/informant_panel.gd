@@ -62,15 +62,21 @@ func _add_row(c: Campaign, p: ProphecyInstance) -> void:
 	sentence.custom_minimum_size = Vector2(360, 0)
 	row.add_child(sentence)
 
-	if InformantSystem.has_dossier(c, p.id):
+	var held := InformantSystem.has_dossier(c, p.id)
+	if held and not InformantSystem.is_stale(c, p.id):
 		var got := Label.new()
 		got.text = "word's out"
 		got.add_theme_color_override("font_color", Color(0.4471, 0.5647, 0.3373))
 		row.add_child(got)
 	else:
+		# A reading you already hold is frozen at the moment you bought it, so
+		# once the situation moves he has something new to sell you.
 		var chk := InformantSystem.can_buy(c, p.id)
 		var btn := Button.new()
-		btn.text = "Buy the word  (%d coin)" % InformantSystem.INTEL_COST
+		btn.text = "%s  (%d coin)" % [
+			"Buy a fresh reading" if held else "Buy the word",
+			InformantSystem.INTEL_COST,
+		]
 		btn.disabled = not chk["ok"]
 		if not chk["ok"] and chk["reason"] != "":
 			btn.tooltip_text = chk["reason"]

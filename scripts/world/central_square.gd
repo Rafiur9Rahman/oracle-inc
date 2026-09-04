@@ -9,6 +9,7 @@ const ROWS := 22
 const DOOR := preload("res://scenes/world/door.tscn")
 const INTER := preload("res://scenes/world/interactable.tscn")
 const FIELD_SITE := preload("res://scenes/world/field_site.tscn")
+const TOWN_RITE := preload("res://scenes/world/town_rite.tscn")
 
 const MARKET_EXIT_CELL := Vector2i(0, 11)
 const QUARTER_EXIT_CELL := Vector2i(17, 0)
@@ -21,6 +22,9 @@ const BASIN_RECT := Rect2i(14, 9, 6, 4)
 ## field site's blurb when it stopped being flavour text and became the
 ## spread_rumour site.
 const NOTICE_BOARD_CELL := Vector2i(28, 19)
+## The basin rim, where a voice carries. The proclamation rite stands here; the
+## basin's own examine line moved into the rite's blurb.
+const BASIN_RITE_CELL := Vector2i(17, 13)
 
 const AMBIENT_HOMES := [
 	Vector2i(5, 11), Vector2i(12, 18), Vector2i(21, 6), Vector2i(27, 12),
@@ -79,8 +83,7 @@ func _furnish() -> void:
 	_door(world_of(MARKET_EXIT_CELL), &"lantern_market", &"from_square", &"left")
 	_door(world_of(QUARTER_EXIT_CELL), &"civic_temple_quarter", &"from_square", &"up")
 
-	_examine(world_of(Vector2i(17, 10)), "Inspect the celestial basin",
-		"Rain beads in the engraved channels. Every line points toward a different district of the city.")
+	_town_rite(world_of(BASIN_RITE_CELL), &"square_proclamation")
 	_field_site(world_of(NOTICE_BOARD_CELL), &"square_notice_board")
 	_examine(world_of(Vector2i(27, 5)), "Study the merchant guild doors",
 		"The guild seal is polished daily. Someone has recently scratched a small eye beneath it.")
@@ -95,6 +98,15 @@ func notice_board_world() -> Vector2:
 
 func notice_board_cell() -> Vector2i:
 	return NOTICE_BOARD_CELL
+
+func basin_rite_world() -> Vector2:
+	return world_of(BASIN_RITE_CELL)
+
+func _town_rite(pos: Vector2, id: StringName) -> void:
+	var rite := TOWN_RITE.instantiate()
+	rite.rite_id = id
+	rite.position = pos
+	add_child(rite)
 
 func _field_site(pos: Vector2, id: StringName) -> void:
 	var site := FIELD_SITE.instantiate()
