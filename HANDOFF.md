@@ -142,6 +142,12 @@ tiles or production art.
 - **Site hours are unplayed too.** The three `open_phases` tables were chosen so
   the routes trade against each other, not from playtest data. They sit in the
   same authored table as the evidence scale so both retune together.
+- **Do not give `forge_letter` a field site** without re-running
+  `tools/balance_sweep.tscn`. It is the only operation a site-using player still
+  pays full evidence for, and it is the only reason such a player can be exposed
+  at all: with a site, their peak trail drops to 0.485 against a 0.60 threshold
+  and exposure becomes impossible. Enforced by a test, explained at the top of
+  `FieldSiteSystem`.
 - **Three measured balance problems, all pre-M20** (see CHANGE_LOG "M20d" and
   `tools/balance_sweep.tscn`): **exposure never fires** (0.1% of resolutions at
   best; needs evidence > `EXPOSURE_THRESHOLD` 0.60, the highest any strategy

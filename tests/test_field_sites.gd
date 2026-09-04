@@ -15,6 +15,7 @@ func run() -> Array[String]:
 	_hours_gate_the_sites()
 	_a_closed_site_refuses_work()
 	_the_ledger_keeps_a_reason_to_exist()
+	_exposure_stays_reachable_for_a_town_player()
 	_site_runs_the_real_operation()
 	_site_leaves_less_evidence_than_the_ledger()
 	_site_costs_the_same_as_the_ledger()
@@ -303,3 +304,43 @@ func _ledger_path_is_unchanged() -> void:
 	})
 	_check(is_equal_approx(legacy.evidence_scale, 1.0),
 		"an old save with no evidence_scale key loads as the full trail")
+
+## Exposure must stay reachable for a player who uses the town.
+##
+## This is the guard on a mistake that would be very easy to make and almost
+## impossible to notice: giving forge_letter a field site. It carries the
+## largest suspicion_risk, and it is the only operation whose evidence a
+## site-using player still pays in full. Discount it too and the best trail such
+## a player can leave drops below EXPOSURE_THRESHOLD, so they can never be
+## caught at all — the game's central threat quietly disappears with every test
+## still green.
+##
+## The arithmetic mirrors ProphecySystem.resolve: concrete evidence threads
+## (suspicion_risk, scaled per route) plus EVIDENCE_PER_OPERATION per operation,
+## measured with no decay, which is the best case for getting caught.
+func _exposure_stays_reachable_for_a_town_player() -> void:
+	var ops := OperationSystem.ops_list()
+	var residual: float = ProphecySystem.EVIDENCE_PER_OPERATION * ops.size()
+	var scale: float = FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE
+	var threshold: float = ProphecySystem.EXPOSURE_THRESHOLD
+
+	var desk_peak := residual
+	var town_peak := residual
+	for op_id: StringName in ops:
+		var risk: float = ContentDB.operation(op_id).suspicion_risk
+		desk_peak += risk
+		# A town player takes the quiet route wherever one exists.
+		town_peak += risk * scale if _has_site(op_id) else risk
+
+	_check(desk_peak > threshold,
+		"a desk player running every operation on one prophecy must be exposable (peak %.3f vs threshold %.2f)"
+			% [desk_peak, threshold])
+	_check(town_peak > threshold,
+		"a player using every field site must still be exposable (peak %.3f vs threshold %.2f) — check whether an operation gained a site it should not have"
+			% [town_peak, threshold])
+
+func _has_site(op_id: StringName) -> bool:
+	for site_id: StringName in FieldSiteSystem.SITES:
+		if FieldSiteSystem.operation_for(site_id) == op_id:
+			return true
+	return false

@@ -55,6 +55,7 @@ func _ready() -> void:
 	for name: String in STRATEGIES:
 		rows.append(_run_strategy(name, seeds))
 
+	_print_exposure_math()
 	_print_outcomes(rows)
 	_print_routes(rows)
 	_print_verdicts(rows)
@@ -80,6 +81,51 @@ func _print_tuning() -> void:
 			FieldSiteSystem.operation_for(site_id),
 		])
 	print("")
+
+## Exposure is the game's central threat, and whether it can fire at all is a
+## property of the content numbers, not of play. This works it out directly from
+## suspicion_risk, the per-operation residual and EXPOSURE_THRESHOLD, so it stays
+## correct when any of them are tuned.
+func _print_exposure_math() -> void:
+	print("CAN EXPOSURE HAPPEN AT ALL?")
+	var ops := OperationSystem.ops_list()
+	var residual: float = ProphecySystem.EVIDENCE_PER_OPERATION * ops.size()
+
+	var full := 0.0
+	var sited := 0.0
+	var unsited := 0.0
+	for op_id: StringName in ops:
+		var risk: float = ContentDB.operation(op_id).suspicion_risk
+		full += risk
+		if _site_for(op_id) != &"":
+			sited += risk
+		else:
+			unsited += risk
+
+	var scale: float = FieldSiteSystem.IN_PERSON_EVIDENCE_SCALE
+	var desk_peak := full + residual
+	var mixed_peak := sited * scale + unsited + residual
+	var all_person_peak := full * scale + residual
+	var threshold: float = ProphecySystem.EXPOSURE_THRESHOLD
+
+	print("  every operation on one prophecy, no decay — the best case for getting caught:")
+	print("    all from the desk        %.3f   %s" % [desk_peak, _verdict_line(desk_peak, threshold)])
+	print("    in person where possible %.3f   %s" % [mixed_peak, _verdict_line(mixed_peak, threshold)])
+	print("    in person hypothetically %.3f   %s" % [all_person_peak, _verdict_line(all_person_peak, threshold)])
+	print("  (threshold %.2f, per-operation residual %.2f, evidence also decays %.2f/week)" % [
+		threshold, residual, OperationSystem.DECAY_PER_WEEK])
+	print("  Reaching any of these means running all %d operations on ONE prophecy," % ops.size())
+	var cost := 0
+	for op_id: StringName in ops:
+		cost += ContentDB.operation(op_id).coin_cost
+	print("  which costs %d coin. Compare that with what a whole campaign spends below." % cost)
+	print("")
+
+func _verdict_line(peak: float, threshold: float) -> String:
+	if peak <= threshold:
+		return "<- CANNOT be exposed, ever"
+	return "-> up to %.0f%% exposure chance" % (100.0 * minf(
+		peak - threshold, ProphecySystem.EXPOSURE_MAX_CHANCE))
 
 # --- the auto-player -----------------------------------------------------
 

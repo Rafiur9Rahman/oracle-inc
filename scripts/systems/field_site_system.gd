@@ -14,8 +14,21 @@ extends RefCounted
 ## time, the City tab would become dead weight, and the "choice" would be fake.
 ## Hours make the two routes trade against each other: the clerk goes home, the
 ## traders pack up, and a rumour needs an evening crowd — but your own desk is
-## always there, at full exposure. forge_letter deliberately has no site at all;
-## forging is private desk work, and it keeps one job exclusive to the ledger.
+## always there, at full exposure.
+##
+## forge_letter deliberately has no site at all, for two reasons. The first is
+## fiction: forging is private desk work, and it keeps one job exclusive to the
+## ledger. The second is load-bearing and easy to break by accident —
+##
+##   DO NOT GIVE forge_letter A FIELD SITE without re-checking exposure.
+##
+## forge_letter carries the largest suspicion_risk (0.28). With it run from the
+## desk at full weight, a player who does everything else in person peaks at
+## ~0.63 evidence, just over EXPOSURE_THRESHOLD (0.60), so they can still be
+## caught. Give it a site and that peak drops to ~0.49 — below the threshold —
+## and an all-in-person player becomes literally impossible to expose, which
+## removes the game's central threat. tools/balance_sweep.tscn prints this
+## calculation from the live constants; run it after changing any of them.
 ##
 ## Pure logic on a Campaign. The work itself is still OperationSystem's job;
 ## this system only decides *where* and *when* an operation can be done by hand

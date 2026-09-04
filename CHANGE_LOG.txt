@@ -1247,3 +1247,52 @@ assertions: `for step in [Vector2i.RIGHT, ...]` leaves `step` untyped, so a
 following `var n := c + step` cannot infer a type and the whole file is a parse
 error. A parse error in a suite reads as a hang in the runner, not as a failure.
 Typing the step array fixed it. Worth remembering when a suite stops responding.
+
+
+Exposure is reachable, but barely — and one edit would kill it (M20f)
+=====================================================================
+Date: 4 September 2026
+
+Sharper diagnosis
+-----------------
+M20d reported that the "exposed" verdict never fires. Cross-checking against the
+older per-prophecy tools/sim_harness.tscn refined that: exposure fires readily
+at four operations on a single prophecy (roughly 10-18% of cells there) and
+never below four. The campaign sweep saw 0% not because exposure is broken but
+because the auto-player never affords all four operations on one prophecy — the
+four cost 64 coin and a whole campaign only spends about 94. Findings 1 and 2
+from M20d are the same finding: operations being coin-negative is what keeps
+play away from the op-count where exposure lives.
+
+balance_sweep now prints this directly, computed from the live constants rather
+than asserted in prose, so it stays correct when they are tuned:
+
+  every operation on one prophecy, no decay:
+    all from the desk        0.810   -> up to 21% exposure chance
+    in person where possible 0.625   -> up to 3% exposure chance
+    in person hypothetically 0.485   <- CANNOT be exposed, ever
+
+The trap this exposes
+---------------------
+The middle row is only above the 0.60 threshold because forge_letter has no
+field site. It carries the largest suspicion_risk (0.28), and it is the only
+operation whose evidence a site-using player still pays in full. Give it a site
+— which is an obviously tempting change, and was listed as an open question in
+the M20a tasklist — and the best trail such a player can leave drops to 0.485,
+below the threshold. An all-in-person player would become literally impossible
+to expose, and every test would still have passed.
+
+So the forge_letter decision now has a second, load-bearing reason beyond its
+fiction, recorded at the top of FieldSiteSystem where someone about to add the
+site would read it, and enforced by a test rather than a comment:
+_exposure_stays_reachable_for_a_town_player asserts that both a desk player and
+a player using every available site can still exceed EXPOSURE_THRESHOLD. The
+guard was verified by deliberately adding a forge_letter site and confirming the
+suite fails with "peak 0.485 vs threshold 0.60", then reverting.
+
+Verification
+------------
+- All 20 automated suites passed, and the new guard was confirmed to fail on the
+  mistake it exists to catch rather than passing vacuously.
+- The world smoke route passed.
+- git diff --check reported no whitespace errors.
