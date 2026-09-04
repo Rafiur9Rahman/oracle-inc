@@ -137,6 +137,13 @@ tiles or production art.
 - **Site hours are unplayed too.** The three `open_phases` tables were chosen so
   the routes trade against each other, not from playtest data. They sit in the
   same authored table as the evidence scale so both retune together.
+- **Three measured balance problems, all pre-M20** (see CHANGE_LOG "M20d" and
+  `tools/balance_sweep.tscn`): **exposure never fires** (0.1% of resolutions at
+  best; needs evidence > `EXPOSURE_THRESHOLD` 0.60, the highest any strategy
+  reaches is 0.53, so the game's central threat is dead content); **operations
+  are coin-negative** (doing nothing ends richest, 95 coin vs 33), the same
+  finding as the M1 sim work; and **endings never vary** (forgotten_street_teller
+  in 200/200 runs for every strategy). All three need design calls, not code.
 - **Rite numbers are unplayed** — `TEMPLE_INTERPRETIVE_AID` (0.25) and
   `SQUARE_PUBLICITY` (1.6) are first guesses, same caveat as the field-site
   numbers. All the town's tuning sits in authored tables so it retunes together.
@@ -176,6 +183,7 @@ GODOT=~/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_consol
 "$GODOT" --headless --editor --quit-after 200      # after adding a new class_name (rebuilds the class cache)
 "$GODOT" --headless res://tests/run_all.tscn        # 18 suites, exit 0 = pass
 "$GODOT" --headless res://tools/world_smoke.tscn    # movement / doors / clients / informant
+"$GODOT" --headless res://tools/balance_sweep.tscn -- --seeds 200   # town balance dominance check
 "$GODOT" res://tools/shot.tscn                      # windowed shop+market screenshots -> user://
 ```
 

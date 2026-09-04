@@ -1049,3 +1049,101 @@ Known limitations
   "town interaction panel" then rather than now.
 - Neither rite has its own art. Both sit on painted background props and are
   found by prompt.
+
+
+Balance sweep for the town layer, and three findings (M20d)
+============================================================
+Date: 4 September 2026
+
+The tool
+--------
+Added tools/balance_sweep.gd + .tscn, a headless dominance check for the M20
+tuning numbers, built on the same auto-player shape test_playthrough already
+uses. It plays five strategies over the full seven-week scenario through the
+real systems and prints outcomes, route usage, verdict mix and a plain-language
+reading.
+
+  quiet      seal prophecies, never touch the city
+  desk       operations from the ledger only (pre-M20 behaviour)
+  walker     operations in person when a site is open, else the desk
+  devout     walker + a temple reading on every prophecy
+  loudmouth  devout + proclaim every prophecy in the square
+
+It asserts nothing and always exits 0 — it is a measuring instrument, not a
+test, and it says so in its own output: the strategies are crude auto-players,
+so this is a dominance check, not a fun check. Run:
+
+  godot --headless res://tools/balance_sweep.tscn -- --seeds 200
+
+An early version measured end-of-run open evidence, which had already decayed
+and said almost nothing. It now samples the trail every phase and reports the
+high-water mark, which is the number the "exposed" verdict actually reads.
+
+What it says about M20 (200 seeds per strategy)
+-----------------------------------------------
+Working as designed:
+
+- Site hours make both routes real. The walker used the ledger 397 times and a
+  field site 1033 times, and waited 790 times for a shut site. Neither route is
+  dead, which was the whole reason hours exist.
+- Doing an operation in person genuinely buys quiet: peak evidence on a single
+  prophecy is 0.53 for the desk and 0.37 for the walker, a 31% reduction, close
+  to the intended 50% before decay and the per-operation residual.
+- The temple reading works and is modest: softened verdicts (interpretive plus
+  partial) go from 1.3% to 4.5%.
+- The proclamation is a real risk, not a free win. Against this auto-player's
+  prophecies, which fail about 38% of the time, proclaiming everything lost
+  credibility on average (20.4 -> 19.6) and raised suspicion (5.0 -> 6.4). That
+  is arguably correct — it should only pay when you are confident — but it means
+  a blanket-proclaim strategy is punished, as intended.
+
+Three problems, all pre-existing, now measured:
+
+1. EXPOSURE NEVER FIRES. Across 1000 campaigns the "exposed" verdict occurred in
+   0.1% of resolved prophecies for the desk strategy and 0.0% for every other.
+   Exposure needs evidence above EXPOSURE_THRESHOLD (0.60) before it can happen
+   at all, and the highest trail any strategy reached was 0.53. The four
+   operations' suspicion_risk values total 0.65 if every one is run on one
+   prophecy, and evidence decays 0.04/week, so the threshold is barely
+   reachable in principle and never in practice. The central threat of the game
+   — being caught — is currently dead content. M20's in-person discount makes
+   this worse for anyone who walks, which is an argument for tuning the
+   threshold rather than the discount.
+
+2. OPERATIONS ARE COIN-NEGATIVE. Doing nothing ends with 95.0 coin; the desk
+   strategy ends with 32.8 and the walker with 28.2, having spent ~94 on
+   operations. Operations buy credibility (15.8 -> ~20) and a much better
+   success rate (37.9% exact -> ~60%), but they do not pay for themselves. This
+   is the same finding recorded during the M1 simulation work, still true after
+   OperationSystem landed. It is not necessarily wrong — credibility is the win
+   condition, not coin — but it means coin has no interesting decision attached
+   to it right now.
+
+3. ENDINGS NEVER VARY. All five strategies reached forgotten_street_teller in
+   200 of 200 runs. No strategy this auto-player can express reaches
+   trusted_oracle or exposed_fraud. The ending thresholds have never been tuned
+   against a real playthrough, and this is the concrete evidence that they need
+   to be.
+
+None of these were changed here. They are design and balance decisions, they are
+all pre-M20, and two of them (1 and 3) are entangled with the scenario's win/lose
+thresholds, which have been an open question since M7. The tool exists so those
+decisions can be made against numbers instead of guesses.
+
+Named the verdict thresholds
+----------------------------
+The resolver's verdict branch was a row of inline literals — 0.6, 0.85, 0.04,
+0.6, 0.12, 0.35, 0.10 — which is exactly the kind of thing that cannot be tuned
+by someone who did not write it. Extracted them as documented constants on
+ProphecySystem: EXPOSURE_THRESHOLD, EXPOSURE_MAX_CHANCE, EVIDENCE_PER_OPERATION,
+INTERPRETIVE_SHARE, INTERPRETIVE_MARGIN, PARTIAL_FLEXIBILITY_FLOOR and
+PARTIAL_MARGIN. Behaviour is unchanged; the balance sweep reads
+EXPOSURE_THRESHOLD directly so its report cannot drift from the code.
+
+Verification
+------------
+- All 20 automated suites passed, including the playthrough suite's mid-run
+  save/reload reproduction check, which is what proves the constant extraction
+  did not alter resolution.
+- The world smoke route passed.
+- git diff --check reported no whitespace errors.

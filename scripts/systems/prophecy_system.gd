@@ -9,6 +9,28 @@ extends RefCounted
 
 const RNG_DRAWS := 4
 
+## --- Verdict thresholds (design doc §5.4) --------------------------------
+## Named because these are the dials that decide how often each verdict can
+## happen at all, and the M20 balance sweep (tools/balance_sweep.tscn) reads
+## EXPOSURE_THRESHOLD to say whether exposure is reachable under current play.
+## Behaviour is unchanged from when these were inline literals.
+
+## Evidence must exceed this before a successful prophecy can be exposed at all.
+## Above it, each further point of evidence adds directly to the exposure roll.
+const EXPOSURE_THRESHOLD := 0.6
+## Ceiling on the exposure chance however damning the trail gets.
+const EXPOSURE_MAX_CHANCE := 0.85
+## Residual suspicion per operation run, on top of concrete evidence threads.
+const EVIDENCE_PER_OPERATION := 0.04
+## Share of a prophecy's flexibility that can turn a success interpretive.
+const INTERPRETIVE_SHARE := 0.6
+## A success this close under the line is the "near-miss" an interpretation saves.
+const INTERPRETIVE_MARGIN := 0.12
+## Below this flexibility a failed prophecy cannot be salvaged as partial.
+const PARTIAL_FLEXIBILITY_FLOOR := 0.35
+## A failure this close over the line can still be read as partial.
+const PARTIAL_MARGIN := 0.10
+
 ## An incomplete draft (no deadline / confidence yet) still scores, using neutral
 ## stand-ins, so the builder can show a live reading before every slot is filled.
 static func _deadline_or_default(id: StringName) -> DeadlineDef:
@@ -184,21 +206,22 @@ static func resolve(p: ProphecyInstance, world: WorldState, rng: RandomNumberGen
 	var success := roll < r.final_probability
 
 	# Concrete trail (evidence threads) + a small residual from having acted.
-	var evidence := evidence_level + 0.04 * p.operations.size()
+	var evidence := evidence_level + EVIDENCE_PER_OPERATION * p.operations.size()
 
 	# A temple reading widens the room to interpret. q itself is left alone so
 	# the prophecy's own qualities stay the prophecy's own qualities.
 	var flexibility := clampf(q.flexibility + interpretive_aid, 0.0, 1.0)
 
 	if success:
-		if p.operations.size() > 0 and exposure_roll < clampf(evidence - 0.6, 0.0, 0.85):
+		if p.operations.size() > 0 and exposure_roll < clampf(
+				evidence - EXPOSURE_THRESHOLD, 0.0, EXPOSURE_MAX_CHANCE):
 			r.verdict = &"exposed"
-		elif interp_roll < flexibility * 0.6 and roll > r.final_probability - 0.12:
+		elif interp_roll < flexibility * INTERPRETIVE_SHARE 				and roll > r.final_probability - INTERPRETIVE_MARGIN:
 			r.verdict = &"interpretive"
 		else:
 			r.verdict = &"exact"
 	else:
-		if flexibility > 0.35 and roll < r.final_probability + 0.10:
+		if flexibility > PARTIAL_FLEXIBILITY_FLOOR and roll < r.final_probability + PARTIAL_MARGIN:
 			r.verdict = &"partial"
 		else:
 			r.verdict = &"fail"
