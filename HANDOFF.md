@@ -1,8 +1,8 @@
 # Oracle Inc. — session handoff
 
-_Last updated: Friday 4 September 2026, 20:01_
+_Last updated: Saturday 5 September 2026, 14:39_
 
-## CURRENT HANDOFF — 2026-09-04 20:01 · M22 beginning-room focus
+## CURRENT HANDOFF — 2026-09-05 14:39 · M22 beginning-room focus
 
 Per the user's direction, **all work outside the opening Oracle shop is paused.**
 The previously completed `street_shopfronts_01` remains safely present in the
@@ -52,12 +52,22 @@ room-only verification run. It starts the player at the shop's **normal spawn**
 and drives the real `CharacterBody2D` with real input along nav routes — it does
 not teleport during the staged sequence, because teleporting proves a position
 is legal while walking proves it is *reachable*. That distinction is what the
-M22 desk bug was. 47 checks, exit 0/1; five captures when run windowed.
+M22 desk bug was. **50 checks, exit 0/1; six captures when run windowed.**
 
 Stages: normal spawn -> walk to the owner chair (and assert the route never
 crossed the tabletop) -> sit -> stand -> walk into the first waiting chair. Then
 every `Interactable`/`Seat` in the room is audited against the three questions:
 reachable, prompt present, and the real probe names *that* object from beside it.
+Finally the two top-of-screen overlays are checked for collision.
+
+**Overlay collision (fixed 5 Sep).** The concept tracker (y 8..62) and the M17
+location card (y 58..118) were overlapping by 4 px at rest and 6.4 px mid-slide,
+and since the card is declared after the HUD in `Overlays` it drew over the
+tracker's chips on every room entry. The card's rest band moved to 72..132.
+`room_audit` now asserts they never intersect, measuring the card's worst case —
+its rest rect expanded upward by `SLIDE_OFFSET`, read from the constant. Note
+the check must let the slide finish first: measuring mid-slide and then
+expanding double-counts the offset and reports an overlap that is not there.
 
 Two things it taught us, both worth keeping in mind:
 - The seat's solid base is 14×10 inside a 16 px cell, so a 9×6 body legitimately
@@ -68,11 +78,13 @@ Two things it taught us, both worth keeping in mind:
   clearance per side. Any scripted walk through it has to align precisely; a
   loose deadzone or a diagonal press jams on the corner.
 
-**Next exact task.** Stay inside `oracle_shop`: replace the provisional seated
-Oracle presentation with dedicated front/side seated frames (blocked on art),
-and ensure the location banner never obscures the compact tracker during room
-entry. Do not resume Market Street until the user explicitly moves focus out of
-the starting room.
+**Next exact task.** Stay inside `oracle_shop`. The room's remaining item is
+**dedicated Oracle seated frames** — a front pose for the new desk chair and a
+side pose for the waiting chairs — which is **blocked on art**: M18's treatment
+lowers an idle frame behind a chair-front mask, which reads well in context (see
+`room_audit_03_seated_at_desk.png`) but is not bespoke seated animation. After
+that, a furniture-base review at native scale. Do not resume Market Street until
+the user explicitly moves focus out of the starting room.
 
 ## Where we are
 

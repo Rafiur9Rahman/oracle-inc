@@ -73,6 +73,7 @@ func _ready() -> void:
 	await _stage_sit_and_stand()
 	await _stage_first_chair_collision()
 	await _stage_object_audit()
+	await _stage_overlays_do_not_collide()
 
 	_report()
 
@@ -217,6 +218,42 @@ func _stage_object_audit() -> void:
 		var found: Node = _player.current_target()
 		_expect("object: '%s' is what the probe names from beside it" % label,
 			found == node, "probe named %s instead" % _describe(found))
+
+## The location card and the HUD tracker both live at the top of the screen and
+## are both shown on room entry, so they are one careless offset away from
+## overlapping. The card is declared after the HUD in Overlays, so when they do
+## collide the card wins and clips the tracker chips — which is exactly what it
+## did before this check existed (a 4 px overlap at rest, 6.4 px mid-slide).
+##
+## Measured against the card's WORST case: its rest rect expanded upward by
+## SLIDE_OFFSET, because it slides down into place and is briefly higher.
+func _stage_overlays_do_not_collide() -> void:
+	var hud: Control = _root.find_child("HUD", true, false)
+	var banner: Control = _root.find_child("LocationBanner", true, false)
+	_expect("overlays: the HUD tracker is present", hud != null, "no HUD node")
+	_expect("overlays: the location card is present", banner != null, "no LocationBanner node")
+	if hud == null or banner == null:
+		return
+
+	banner.show_location("Oracle Inc.")
+	# Let the slide finish before measuring, or the rect read is already part way
+	# up and expanding it by SLIDE_OFFSET below would double-count the offset.
+	# The card holds for over a second after sliding, so it is still fully shown.
+	await _frames(40)
+
+	var row: Control = hud.get_node_or_null("Row")
+	var tracker: Rect2 = (row if row != null else hud).get_global_rect()
+
+	# Worst case: the card at rest, expanded upward to where its slide starts.
+	var card: Rect2 = banner.get_global_rect()
+	var slide: Vector2 = banner.SLIDE_OFFSET
+	card.position.y += slide.y
+	card.size.y += absf(slide.y)
+
+	_expect("overlays: the location card never covers the tracker",
+		not tracker.intersects(card),
+		"card %s overlaps tracker %s by %s" % [card, tracker, tracker.intersection(card)])
+	await _capture("06_location_card_on_entry")
 
 # --- walking --------------------------------------------------------------
 

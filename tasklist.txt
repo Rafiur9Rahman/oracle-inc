@@ -1,5 +1,5 @@
 ORACLE INC. — NEXT TASKS
-Updated: Friday 4 September 2026, 20:01
+Updated: Saturday 5 September 2026, 14:39
 
 
 =====================================================================
@@ -36,19 +36,41 @@ oracle_shop. Add each repaired anchor to world_smoke and capture it live.
 
 Priority order inside the room
 ------------------------------
-1. Replace the temporary lowered-idle seated look with a dedicated Oracle
-   front seated frame for the new desk chair and a side seated frame for the
-   waiting chairs.
-2. Check the location banner against the new tracker so the two overlays never
-   obscure one another during entry; keep the compact concept styling.
+1. NEXT, BLOCKED ON ART. Replace the temporary lowered-idle seated look with a
+   dedicated Oracle front seated frame for the new desk chair and a side seated
+   frame for the waiting chairs.
+   - The current treatment lowers an idle frame behind a chair-front mask. It
+     reads well in context — see room_audit_03_seated_at_desk.png, which is the
+     "before" capture — but it is not bespoke seated animation.
+   - Needs two generated source frames normalized the way the desk chair was
+     (tools/art/normalize_shop_oracle_desk_chair.py is the pattern).
+   - Once the frames exist the rest is code: wire them into Seat/ClientActor,
+     re-run room_audit and compare captures 03 and 04 against the before.
+
+2. DONE (5 Sep). Location card vs the concept tracker. They overlapped by 4px
+   at rest and 6.4px mid-slide, and the card drew over the tracker's chips on
+   every room entry. The card's rest band moved from y 58..118 to 72..132.
+   room_audit now asserts the two never intersect, measured against the card's
+   worst case (rest rect expanded upward by SLIDE_OFFSET). Concept styling and
+   the card's timing/reduced-motion behaviour are unchanged.
+
 3. Review every remaining furniture base at native game scale, especially the
    consultation chair, tea table, right console and back-room threshold.
+   - room_audit already proves every interactable is reachable and correctly
+     named; this remaining item is the visual judgement it cannot make — does
+     collision stop at the PAINTED base, or a few pixels off it.
+   - Two known-good facts to work from: the seat solid base is 14x10 inside a
+     16px cell (deliberately furniture, not a wall — a 9x6 body can slip past
+     along the top/bottom ~3px of the row), and the owner-desk route threads a
+     one-cell corridor at x=7 with ~3.5px clearance a side.
+
 4. DONE (5 Sep). tools/room_audit.tscn — a room-only verification run: normal
-   spawn, desk access, sitting, standing and first-chair collision, plus an
-   audit of every interactable in the room (reachable / has a prompt / the
-   probe names that object). 47 checks, exit 0/1, five captures when windowed.
-   It walks the real body from the real spawn instead of teleporting, which is
-   what makes it able to catch reachability bugs like the M22 desk lane.
+   spawn, desk access, sitting, standing, first-chair collision, an audit of
+   every interactable in the room (reachable / has a prompt / the probe names
+   that object), and the overlay collision check from item 2. 50 checks, exit
+   0/1, six captures when windowed. It walks the real body from the real spawn
+   instead of teleporting, which is what makes it able to catch reachability
+   bugs like the M22 desk lane.
 
 Out of scope for now
 --------------------

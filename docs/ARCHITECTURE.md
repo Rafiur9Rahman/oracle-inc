@@ -195,6 +195,8 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 20 | Town actions tied to the prophecy loop | done |
 | 21 | Market Street layered production-art rebuild | paused (1/7 approved) |
 | 22 | Beginning-room access, physical chairs and concept-style HUD | done |
+| 22b | Room audit harness + location card cleared off the tracker | done |
+| 22c | Dedicated Oracle seated frames (front/side) | blocked on art |
 
 ## Exploration layer (M11)
 

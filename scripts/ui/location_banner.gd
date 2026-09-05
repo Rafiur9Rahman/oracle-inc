@@ -7,6 +7,10 @@ const SLIDE_IN_TIME := 0.24
 const HOLD_TIME := 1.15
 const FADE_OUT_TIME := 0.38
 const REDUCED_MOTION_HOLD := 1.0
+## The card slides down into place, so it is briefly this far ABOVE its rest
+## position. Its rest offset in the scene must leave room for that on top of the
+## HUD tracker's 62 px band, or the slide clips the chips on every room entry.
+## tools/room_audit.tscn asserts the worst case, including this offset.
 const SLIDE_OFFSET := Vector2(0.0, -8.0)
 
 var last_location := ""

@@ -1514,3 +1514,56 @@ Node (deliberately — the audit reads oracle_shop's own constants off it, which
 Room-typed reference cannot see), so the call is Variant. This is the second
 time a GDScript parse error has presented as a hang rather than a failure; the
 HANDOFF gotcha added on 4 September covers it.
+
+
+Location card cleared off the HUD tracker (M22)
+===============================================
+Date: 5 September 2026
+
+The collision
+-------------
+The M22 concept tracker and the M17 location card both live at the top of the
+screen and both appear on room entry, and they were overlapping. Measured at
+runtime rather than judged by eye:
+
+  HUD tracker row   (12, 8)   1256 x 54   -> occupies y 8..62
+  location card     (410, 58)  460 x 60   -> occupies y 58..118
+
+That is a 4 px overlap at rest. It is worse during the entry animation: the card
+slides down into place from SLIDE_OFFSET (0, -8), so it briefly sits at y 50 and
+overlapped by up to 6.4 px. The card is declared after the HUD in the Overlays
+CanvasLayer, so when they collide the card wins and clips the bottom border of
+the time plaque and several stat chips — on every single room entry.
+
+The fix
+-------
+Moved the card's rest band from 58..118 to 72..132. That leaves a 10 px gap
+below the tracker at rest and still clears it by 2 px at the top of the slide.
+Nothing about the card's styling, timing, reduced-motion behaviour or the
+tracker changed; this is purely the card's vertical offset.
+
+Documented SLIDE_OFFSET in location_banner.gd with why its rest offset has to
+account for the tracker's 62 px band, since the constant is what makes the
+worst case worse than the rest position suggests.
+
+The guard
+---------
+Added an overlay stage to tools/room_audit.tscn asserting the two never
+intersect. It measures the card's WORST case — its rest rect expanded upward by
+SLIDE_OFFSET, read from the script constant so it cannot drift — against the
+tracker's visible row rather than its padded container.
+
+The check has to wait for the slide to finish before reading the rect. An
+earlier version measured two frames after show_location, caught the card part
+way up, and then expanded it by SLIDE_OFFSET again, double-counting the offset
+and reporting a 5 px overlap that did not exist. The card holds for over a
+second after sliding, so waiting is free.
+
+Verification
+------------
+- room_audit: 50 checks, 0 failed, headless and windowed.
+- All 20 automated suites and the full world smoke route pass.
+- The new room_audit_06_location_card_on_entry.png capture was reviewed: the
+  card sits clear below the tracker, both are fully readable, and the compact
+  concept styling is unchanged.
+- git diff --check reported no whitespace errors.
