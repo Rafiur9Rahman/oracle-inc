@@ -240,6 +240,13 @@ tiles or production art.
 Godot 4.7.2 is not on PATH. The working console pair is:
 `~/Desktop/Godot_v4.7.2-stable_win64_console.exe`
 
+> **Trap:** `~/Downloads/Godot_v4.7.2-stable_win64.exe/` still contains a
+> console wrapper, but its main binary was moved out on 2026-09-04. Running the
+> old path fails with `Main executable ... not found`, which reads like a broken
+> install rather than a moved file. Delete that folder or ignore it; the Desktop
+> pair above is the live one. `CLAUDE.md` / `AGENTS.md` were pointing at the
+> dead path until 2026-09-05.
+
 ```sh
 GODOT=~/Desktop/Godot_v4.7.2-stable_win64_console.exe
 "$GODOT" --headless --path . --import

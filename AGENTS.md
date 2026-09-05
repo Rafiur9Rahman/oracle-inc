@@ -18,5 +18,9 @@
 - `HANDOFF.md` — current status, what's done, what's open, key commands.
 - `docs/ARCHITECTURE.md` — milestone tracker + architecture rules.
 - `Oracle_Inc_Complete_Game_Design.md` — design source of truth.
-- Godot 4.7.2 (not on PATH): `~/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe`
-- Tests: `godot --headless res://tests/run_all.tscn` · smoke: `godot --headless res://tools/world_smoke.tscn`
+- Godot 4.7.2 (not on PATH): `~/Desktop/Godot_v4.7.2-stable_win64_console.exe`
+  (moved here from `~/Downloads/...` on 2026-09-04; the old folder still holds
+  a console wrapper with no main binary, which fails with a misleading
+  "Main executable not found")
+- Tests: `"$GODOT" --headless --path . --scene res://tests/run_all.tscn` · smoke: `"$GODOT" --headless --path . --scene res://tools/world_smoke.tscn`
+- Full command list in `HANDOFF.md` § Commands.
