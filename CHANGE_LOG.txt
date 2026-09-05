@@ -1433,3 +1433,84 @@ Verification
 Next remains room-only: dedicated Oracle seated frames, an overlay-overlap
 check for the location banner and tracker, and a prompt/collision audit of every
 visible shop object. M21 street chunk 2 stays paused.
+
+
+Room audit harness for the beginning room (M22)
+===============================================
+Date: 5 September 2026
+
+What it is
+----------
+Added tools/room_audit.gd + .tscn, the repeatable room-only verification run the
+M22 task list asked for. It starts the player at the Oracle shop's normal spawn
+and checks, in one pass: the spawn itself, walking to the owner desk chair,
+sitting, standing, and walking into the first waiting chair — then audits every
+Interactable and Seat in the room against the three questions the task list
+poses (can the player reach it, does it have a prompt, and does the real probe
+name that object when standing beside it). 47 checks. Exit 0 on success, 1 on
+failure, so it can gate a room pass the way world_smoke gates the whole game.
+Run windowed it also writes five numbered captures to user://.
+
+Why it is separate from shot.gd and world_smoke.gd
+--------------------------------------------------
+shot.gd teleports between spots across the whole town to photograph art;
+world_smoke walks the entire game and is slow to re-run while iterating on one
+room. This does neither. It drives the real CharacterBody2D with real input
+actions along real navigation routes and never teleports during the staged
+sequence.
+
+That is the whole point. Teleporting proves a position is legal; walking proves
+it is reachable. The M22 desk bug — a 6x3 collision block sealing the owner lane
+that navigation still considered open — is invisible to a teleport and obvious
+to a walk. When a walk fails, the tool reports the cell the body actually wedged
+in and notes that navigation disagreed.
+
+Three findings, none of them game bugs
+--------------------------------------
+Every failure the first runs produced turned out to be the harness measuring the
+wrong thing. Recording them because two are easy to trip over again:
+
+1. "Movement is locked while seated" failed. Sitting blocks movement inside
+   Player._physics_process via an is_seated() early return, not by pushing an
+   ExplorationSystem lock. The assertion tested the mechanism instead of the
+   guarantee; it now presses a direction while seated and asserts the body does
+   not move, which is what actually matters.
+
+2. The chair-collision stage reported the player passing through the right
+   waiting chair. It had not: the seat's solid base is 14x10 inside a 16px cell,
+   so a 9x6 body legitimately slips past along the top or bottom ~3px of the
+   row, and the player was then stopped by the tea table at (4,7). A controlled
+   probe confirmed that a walk along the seat's centre line stops dead at
+   x=99.5, exactly the base's east edge. The base is deliberately small — it is
+   furniture, not a wall — so the stage now positions the body on the centre
+   line before pushing, and asserts against the base's own geometry read from
+   the node rather than against the seat centre.
+
+3. Scripted walks wedged in the owner-desk approach. That route threads a
+   one-cell corridor at x=7 (the west fixture ends at x=6, the desk starts at
+   x=8) leaving ~3.5px of clearance per side for a 9px-wide body. Pressing both
+   axes drives into the corner with no slide component; a loose single-axis
+   deadzone enters off-centre and jams. The steering now aligns one axis to
+   within 1.5px before travelling on the other, and swaps which axis leads when
+   progress stalls, giving four nudges before declaring geometry impassable.
+   ALIGN_EPSILON must stay above the ~1.03px the body covers per physics tick
+   (SPEED 62 at 60Hz) or the steering oscillates.
+
+Verification
+------------
+- room_audit: 47 checks, 0 failed, headless and windowed.
+- All 20 automated suites and the full world smoke route still pass; this pass
+  added a tool and changed no game code.
+- The five captures were reviewed: the walk lands correctly in the owner lane
+  with "Sit at your desk" reading, and the seated pose sits correctly framed by
+  the new red chair.
+- git diff --check reported no whitespace errors.
+
+Note on a false start
+---------------------
+The tool would not run at first and appeared to hang. It was a parse error:
+`var start := _room.spawn(&"start")` cannot infer a type because _room is typed
+Node (deliberately — the audit reads oracle_shop's own constants off it, which a
+Room-typed reference cannot see), so the call is Variant. This is the second
+time a GDScript parse error has presented as a hang rather than a failure; the
+HANDOFF gotcha added on 4 September covers it.

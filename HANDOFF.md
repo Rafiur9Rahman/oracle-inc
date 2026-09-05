@@ -47,11 +47,32 @@ route, sit/stand flow and physical collision in the mounted game. All 20 suites
 and world smoke are green. Live captures are archived as
 `runtime_m22_shop_*.png` in the concept-art workspace.
 
-**Next exact task.** Stay inside `oracle_shop`: run a focused pass over every
-visible chair and desk-side object, then replace the provisional seated Oracle
-presentation with dedicated front/side seated frames. Also ensure the location
-banner never obscures the compact tracker during room entry. Do not resume
-Market Street until the user explicitly moves focus out of the starting room.
+**Room audit harness (M22, done).** `tools/room_audit.tscn` is the repeatable
+room-only verification run. It starts the player at the shop's **normal spawn**
+and drives the real `CharacterBody2D` with real input along nav routes — it does
+not teleport during the staged sequence, because teleporting proves a position
+is legal while walking proves it is *reachable*. That distinction is what the
+M22 desk bug was. 47 checks, exit 0/1; five captures when run windowed.
+
+Stages: normal spawn -> walk to the owner chair (and assert the route never
+crossed the tabletop) -> sit -> stand -> walk into the first waiting chair. Then
+every `Interactable`/`Seat` in the room is audited against the three questions:
+reachable, prompt present, and the real probe names *that* object from beside it.
+
+Two things it taught us, both worth keeping in mind:
+- The seat's solid base is 14×10 inside a 16 px cell, so a 9×6 body legitimately
+  slips past it along the top/bottom ~3 px of the row. That is furniture, not a
+  wall — but a collision check must approach on the seat's centre line or it
+  measures nothing.
+- The owner-desk route threads a **one-cell corridor at x=7** with ~3.5 px
+  clearance per side. Any scripted walk through it has to align precisely; a
+  loose deadzone or a diagonal press jams on the corner.
+
+**Next exact task.** Stay inside `oracle_shop`: replace the provisional seated
+Oracle presentation with dedicated front/side seated frames (blocked on art),
+and ensure the location banner never obscures the compact tracker during room
+entry. Do not resume Market Street until the user explicitly moves focus out of
+the starting room.
 
 ## Where we are
 
@@ -253,6 +274,8 @@ GODOT=~/Desktop/Godot_v4.7.2-stable_win64_console.exe
 "$GODOT" --headless --path . --editor --quit-after 200
 "$GODOT" --headless --path . --scene res://tests/run_all.tscn
 "$GODOT" --headless --path . --scene res://tools/world_smoke.tscn
+"$GODOT" --headless --path . --scene res://tools/room_audit.tscn   # oracle shop only, checks (exit 0/1)
+"$GODOT" --path . --scene res://tools/room_audit.tscn              # same + 5 captures to user://
 "$GODOT" --headless --path . --scene res://tools/balance_sweep.tscn -- --seeds 200
 "$GODOT" --headless --path . --scene res://tools/anchor_dump.tscn -- --location lantern_market
 "$GODOT" --path . --scene res://tools/shot.tscn

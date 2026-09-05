@@ -43,9 +43,12 @@ Priority order inside the room
    obscure one another during entry; keep the compact concept styling.
 3. Review every remaining furniture base at native game scale, especially the
    consultation chair, tea table, right console and back-room threshold.
-4. Add a room-only screenshot/checklist capture that shows the normal spawn,
-   desk access, sitting, standing and first-chair collision in one repeatable
-   verification run.
+4. DONE (5 Sep). tools/room_audit.tscn — a room-only verification run: normal
+   spawn, desk access, sitting, standing and first-chair collision, plus an
+   audit of every interactable in the room (reachable / has a prompt / the
+   probe names that object). 47 checks, exit 0/1, five captures when windowed.
+   It walks the real body from the real spawn instead of teleporting, which is
+   what makes it able to catch reachability bugs like the M22 desk lane.
 
 Out of scope for now
 --------------------
