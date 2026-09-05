@@ -1,0 +1,20 @@
+Use case: stylized-concept
+Asset type: source sprite for a 2D Godot top-down game
+Input images: the approved Oracle shop concept supplies the missing owner chair;
+the approved consultation-desk source fixes the pixel-art materials and palette.
+Primary request: one isolated crimson velvet and dark walnut Oracle desk chair,
+oriented for an occupant facing down/south toward the desk and viewer. Tall
+upholstered back at the upper/rear side, clear seat, short wooden arms, narrow
+front rail.
+Style: richly clustered pixel art, crisp dark-plum outlines, walnut frame,
+crimson velvet, small aged-brass studs, warm upper-left candlelight and violet
+ambient shadow.
+Composition: exactly one centred chair, fully visible with transparent padding.
+Constraints: genuine transparency; readable when normalized to 32x48; preserve
+the shop palette and top-down three-quarter projection.
+Exclude: desk, rug, floor, room, characters, text, labels, baked checkerboard,
+duplicate chairs, long cast shadow, watermark.
+
+Generated with OpenAI built-in image generation on 4 September 2026 using
+oracle_shop_empty_concept_v01.png and
+m19_shop_chunk_04_consultation_desk_concept_v01.png as visual references.

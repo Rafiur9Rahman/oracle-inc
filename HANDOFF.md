@@ -1,12 +1,14 @@
 # Oracle Inc. — session handoff
 
-_Last updated: Friday 4 September 2026, 18:34_
+_Last updated: Friday 4 September 2026, 20:01_
 
-## STOPPED HERE — 2026-09-04 18:34 · blocked on art
+## CURRENT HANDOFF — 2026-09-04 20:01 · M22 beginning-room focus
 
-Everything that can be done in code is done. **Last code commit `08dd7b2`;
-everything pushed, working tree clean.** 20 headless suites green, world smoke
-route green.
+Per the user's direction, **all work outside the opening Oracle shop is paused.**
+The previously completed `street_shopfronts_01` remains safely present in the
+working tree as M21 chunk 1 of 7, but it is not the active task. The active work
+is M22: make the starting room visually coherent and physically trustworthy.
+Nothing in M21 or the older town systems was reverted.
 
 | Commit | Milestone | What |
 |---|---|---|
@@ -18,36 +20,38 @@ route green.
 | `11df9fe` | M20e | whole-room reachability, 2 map fixes, street chunk plan |
 | `08dd7b2` | M20f | exposure reachability measured and guarded |
 
-**Why it stopped.** The next two tasks (rebuild Market Street; replace
-placeholder character art) both need **real generated source images**,
-normalized through a `tools/art/normalize_*.py` script the way all eight
-approved shop chunks were. The session that stopped here had no image
-generation available.
+**What landed in the room.** The consultation desk's old 6×3 collision sealed
+off its owner side, and the adjacent west fixture closed the only possible
+route. The desk is now a 6×2 tabletop footprint at rows 5–6, cell `(7,4)` is a
+clear west passage, and cell `(10,4)` / world `(168,72)` holds a newly generated
+red owner chair. Its `Seat` interaction says “Sit at your desk”, faces the
+Oracle down toward the client, and stands the player into the west lane.
 
-Placeholder blobs were considered and **deliberately rejected**: Market Street
-currently shows an approved concept background that looks good, so greybox
-blobs would make the game visibly *worse* while consuming the chunk slots.
-That is a regression, not a placeholder.
+Every `Seat` now also owns a small `StaticBody2D` base on dedicated physics
+layer 6. The player's mask includes that layer, so the first waiting chair and
+the desk chair block walking at their painted bases. Clients retain their old
+world-only mask and still reserve/snap into the navigable seat cells. This
+separates actor pathing from player furniture collision without duplicating the
+room's navigation map.
 
-**What unblocks it.** Generate the chunk-1 source into `art/source/street/`:
+The old full-width text tracker was replaced by a transparent, centred HUD row
+matching the approved gameplay concept: a compact time plaque plus individual
+coin, insight, action, credibility and suspicion icon chips. Values remain
+live, code-native labels; the six original SVG icons are under `art/ui/hud/`.
 
-> `street_shopfronts_01` — north shopfront facade, awnings and the Oracle shop
-> threshold. 30×7 tiles (480×112 px) at room position `0,0`. The painted doorway
-> **must** line up with cell `(12,6)` exactly — it is the only real opening in
-> that wall — and the bakery-window prompt at `(24,6)` must stay readable.
-> Palette family: the approved shop chunks (indigo, crimson, walnut, brass,
-> amber), but colder and wider — the same city outdoors, at night, in the rain.
+**Evidence.** The chair layers pass exact 32×48 RGBA/alpha checks (43-colour
+body, 17-colour foreground). `test_navigation` now proves the route reaches the
+owner seat, the real player body hits a waiting chair, all three seats work,
+and their prompt/facing contracts hold. `world_smoke` proves the chair art,
+route, sit/stand flow and physical collision in the mounted game. All 20 suites
+and world smoke are green. Live captures are archived as
+`runtime_m22_shop_*.png` in the concept-art workspace.
 
-From that source the rest is code and can be picked up directly: normalize
-script, layer split, scene integration, collision check, live capture, manifest
-update, tests. The full seven-chunk plan (cells, footprints, room positions,
-required layers, gameplay anchors, acceptance criteria) is already written in
-`art/source/street/asset_manifest.json`, and
-`art/source/street/anchors.json` is the generated record of the live map.
-
-**If art is not available**, the other open task is pure code: the M7 ending
-thresholds, which have a working feedback loop in `tools/balance_sweep.tscn`
-(see the three measured balance problems under Open follow-ups).
+**Next exact task.** Stay inside `oracle_shop`: run a focused pass over every
+visible chair and desk-side object, then replace the provisional seated Oracle
+presentation with dedicated front/side seated frames. Also ensure the location
+banner never obscures the compact tracker during room entry. Do not resume
+Market Street until the user explicitly moves focus out of the starting room.
 
 ## Where we are
 
@@ -233,18 +237,18 @@ tiles or production art.
 
 ## Commands
 
-Godot 4.7.2 is not on PATH:
-`~/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe`
+Godot 4.7.2 is not on PATH. The working console pair is:
+`~/Desktop/Godot_v4.7.2-stable_win64_console.exe`
 
 ```sh
-GODOT=~/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe
-"$GODOT" --headless --import                       # after adding/changing assets
-"$GODOT" --headless --editor --quit-after 200      # after adding a new class_name (rebuilds the class cache)
-"$GODOT" --headless res://tests/run_all.tscn        # 18 suites, exit 0 = pass
-"$GODOT" --headless res://tools/world_smoke.tscn    # movement / doors / clients / informant
-"$GODOT" --headless res://tools/balance_sweep.tscn -- --seeds 200   # town balance dominance check
-"$GODOT" --headless res://tools/anchor_dump.tscn -- --location lantern_market   # gameplay anchors -> JSON
-"$GODOT" res://tools/shot.tscn                      # windowed shop+market screenshots -> user://
+GODOT=~/Desktop/Godot_v4.7.2-stable_win64_console.exe
+"$GODOT" --headless --path . --import
+"$GODOT" --headless --path . --editor --quit-after 200
+"$GODOT" --headless --path . --scene res://tests/run_all.tscn
+"$GODOT" --headless --path . --scene res://tools/world_smoke.tscn
+"$GODOT" --headless --path . --scene res://tools/balance_sweep.tscn -- --seeds 200
+"$GODOT" --headless --path . --scene res://tools/anchor_dump.tscn -- --location lantern_market
+"$GODOT" --path . --scene res://tools/shot.tscn
 ```
 
 Screenshots / saves: `~/AppData/Roaming/Godot/app_userdata/Oracle Inc/`

@@ -31,7 +31,10 @@ const STREET_DOOR_CELL := Vector2i(10, 13)
 const BACK_ROOM_DOOR_CELL := Vector2i(17, 4)
 const WAITING_SEAT_LEFT := Vector2i(3, 7)
 const WAITING_SEAT_RIGHT := Vector2i(5, 7)
-const DESK_RECT := Rect2i(8, 4, 6, 3)
+const ORACLE_DESK_SEAT := Vector2i(10, 4)
+## The tabletop occupies rows 5-6. Row 4 is the owner-side chair lane shown in
+## the concept; the old three-row block made that lane an unreachable pocket.
+const DESK_RECT := Rect2i(8, 5, 6, 2)
 const LEDGER_INTERACTION_WORLD := Vector2(152, 104)
 const CRYSTAL_INTERACTION_WORLD := Vector2(176, 104)
 const APPOINTMENTS_INTERACTION_WORLD := Vector2(200, 104)
@@ -58,6 +61,9 @@ func entrance_world() -> Vector2:
 ## The client's side of the consultation desk.
 func desk_world() -> Vector2:
 	return Vector2(168, 120)
+
+func oracle_desk_seat_world() -> Vector2:
+	return world_of(ORACLE_DESK_SEAT)
 
 ## Where a departing client walks to leave.
 func exit_world() -> Vector2:
@@ -100,13 +106,16 @@ func _lay_out_collision() -> void:
 		if x not in [STREET_DOOR_CELL.x, STREET_DOOR_CELL.x + 1]:
 			_solid[Vector2i(x, ROWS - 1)] = true
 
-	# Consultation desk, wall cabinets and the waiting-room tea table. Chair
-	# cells remain navigable because an occupant deliberately snaps into them.
+	# Consultation tabletop, wall cabinets and waiting-room tea table. Chair
+	# cells remain on the navigation grid because an occupant snaps into them;
+	# their small physical bases live on the player-only chair collision layer.
 	_fill_rect(DESK_RECT)
 	# Individual north-wall fixtures extend below the structural wall. These
 	# extra footprints keep the player's feet below their painted bases instead
 	# of letting the sprite appear embedded in a cupboard or planter.
-	_fill_rect(Rect2i(1, 4, 7, 2))
+	# Stop at x=6. Cell (7,4) is the visible left passage into the owner's side
+	# of the desk; the previous width closed that passage against the tabletop.
+	_fill_rect(Rect2i(1, 4, 6, 2))
 	_fill_rect(Rect2i(13, 4, 4, 2))
 	_fill_rect(Rect2i(19, 4, 2, 3))
 	# Chunk 06's lower console extends left from the structural east wall. Its
@@ -162,6 +171,14 @@ func _furnish() -> void:
 	# reappear above the new chairs.
 	_add_seat(WAITING_SEAT_LEFT, &"right", Vector2(0, 22), Rect2())
 	_add_seat(WAITING_SEAT_RIGHT, &"left", Vector2(0, 22), Rect2())
+	_add_seat(
+		ORACLE_DESK_SEAT,
+		&"down",
+		Vector2(-18, 0),
+		Rect2(),
+		"Sit at your desk",
+		"OracleDeskSeat",
+	)
 
 	var shop_sign := INTER.instantiate()
 	shop_sign.kind = "toggle_shop"
@@ -188,12 +205,15 @@ func _inter(pos: Vector2, label: String, route: StringName) -> void:
 	add_child(i)
 
 func _add_seat(
-		cell: Vector2i,
-		facing: StringName,
-		exit_offset: Vector2,
-		front_region: Rect2) -> void:
+	cell: Vector2i,
+	facing: StringName,
+	exit_offset: Vector2,
+	front_region: Rect2,
+	prompt: String = Seat.DEFAULT_PROMPT,
+	seat_name: String = "") -> void:
 	var seat := SEAT.instantiate() as Seat
-	seat.name = "Seat_%d_%d" % [cell.x, cell.y]
+	seat.name = seat_name if not seat_name.is_empty() else "Seat_%d_%d" % [cell.x, cell.y]
+	seat.sit_prompt = prompt
 	seat.setup(self, cell, facing, exit_offset, $Background.texture, front_region)
 	add_child(seat)
 

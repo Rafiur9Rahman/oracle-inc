@@ -1,7 +1,7 @@
 {
   "milestone": "M21",
   "location": "lantern_market",
-  "status": "planned — no chunk has been built yet",
+  "status": "in progress — shopfront chunk approved in runtime (1/7)",
   "technical_frame": {
     "engine": "Godot 4.7",
     "view": "top-down three-quarter orthographic",
@@ -67,7 +67,33 @@
       "required_layers": ["rear_wall", "facade_body", "awning_foreground", "local_light"],
       "gameplay_anchors": [[12, 6], [24, 6]],
       "acceptance": "the player cannot enter the facade, can use the shop door at (12,6), stays visible under the awning foreground, and the bakery-window prompt still reads at (24,6)",
-      "status": "planned",
+      "source": "art/source/street/street_shopfronts_extracted_v01.png",
+      "generated_source": "art/source/street/street_shopfronts_concept_v01.png",
+      "prompt": "art/source/street/street_shopfronts_concept_v01_prompt.txt",
+      "generation": "OpenAI built-in image generation, 2026-09-04; deterministic border-connected extraction removed the generated RGB checkerboard",
+      "source_size": "2052x766",
+      "normalization_tool": "tools/art/normalize_street_shopfronts.py",
+      "runtime_assets": {
+        "rear_wall": "art/props/street/street_shopfronts_01_rear_wall.png",
+        "facade_body": "art/props/street/street_shopfronts_01_facade_body.png",
+        "awning_foreground": "art/props/street/street_shopfronts_01_awning_foreground.png",
+        "local_light": "art/props/street/street_shopfronts_01_local_light.png"
+      },
+      "palette_colours": {
+        "rear_wall": 139,
+        "facade_body": 156,
+        "awning_foreground": 121,
+        "local_light": 1929
+      },
+      "layering": "rear wall at z=-9 and facade body at z=-8; awning foreground at z=5 and additive local light at z=6 so the cloth edge and warm window pools can cross actor silhouettes without hiding the player",
+      "collision_role": "visual presentation follows the existing 30x7 solid-cell frontage; cell (12,6) remains the only opening",
+      "review_captures": [
+        "../Oracle inc concept art/runtime_m21_street_chunk01.png",
+        "../Oracle inc concept art/runtime_m21_street_chunk01_bakery.png",
+        "../Oracle inc concept art/runtime_m21_street_chunk01_collision.png"
+      ],
+      "status": "approved_runtime_v1",
+      "next_gate": "create street_west_stall_01 using this facade as the exterior colour, masonry, fabric and lighting reference",
       "note": "First because it is the most visible surface and it sets the colour and material family every later street chunk copies — the same role the cupboard played in the shop."
     },
     {

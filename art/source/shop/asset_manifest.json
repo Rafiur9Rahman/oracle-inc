@@ -1,5 +1,5 @@
 {
-  "milestone": "M19",
+  "milestone": "M22",
   "location": "oracle_shop",
   "technical_frame": {
     "engine": "Godot 4.7",
@@ -113,7 +113,7 @@
         "appointment_book": "200,104",
         "client_chair": "168,120"
       },
-      "collision_role": "desk body uses the existing 6x3-tile solid footprint; rug remains walkable",
+      "collision_role": "desk tabletop uses a 6x2-tile solid footprint at cells 8,5 through 13,6; owner lane cell 10,4 and the west passage at 7,4 remain walkable",
       "required_layers": ["body", "chair_foreground", "local_light"],
       "runtime_assets": {
         "body": "art/props/shop/consultation_desk_01_body.png",
@@ -130,7 +130,39 @@
         "../Oracle inc concept art/runtime_m19_shop_chunk04_collision.png"
       ],
       "status": "approved_runtime_v1",
-      "next_gate": "create shop_waiting_nook_01 and preserve both usable waiting seats"
+      "next_gate": "completed by shop_oracle_desk_chair_01 and its reachable owner-side seat"
+    },
+    {
+      "id": "shop_oracle_desk_chair_01",
+      "role": "Oracle owner chair behind the consultation desk",
+      "source": "art/source/shop/oracle_desk_chair_concept_v01.png",
+      "prompt": "art/source/shop/oracle_desk_chair_concept_v01_prompt.txt",
+      "generation": "OpenAI built-in image generation, 2026-09-04",
+      "source_size": "1218x1292",
+      "normalization_tool": "tools/art/normalize_shop_oracle_desk_chair.py",
+      "target_footprint": "2x3 16px tiles",
+      "runtime_size": "32x48",
+      "room_position": "152,40",
+      "seat_anchor_world": "168,72",
+      "seat_cell": "10,4",
+      "seat_facing": "down",
+      "collision_role": "small player-only chair base on physics layer 6; the seat cell stays navigable so sitting and client pathfinding keep their shared contract",
+      "required_layers": ["body", "foreground_rail"],
+      "runtime_assets": {
+        "body": "art/props/shop/oracle_desk_chair_01_body.png",
+        "foreground_rail": "art/props/shop/oracle_desk_chair_01_foreground.png"
+      },
+      "palette_colours": {
+        "body": 43,
+        "foreground_rail": 17
+      },
+      "review_captures": [
+        "../Oracle inc concept art/runtime_m22_shop_focus.png",
+        "../Oracle inc concept art/runtime_m22_shop_owner_desk_seated.png",
+        "../Oracle inc concept art/runtime_m22_shop_desk_access.png"
+      ],
+      "status": "approved_runtime_v1",
+      "next_gate": "keep all further work inside the beginning room until its interaction and visual polish list is complete"
     },
     {
       "id": "shop_waiting_nook_01",
@@ -153,7 +185,7 @@
       "room_position": "16,80",
       "seat_anchors_world": ["56,120", "88,120"],
       "seat_facings": ["right", "left"],
-      "collision_role": "rug is walkable; the existing two-cell tea-table footprint remains solid; chair cells remain navigable for occupancy",
+      "collision_role": "rug is walkable; the existing two-cell tea-table footprint remains solid; chair cells remain navigable for occupancy while small player-only bases on physics layer 6 prevent walking through the visible chairs",
       "required_layers": ["ground", "body", "chair_foreground", "local_light"],
       "runtime_assets": {
         "ground": "art/props/shop/waiting_nook_01_ground.png",
@@ -169,7 +201,8 @@
       },
       "review_captures": [
         "../Oracle inc concept art/runtime_m19_shop_chunk05.png",
-        "../Oracle inc concept art/runtime_m19_shop_chunk05_seated.png"
+        "../Oracle inc concept art/runtime_m19_shop_chunk05_seated.png",
+        "../Oracle inc concept art/runtime_m22_shop_waiting_chair_collision.png"
       ],
       "status": "approved_runtime_v1",
       "next_gate": "covered by the approved continuous shop_floor_01; the ground layer now owns only the nook rug"

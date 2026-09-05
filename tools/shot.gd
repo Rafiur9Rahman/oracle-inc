@@ -31,6 +31,23 @@ func _ready() -> void:
 			await _frames(12)
 			_grab("shop_seated")
 			seat.interact_with(player)
+			# M22: approach the same chair under real physics. The capture proves
+			# the Oracle stops at its base instead of walking through the artwork.
+			player.teleport(seat.global_position + Vector2(0, 30), &"up")
+			Input.action_press(&"move_up")
+			for i in 45:
+				await get_tree().physics_frame
+			Input.action_release(&"move_up")
+			await _frames(4)
+			_grab("shop_waiting_chair_collision")
+		var owner := room.get_node_or_null(^"OracleDeskSeat") as Seat
+		if owner != null:
+			player.teleport(owner.global_position + owner.exit_offset, &"right")
+			await _frames(6)
+			owner.interact_with(player)
+			await _frames(10)
+			_grab("shop_owner_desk_seated")
+			owner.interact_with(player)
 		# Walk into the left cupboard rather than teleporting. This captures the
 		# actual stopping distance used in the user's M19 collision report.
 		player.teleport(Vector2(56, 120), &"up")
@@ -80,6 +97,23 @@ func _ready() -> void:
 		player.teleport(Vector2(240, 160), &"down")
 	await _frames(20)
 	_grab("market")
+	# M21: review the first street-art chunk against its two gameplay contracts.
+	# The bakery capture proves the painted window and its prompt share an anchor.
+	if player:
+		player.teleport(Vector2(384, 122), &"up")
+		for i in 8:
+			await get_tree().physics_frame
+		await _frames(6)
+		_grab("market_shopfronts_bakery")
+		# Walk into a closed facade cell rather than teleporting into it. The final
+		# frame makes any visual/collision mismatch obvious at review time.
+		player.teleport(Vector2(160, 124), &"up")
+		Input.action_press(&"move_up")
+		for i in 45:
+			await get_tree().physics_frame
+		Input.action_release(&"move_up")
+		await _frames(6)
+		_grab("market_shopfronts_collision")
 
 	EventBus.door_entered.emit(&"central_square", &"from_market", &"right")
 	await _frames(60)

@@ -1,7 +1,7 @@
-extends PanelContainer
-## Persistent office header: date/phase left, resources centre, company stats
-## right (design doc §14 "Screen layout"). Reads GameState.campaign, listens to
-## EventBus for changes.
+extends MarginContainer
+## Persistent concept-matched HUD: one compact time plaque followed by the five
+## icon counters from the approved gameplay mockup. Reads GameState.campaign
+## and refreshes only from state-change signals.
 
 func _ready() -> void:
 	EventBus.phase_advanced.connect(func(_w: int, _p: int) -> void: _refresh())
@@ -14,7 +14,11 @@ func _refresh() -> void:
 	var c := GameState.campaign
 	if c == null:
 		return
-	%Date.text = "Week %d / %d      %s" % [c.week, c.total_weeks, TimeSystem.phase_name(c.phase)]
+	%WeekValue.text = "WEEK %d / %d" % [c.week, c.total_weeks]
+	%PhaseValue.text = TimeSystem.phase_name(c.phase)
 	var co := c.company
-	%Resources.text = "Coin %d       Insight %d       Actions %d" % [co.coin, co.insight, co.action_points]
-	%Stats.text = "Credibility %d       Suspicion %d" % [co.credibility, co.suspicion]
+	%CoinValue.text = str(co.coin)
+	%InsightValue.text = str(co.insight)
+	%ActionValue.text = str(co.action_points)
+	%CredibilityValue.text = str(co.credibility)
+	%SuspicionValue.text = str(co.suspicion)

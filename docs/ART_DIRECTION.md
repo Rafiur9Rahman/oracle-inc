@@ -233,9 +233,63 @@ chunk and closes the shop vertical slice.
   archived as `runtime_m19_shop_final*.png` in the concept-art workspace.
 
 All eight shop chunks have now passed the per-chunk gate. This visual family is
-the production reference for the first Market Street section; the exterior work
-must retain the same 16px grid, 32px character scale, layer separation and live
-collision review rather than reverting to a whole-map downscale.
+the production reference for later exterior work. That work is currently paused
+while the beginning room receives a focused usability and character pass.
+
+## Beginning-room additions (M22)
+
+The owner chair is a ninth, tightly scoped shop asset rather than a repaint of
+the complete room. It restores the red velvet chair present in the original
+shop concept but erased by the later opaque consultation-desk layer.
+
+- Runtime canvas: 32×48 (2×3 tiles), placed at room `(152,40)` with its seat
+  anchor at world `(168,72)`.
+- The 43-colour body retains the approved crimson velvet, plum shadow, walnut
+  and aged-gold family. A separate 17-colour foreground rail covers only the
+  lower seated silhouette.
+- The body is clipped below the desk overlap so no chair pixels paint over the
+  consultation tabletop. At rest it reads behind the desk; when occupied the
+  Oracle remains visible between the chair back and desk edge.
+- Rebuild with `tools/art/normalize_shop_oracle_desk_chair.py`. Generated
+  source, prompt and native preview remain under `art/source/shop/`.
+- The first live captures approved both the empty chair and the occupied desk
+  pose. Dedicated seated character frames remain the next character-art gate;
+  the current lowered idle is mechanically correct but provisional.
+
+The HUD now follows `oracle_inc_gameplay_mockup.png`: one brass-edged time
+plaque, then icon-led values with no full-width backing slab. The dark indigo
+chip backgrounds stay translucent so the saturated room remains visible. Coin
+is gold, insight violet, actions amber, credibility jade and suspicion crimson.
+Labels are carried by tooltips rather than permanently widening the tracker.
+The location banner must be reviewed with this row during transitions and may
+not overlap it in the final beginning-room polish pass.
+
+## Market Street production rebuild (M21 — paused at 1 of 7)
+
+The north frontage is the first approved exterior chunk and establishes the
+street family for every piece that follows.
+
+- `street_shopfronts_01` is an exact 480×112 / 30×7-cell canvas at room `(0,0)`.
+  It replaces only the painted north facade; the existing whole-room concept
+  remains underneath until the later ground and finish chunks replace it.
+- `RearWall` (139 colours, z=-9) carries roof and upper masonry. `FacadeBody`
+  (156 colours, z=-8) carries doors, windows, planters, steps and the bakery
+  display. `AwningForeground` (121 colours, z=5) contains only the cloth edges
+  that may pass over an actor. `LocalLight` is a restrained smooth amber mask,
+  additive at z=6 with 0.38 scene modulation.
+- The painted Oracle entrance is locked to cell `(12,6)` / world `(200,104)`
+  and is the facade's only opening. The bakery display is locked to its examine
+  at cell `(24,6)` / world `(384,104)`. The live capture proves the prompt reads
+  on the painted window, and the collision capture proves closed facade cells
+  stop the Oracle at the visible building edge.
+- Rebuild with `tools/art/normalize_street_shopfronts.py`. Generated source,
+  extracted source, prompt, native composite and layer sheet remain under
+  `art/source/street/`; the three `runtime_m21_street_chunk01*.png` live reviews
+  are archived in the concept-art workspace.
+
+When room focus is lifted, the next family is `street_west_stall_01`. It copies
+this chunk's cold wet masonry, violet/crimson fabric, walnut, brass and
+concentrated amber lighting; it does not copy or rescale the facade itself.
 
 ## Per-chunk acceptance gate
 

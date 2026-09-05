@@ -192,7 +192,9 @@ adding a category = one line in `ContentDB.LIBRARIES`.
 | 17 | Town atmosphere, location cards, and readable exits | done |
 | 18 | Physical world integrity + usable seating | done |
 | 19 | Layered production-art vertical slice (shop first) | done (shop) |
-| 20 | Town actions tied to the prophecy loop | in progress |
+| 20 | Town actions tied to the prophecy loop | done |
+| 21 | Market Street layered production-art rebuild | paused (1/7 approved) |
+| 22 | Beginning-room access, physical chairs and concept-style HUD | done |
 
 ## Exploration layer (M11)
 
@@ -459,6 +461,40 @@ cupboard screenshot. The north-wall fixtures now extend to their painted bases,
 and ledger, appointments, city-map and evidence probes sit on the visible
 objects they describe rather than an unrelated cupboard.
 
+## Beginning-room integrity (M22)
+
+M22 keeps the whole task inside `oracle_shop`. The consultation desk's physical
+footprint is the tabletop only: `Rect2i(8,5,6,2)`. Its owner-side row 4 stays
+walkable, with cell `(7,4)` as the west access and cell `(10,4)` / world
+`(168,72)` as `OracleDeskSeat`. That seat is a normal reusable `Seat`, but it is
+not registered in the room's waiting-seat pool; the client scheduler therefore
+still sees exactly two waiting seats and can never reserve the Oracle's chair.
+
+Chair physics intentionally differs from chair navigation. Seat cells remain
+open in `AStarGrid2D` because a client or seated player must occupy their centre.
+Each `Seat` instead owns a 14×10 `StaticBody2D` base on physics layer 6
+(`chairs`, bit 32). Only the player's movement mask includes this layer; clients
+retain their walls-only mask and snap to seats through the occupancy API. This
+prevents walk-through furniture without making a reserved chair unreachable.
+
+The owner chair is an original 32×48 two-layer asset mounted at `(152,40)`.
+`Body` sits behind the actor and desk, while its narrow foreground rail can
+occlude only the lower seated pose. The shop asset manifest records its source,
+normalizer, palette and live captures.
+
+The shared top tracker remains a `Control` overlay and continues to read only
+from `GameState`, but its presentation now mirrors the approved gameplay
+concept: transparent full-width layout, centred compact row, one time plaque,
+and five independently styled icon/value chips. SVG icon assets contain no game
+state or interaction logic. Tooltips carry the stat names so the row stays
+compact.
+
+`test_navigation` covers owner-seat reachability, real player/chair physics and
+all three seat contracts. `world_smoke` covers the mounted chair layers, live
+route, prompt, sit and stand flow. Market Street M21 remains paused at one
+approved chunk until the starting room's seated-art and overlay-polish tasks
+are complete.
+
 ## Town gameplay integration (M20 — field sites landed)
 
 M20 turns the stable spaces into gameplay: market intelligence, public
@@ -580,3 +616,24 @@ rather than inventing a moment that was never recorded.
 **Not yet done in M20:** site- and rite-specific art. All five town interaction
 points sit on painted background props and are found by prompt rather than a
 visual marker; that lands when the town gets the M19 chunk treatment.
+
+## Market Street production art (M21 — 1 of 7 approved)
+
+M21 applies the proven M19 shop pipeline to the town one gameplay-locked chunk
+at a time. `art/source/street/anchors.json` is regenerated after every chunk;
+it records both doors, all interactions, field sites, NPC homes, solid runs and
+walkable cells from the live room. The seven exact footprints and acceptance
+contracts live in `art/source/street/asset_manifest.json`.
+
+The first approved chunk, `street_shopfronts_01`, replaces the north 30×7-cell
+frontage with four 480×112 nearest-filtered layers: rear masonry, facade body,
+actor-facing awnings and additive local light. It is a visual overlay on the
+existing collision/navigation truth, not a second map definition. The working
+Oracle threshold remains at `(200,104)` and is the only opening; the bakery
+examine remains at `(384,104)`. `world_smoke` now verifies the layer contract,
+texture dimensions, depth order, door alignment, bakery prompt and closed-wall
+collision. Regenerating the anchor dump after integration produces no diff.
+
+The next slice is the west covered stall at `(16,192)`. Its counter art must
+preserve the `market_stalls` field-site at cell `(4,12)` and the clear approach
+on row 11.

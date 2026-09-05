@@ -16,6 +16,7 @@ func run() -> Array[String]:
 	await _every_room_is_fully_reachable()
 	await _visible_geometry_matches_walkability()
 	await _player_body_hits_room_collision()
+	await _player_body_hits_chair_collision()
 	await _player_can_sit_and_stand()
 	await _outdoor_maps_have_atmosphere()
 	_interaction_pick_prefers_the_nearest()
@@ -76,9 +77,13 @@ func _room_nav_routes_around_the_desk() -> void:
 	var room := load("res://scenes/locations/oracle_shop.tscn").instantiate() as Room
 	Engine.get_main_loop().root.add_child(room)
 	await Engine.get_main_loop().process_frame
-	# from the entrance to a spot behind the desk — must not cut through it
-	var path := room.nav_path(room.call(&"entrance_world"), Vector2(152, 40))
-	_check(path.size() > 2, "expected a multi-step route behind the desk, got %d" % path.size())
+	# The owner chair is reached through the visible west-side passage. The old
+	# collision surrounded it with wall cabinet + tabletop cells.
+	var owner_seat: Vector2 = room.call(&"oracle_desk_seat_world")
+	var path := room.nav_path(room.call(&"entrance_world"), owner_seat)
+	_check(path.size() > 2, "expected a route to the Oracle desk chair, got %d" % path.size())
+	_check(not path.is_empty() and path[-1] == owner_seat,
+		"desk route did not reach the Oracle chair (end=%s)" % (path[-1] if not path.is_empty() else "empty"))
 	var desk: Rect2 = room.call(&"desk_rect_world")
 	for pt: Vector2 in path:
 		_check(not desk.has_point(pt), "route passes through the desk at %s" % pt)
@@ -144,7 +149,7 @@ func _visible_geometry_matches_walkability() -> void:
 		{
 			"path": "res://scenes/locations/oracle_shop.tscn",
 			"blocked": [Vector2i(10, 2), Vector2i(10, 5), Vector2i(3, 4), Vector2i(14, 5), Vector2i(4, 7)],
-			"open": [Vector2i(10, 10), Vector2i(10, 13), Vector2i(17, 4)],
+			"open": [Vector2i(7, 4), Vector2i(10, 4), Vector2i(10, 10), Vector2i(10, 13), Vector2i(17, 4)],
 		},
 		{
 			"path": "res://scenes/locations/lantern_market.tscn",
@@ -191,6 +196,24 @@ func _player_body_hits_room_collision() -> void:
 	room.queue_free()
 	await Engine.get_main_loop().process_frame
 
+func _player_body_hits_chair_collision() -> void:
+	# Seats stay open in AStar so clients can reserve and snap into them, but the
+	# player has a dedicated chair mask and must walk around the visible base.
+	var room := load("res://scenes/locations/oracle_shop.tscn").instantiate() as Room
+	var player := load("res://scenes/player/player.tscn").instantiate() as Player
+	Engine.get_main_loop().root.add_child(room)
+	Engine.get_main_loop().root.add_child(player)
+	player.set_physics_process(false)
+	player.teleport(Vector2(56, 150), &"up")
+	await Engine.get_main_loop().physics_frame
+	var hit := player.move_and_collide(Vector2(0, -48))
+	_check(hit != null, "the real player body walked through the first waiting chair")
+	_check(player.global_position.y >= 130.0,
+		"waiting-chair collision stopped inside the chair (y=%.1f)" % player.global_position.y)
+	player.queue_free()
+	room.queue_free()
+	await Engine.get_main_loop().process_frame
+
 func _player_can_sit_and_stand() -> void:
 	ExplorationSystem.force_unlock()
 	var room := load("res://scenes/locations/oracle_shop.tscn").instantiate() as Room
@@ -199,13 +222,16 @@ func _player_can_sit_and_stand() -> void:
 	Engine.get_main_loop().root.add_child(player)
 	await Engine.get_main_loop().physics_frame
 	var seats: Array = room.get_children().filter(func(n: Node) -> bool: return n is Seat)
-	_check(seats.size() == 2, "the shop should expose its two visible waiting chairs")
+	_check(seats.size() == 3, "the shop should expose two waiting chairs and the Oracle desk chair")
 	if seats.is_empty():
 		player.queue_free()
 		room.queue_free()
 		await Engine.get_main_loop().process_frame
 		return
-	var seat := seats[0] as Seat
+	var waiting: Array = seats.filter(func(candidate: Seat) -> bool:
+		return candidate.seat_cell in [Vector2i(3, 7), Vector2i(5, 7)])
+	_check(waiting.size() == 2, "the two waiting-chair interactions moved off their visible seats")
+	var seat := waiting[0] as Seat
 	seat.interact_with(player)
 	_check(player.is_seated(), "interacting with a free chair did not seat the player")
 	_check(seat.is_occupied(), "chair did not claim its player occupant")
@@ -220,6 +246,19 @@ func _player_can_sit_and_stand() -> void:
 	seat.interact_with(player)
 	_check(not player.is_seated(), "interacting again did not stand the player up")
 	_check(not seat.is_occupied(), "standing did not release the chair")
+
+	var owner := room.get_node_or_null(^"OracleDeskSeat") as Seat
+	_check(owner != null, "the Oracle desk chair has no Seat interaction")
+	if owner != null:
+		_check(room.is_walkable(owner.seat_cell), "the Oracle desk chair is cut off by nav collision")
+		_check(owner.get_prompt() == "Sit at your desk", "the owner chair has an unclear prompt")
+		player.teleport(owner.global_position + owner.exit_offset, &"right")
+		owner.interact_with(player)
+		_check(player.is_seated(), "the Oracle could not sit at their own desk")
+		_check(player.global_position == owner.global_position,
+			"the Oracle did not align with the owner chair")
+		_check(player.facing == &"down", "the owner chair does not face the desk")
+		owner.interact_with(player)
 	player.queue_free()
 	room.queue_free()
 	await Engine.get_main_loop().process_frame

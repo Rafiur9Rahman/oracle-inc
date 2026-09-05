@@ -1,31 +1,212 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/top_bar.gd" id="1_tb"]
+[ext_resource type="Texture2D" path="res://art/ui/hud/time.svg" id="2_time"]
+[ext_resource type="Texture2D" path="res://art/ui/hud/coin.svg" id="3_coin"]
+[ext_resource type="Texture2D" path="res://art/ui/hud/insight.svg" id="4_insight"]
+[ext_resource type="Texture2D" path="res://art/ui/hud/action.svg" id="5_action"]
+[ext_resource type="Texture2D" path="res://art/ui/hud/credibility.svg" id="6_credibility"]
+[ext_resource type="Texture2D" path="res://art/ui/hud/suspicion.svg" id="7_suspicion"]
 
-[node name="TopBar" type="PanelContainer"]
-theme_type_variation = &"WoodPanel"
+[sub_resource type="StyleBoxFlat" id="StyleBox_time"]
+bg_color = Color(0.035, 0.025, 0.065, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.72, 0.52, 0.2, 0.8)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_chip"]
+bg_color = Color(0.025, 0.02, 0.05, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.25, 0.46, 0.9)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[node name="TopBar" type="MarginContainer"]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 62.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
 script = ExtResource("1_tb")
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 10
+alignment = 1
 
-[node name="Date" type="Label" parent="Row"]
+[node name="TimeChip" type="PanelContainer" parent="Row"]
+custom_minimum_size = Vector2(248, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_time")
+
+[node name="TimeRow" type="HBoxContainer" parent="Row/TimeChip"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Row/TimeChip/TimeRow"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("2_time")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Copy" type="VBoxContainer" parent="Row/TimeChip/TimeRow"]
+layout_mode = 2
+theme_override_constants/separation = -2
+
+[node name="WeekValue" type="Label" parent="Row/TimeChip/TimeRow/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-text = "Week 1 / 7      Morning intelligence"
+theme_override_colors/font_color = Color(0.95, 0.81, 0.46, 1)
+theme_override_font_sizes/font_size = 18
+text = "WEEK 1 / 7"
 
-[node name="Resources" type="Label" parent="Row"]
+[node name="PhaseValue" type="Label" parent="Row/TimeChip/TimeRow/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-horizontal_alignment = 1
-text = "Coin 40       Insight 0       Actions 3"
+theme_override_colors/font_color = Color(0.76, 0.69, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "Morning intelligence"
 
-[node name="Stats" type="Label" parent="Row"]
+[node name="CoinChip" type="PanelContainer" parent="Row"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+tooltip_text = "Coin"
+theme_override_styles/panel = SubResource("StyleBox_chip")
+
+[node name="Content" type="HBoxContainer" parent="Row/CoinChip"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="Row/CoinChip/Content"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("3_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinValue" type="Label" parent="Row/CoinChip/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-horizontal_alignment = 2
-text = "Credibility 20       Suspicion 0"
+theme_override_colors/font_color = Color(1, 0.84, 0.37, 1)
+theme_override_font_sizes/font_size = 20
+text = "40"
+
+[node name="InsightChip" type="PanelContainer" parent="Row"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+tooltip_text = "Insight"
+theme_override_styles/panel = SubResource("StyleBox_chip")
+
+[node name="Content" type="HBoxContainer" parent="Row/InsightChip"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="Row/InsightChip/Content"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("4_insight")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InsightValue" type="Label" parent="Row/InsightChip/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.67, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "0"
+
+[node name="ActionChip" type="PanelContainer" parent="Row"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+tooltip_text = "Actions"
+theme_override_styles/panel = SubResource("StyleBox_chip")
+
+[node name="Content" type="HBoxContainer" parent="Row/ActionChip"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="Row/ActionChip/Content"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("5_action")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ActionValue" type="Label" parent="Row/ActionChip/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.3, 1)
+theme_override_font_sizes/font_size = 20
+text = "3"
+
+[node name="CredibilityChip" type="PanelContainer" parent="Row"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+tooltip_text = "Credibility"
+theme_override_styles/panel = SubResource("StyleBox_chip")
+
+[node name="Content" type="HBoxContainer" parent="Row/CredibilityChip"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="Row/CredibilityChip/Content"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("6_credibility")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CredibilityValue" type="Label" parent="Row/CredibilityChip/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.88, 0.64, 1)
+theme_override_font_sizes/font_size = 20
+text = "20"
+
+[node name="SuspicionChip" type="PanelContainer" parent="Row"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+tooltip_text = "Suspicion"
+theme_override_styles/panel = SubResource("StyleBox_chip")
+
+[node name="Content" type="HBoxContainer" parent="Row/SuspicionChip"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="Row/SuspicionChip/Content"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("7_suspicion")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SuspicionValue" type="Label" parent="Row/SuspicionChip/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.45, 0.51, 1)
+theme_override_font_sizes/font_size = 20
+text = "0"

@@ -1,8 +1,15 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/lantern_market.gd" id="1_mkt"]
 [ext_resource type="Texture2D" path="res://art/maps/lantern_market_background.png" id="2_bg"]
 [ext_resource type="PackedScene" path="res://scenes/world/town_atmosphere.tscn" id="3_atmo"]
+[ext_resource type="Texture2D" path="res://art/props/street/street_shopfronts_01_rear_wall.png" id="4_shopfront_rear"]
+[ext_resource type="Texture2D" path="res://art/props/street/street_shopfronts_01_facade_body.png" id="5_shopfront_body"]
+[ext_resource type="Texture2D" path="res://art/props/street/street_shopfronts_01_awning_foreground.png" id="6_shopfront_awning"]
+[ext_resource type="Texture2D" path="res://art/props/street/street_shopfronts_01_local_light.png" id="7_shopfront_light"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_shopfront_light"]
+blend_mode = 1
 
 [node name="LanternMarket" type="Node2D"]
 script = ExtResource("1_mkt")
@@ -13,6 +20,34 @@ bounds = Rect2(0, 0, 480, 288)
 texture_filter = 1
 z_index = -10
 texture = ExtResource("2_bg")
+centered = false
+
+[node name="StreetShopfrontsChunk01" type="Node2D" parent="."]
+
+[node name="RearWall" type="Sprite2D" parent="StreetShopfrontsChunk01"]
+texture_filter = 1
+z_index = -9
+texture = ExtResource("4_shopfront_rear")
+centered = false
+
+[node name="FacadeBody" type="Sprite2D" parent="StreetShopfrontsChunk01"]
+texture_filter = 1
+z_index = -8
+texture = ExtResource("5_shopfront_body")
+centered = false
+
+[node name="AwningForeground" type="Sprite2D" parent="StreetShopfrontsChunk01"]
+texture_filter = 1
+z_index = 5
+texture = ExtResource("6_shopfront_awning")
+centered = false
+
+[node name="LocalLight" type="Sprite2D" parent="StreetShopfrontsChunk01"]
+material = SubResource("CanvasItemMaterial_shopfront_light")
+texture_filter = 1
+self_modulate = Color(1, 1, 1, 0.38)
+z_index = 6
+texture = ExtResource("7_shopfront_light")
 centered = false
 
 [node name="TownAtmosphere" parent="." instance=ExtResource("3_atmo")]

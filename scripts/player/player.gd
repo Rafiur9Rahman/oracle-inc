@@ -3,7 +3,7 @@ extends CharacterBody2D
 ## The Oracle. Free movement with four-direction facing. Frozen whenever
 ## ExplorationSystem holds a lock (dialogue, menu, cutscene, transition).
 ##
-## Collision layers: 1 world, 2 player, 4 interactables, 8 doors.
+## Collision layers: 1 world, 2 player, 4 interactables, 8 doors, 32 chairs.
 
 const SPEED := 62.0
 const STANDING_SPRITE_POSITION := Vector2(0, -15)

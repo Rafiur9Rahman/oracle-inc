@@ -1,0 +1,25 @@
+Use case: stylized-concept
+Asset type: production environment source for a Godot 4.7 top-down pixel-art RPG
+
+Rebuild only the complete north-facing Market Street shopfront strip from the
+high-resolution street concept as one isolated 30:7 facade. Preserve the layout:
+a small dark storefront at far left; the Oracle Inc. facade across left/centre
+with violet awnings, display windows, celestial brass ornament and one central
+walnut door; a narrow masonry divider; and the warm bakery on the right with a
+burgundy roof, cream-and-wine awning, bread windows and restrained ivy.
+
+The only walkable opening is the Oracle shop threshold. Its centre must sit at
+41.67% of the strip width, matching runtime cell (12,6), and its base must meet
+the lower edge. A glowing bakery display must remain readable around 81.67% of
+the width, matching cell (24,6). Keep all other bases visually solid and leave a
+clean level lower edge for the later wet-street ground.
+
+Use the approved shop family—deep navy/plum masonry, violet and wine cloth, dark
+walnut, aged brass, warm amber glass and restrained jade—but colder, wider and
+rain-soaked outdoors. Use controlled colour ramps and crisp pixel clusters that
+survive normalization to 480x112.
+
+No characters, street surface, stalls, lamp posts, notice board, HUD, readable
+text, extra implied entrances, frame, watermark or cropped facade ends. Isolate
+one coherent strip on genuine transparent alpha; do not draw a checkerboard or
+flat background.

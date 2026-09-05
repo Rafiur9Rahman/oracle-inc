@@ -1,84 +1,64 @@
 ORACLE INC. — NEXT TASKS
-Updated: Friday 4 September 2026, 18:34
+Updated: Friday 4 September 2026, 20:01
 
 
 =====================================================================
-STOPPED HERE — 4 September 2026, 18:34
-BLOCKED ON ART. Everything that can be done in code is done.
+CURRENT HANDOFF POINT — M22 BEGINNING ROOM ONLY
+MARKET STREET IS PAUSED AT 1 OF 7 APPROVED CHUNKS
 =====================================================================
 
-Where the session ended
------------------------
-All work committed and pushed. Last code commit 08dd7b2 (later commits after
-this point are documentation only). Working tree clean.
-20 headless suites green, world smoke route green.
+What was fixed in the beginning room
+------------------------------------
+- Added the missing red Oracle chair behind the consultation desk at cell
+  (10,4) / world (168,72), with a working “Sit at your desk” interaction.
+- Opened the west route behind the desk and reduced the desk collision to the
+  visible tabletop rows, so the owner chair is genuinely reachable.
+- Gave every chair a small player-only solid base. The player now stops at the
+  first waiting chair instead of walking through it, while clients can still
+  reserve and snap into the same seat cells.
+- Rebuilt the top tracker as a compact concept-style row: time plaque plus coin,
+  insight, action, credibility and suspicion icons. The opaque full-width slab
+  is gone.
+- Saved four live review captures in the concept-art folder. All 20 automated
+  suites and the complete world smoke route pass.
 
-  6a48812  M16-M19  town districts, atmosphere, world integrity, shop art
-  15cdc65  M20a     field operation sites
-  672325a  M20b     full field-site set + opening hours
-  7724912  M20c     dossier snapshots, town rites, unreachable temple fix
-  78d1eaf  M20d     balance sweep + named verdict thresholds
-  11df9fe  M20e     whole-room reachability, 2 map fixes, street chunk plan
-  08dd7b2  M20f     exposure reachability measured and guarded
-
-Why it stopped
---------------
-Tasks 2 and 3 below both need REAL GENERATED ART — source images normalized
-through a tools/art/normalize_*.py script, the way all eight approved shop
-chunks were. There is no image generation available in the session that
-stopped here.
-
-Placeholder blobs were considered and rejected. Market Street currently shows
-an approved concept background that looks good. Replacing it with greybox
-blobs would make the game visibly WORSE while consuming the chunk slots. That
-is a regression, not a placeholder, so it was not done.
-
-What unblocks it
-----------------
-Generate the chunk 1 source and drop it in art/source/street/:
-
-  street_shopfronts_01 — the north shopfront facade, awnings, and the Oracle
-  shop threshold. 30x7 tiles (480x112 px) at room position 0,0. The painted
-  doorway MUST line up with cell (12,6) exactly — it is the only real opening
-  in that wall. The bakery-window prompt at cell (24,6) must stay readable.
-  Palette family: the approved shop chunks (indigo, crimson, walnut, brass,
-  amber), but colder and wider — this is the same city outdoors, at night, in
-  the rain.
-
-From that source the rest is code and can be picked up directly: normalize
-script, body/foreground/light layer split, scene integration, collision check,
-live capture, manifest update, tests.
-
-The full seven-chunk plan, with every chunk's cells, footprint, room position,
-required layers, gameplay anchors and acceptance criterion, is already written
-in art/source/street/asset_manifest.json.
-
-Alternative if art is not available: task 1 below (ending thresholds) is pure
-code and has a working feedback loop in tools/balance_sweep.tscn.
+The working tree contains both the completed M21 first street chunk and this
+M22 room pass. Neither has been committed without an explicit request.
 
 
-Current position
-----------------
-The Oracle shop environment rebuild is complete (M19: eight production-art
-chunks, all approved). M16-M19 are now committed and pushed.
+Next exact task — stay inside this room
+--------------------------------------
+Play the Oracle shop from its normal start for one focused interaction pass.
+Audit every visible chair and desk-side object against three questions: can the
+player reach it, does collision stop at its painted base, and does the prompt
+name the object actually in front of the player? Correct only failures inside
+oracle_shop. Add each repaired anchor to world_smoke and capture it live.
 
-M20's gameplay layer is done. Three field sites are live — the Civic/Temple Quarter permit
-office (bribe_official), the Market Street stalls (gather_information) and the
-Central Square notice board (spread_rumour). Each runs a real operation in
-person for half the evidence a desk-dispatched one leaves, and each keeps
-opening hours so the ledger stays worth using. forge_letter is ledger-only by
-design. Two town rites are live too — Sister Calyx's temple reading and the
-proclamation at the celestial basin — which change how a verdict is read rather
-than the odds. The informant's dossier is now a snapshot taken at purchase.
-See CHANGE_LOG.txt and docs/ARCHITECTURE.md §"Field sites" / §"Town rites".
+Priority order inside the room
+------------------------------
+1. Replace the temporary lowered-idle seated look with a dedicated Oracle
+   front seated frame for the new desk chair and a side seated frame for the
+   waiting chairs.
+2. Check the location banner against the new tracker so the two overlays never
+   obscure one another during entry; keep the compact concept styling.
+3. Review every remaining furniture base at native game scale, especially the
+   consultation chair, tea table, right console and back-room threshold.
+4. Add a room-only screenshot/checklist capture that shows the normal spawn,
+   desk access, sitting, standing and first-chair collision in one repeatable
+   verification run.
 
-Why the order changed
----------------------
-The previous list was five more Market Street art chunks. That work is real but
-it was queued ahead of any gameplay reason for the town to exist — and painting
-a street before knowing what it must contain is how M16's baked backgrounds
-ended up needing the M19 rebuild. Gameplay anchors first, then art onto anchors
-that are already proven in play.
+Out of scope for now
+--------------------
+- Do not build Market Street chunk 2 yet. M21 remains safely paused with the
+  approved street_shopfronts_01 files in the working tree.
+- Do not tune the seven-week economy, add town gameplay, or rebuild another
+  map until the user explicitly moves focus out of the starting room.
+- Preserve all existing simulation, town and saved-game work while this room
+  is polished.
+
+
+Historical backlog below — PAUSED, not the active task
+------------------------------------------------------
 
 
 1. Play the seven-week scenario end to end and tune the site numbers
@@ -100,21 +80,18 @@ Complete when: a full playthrough is recorded, both routes are worth using in
 different situations, and the numbers are written down in the change log.
 
 
-2. Rebuild Market Street, chunk by chunk   <-- NEXT, and it needs real art
+2. Rebuild Market Street, chunk by chunk   <-- IN PROGRESS: 1 OF 7 APPROVED
 -----------------------------------------
 - The plan is done: art/source/street/asset_manifest.json holds the seven-chunk
   order, each chunk's covered cells, footprint, room position, required layers,
   the gameplay anchors it must not break, and its acceptance criterion.
   art/source/street/anchors.json is the generated record of the live map;
   re-generate and diff it after every chunk (tools/anchor_dump.tscn).
-- BLOCKED ON ART. Each chunk needs real generated source images normalized
-  through a tools/art/normalize_street_*.py script, the way all eight shop
-  chunks were. Placeholder blobs are not usable here: the current whole-room
-  concept background looks better than a greybox would, so dropping blobs in
-  would make the game visibly worse, not better. This needs an image-generation
-  pass, not more code.
-- Chunk 1 (street_shopfronts_01) is the one to start with.
-- Then stalls and prop clusters, keeping clear walking lanes for the player and
+- Chunk 1 (street_shopfronts_01) is approved_runtime_v1. Its generated source,
+  prompt, deterministic normalization tool, four runtime layers, contact sheet
+  and live captures are recorded in the manifest and change log.
+- Chunk 2 (street_west_stall_01) is next. Then the notice block, east stall and
+  lamps, keeping clear walking lanes for the player and
   ambient NPCs, with front-edge layers only where characters genuinely pass
   behind something.
 - Then one continuous road/pavement layer preserving every entrance and

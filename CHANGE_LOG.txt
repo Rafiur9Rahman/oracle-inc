@@ -789,6 +789,7 @@ Verification
   and one runnable prophecy row.
 - git diff --check reported no whitespace errors.
 
+
 Known limitations
 -----------------
 - Only one site exists. Until the square and market sites land, the ledger is
@@ -1296,3 +1297,139 @@ Verification
   mistake it exists to catch rather than passing vacuously.
 - The world smoke route passed.
 - git diff --check reported no whitespace errors.
+
+
+Market Street north-frontage production chunk (M21a)
+=====================================================
+Date: 4 September 2026
+
+The art blocker is resolved
+---------------------------
+Generated and retained a real high-resolution Market Street frontage source
+rather than replacing the existing concept with greybox shapes. The selected
+2052x766 source establishes the approved shop's indigo, violet, walnut, brass
+and amber family outdoors, with colder wet masonry and warm light concentrated
+in the Oracle frontage and bakery windows.
+
+Added `tools/art/normalize_street_shopfronts.py`, a deterministic normalizer
+that removes the generated RGB checkerboard by border-connected extraction,
+fits the art to the exact 480x112 / 30x7-cell contract, restores hard alpha and
+exports four full-canvas layers:
+
+- 139-colour `RearWall` for upper roofs and masonry;
+- 156-colour `FacadeBody` for doors, windows, planters, steps and shop bodies;
+- 121-colour `AwningForeground` for the cloth bands that can cross actors;
+- a smooth additive `LocalLight` mask for restrained amber window spill.
+
+The saved source, extracted source, generation prompt, native room composite
+and four-layer contact sheet live in `art/source/street/`. Runtime layers live
+in `art/props/street/`, and the source details, palettes, assets and review
+captures are recorded in the street asset manifest.
+
+Live scene integration
+----------------------
+Mounted `StreetShopfrontsChunk01` at `(0,0)` in `lantern_market.tscn` over the
+old whole-room concept: rear/body at z=-9/-8, awnings at z=5 and an additive
+0.38-modulated light at z=6. Nearest filtering remains explicit on every layer.
+The old background stays underneath until the later stall, ground and finish
+chunks can replace it without leaving holes.
+
+The generated composition was selected around the map's existing anchors, not
+the other way around. The Oracle threshold lands at cell `(12,6)` / world
+`(200,104)` and remains the facade's only opening. The bakery display lands at
+cell `(24,6)` / world `(384,104)` and still exposes “Look through the bakery
+window”. Closed facade cells stop the player at the painted building edge.
+
+Extended `world_smoke` with a reusable room-art chunk check and new Market
+Street assertions for exact layer size, nearest filtering, actor depth, door
+position, bakery prompt and facade collision. Extended `tools/shot.tscn` with
+dedicated bakery and collision review frames. The overall, prompt and collision
+captures are archived as `runtime_m21_street_chunk01*.png` in the concept-art
+workspace.
+
+Verification
+------------
+- The four runtime PNGs pass exact 480x112 RGBA/alpha asset checks.
+- The live world smoke route passed.
+- All 20 automated suites passed.
+- The street manifest and anchor dump parse as JSON.
+- Regenerating the 13-anchor Market Street dump produced no diff: doors,
+  spawns, interactions, field site, informant, ambient homes, solid runs and
+  all 184 walkable cells are unchanged.
+- `git diff --check` reported no whitespace errors.
+
+Next is `street_west_stall_01`, a 128x80 four-layer rebuild at `(16,192)` that
+must retain the market-stalls field site at cell `(4,12)` and its row-11
+approach.
+
+
+Beginning-room desk access, physical chairs and concept HUD (M22)
+=================================================================
+Date: 4 September 2026
+
+Scope reset
+-----------
+Paused Market Street after its already approved first chunk. This pass changes
+only the opening Oracle shop and shared tracker presentation. No existing town,
+simulation or M21 files were removed.
+
+Desk access and the missing chair
+---------------------------------
+The owner side of the consultation desk was unreachable for two independent
+reasons. The desk used a 6x3-cell collision block even though only rows 5-6 are
+the tabletop, and the north-west fixture extended to x=7, closing the only side
+passage into row 4. The visible chair in the original shop concept had also
+been erased when the opaque consultation-desk overlay replaced that area.
+
+- Reduced `DESK_RECT` to `Rect2i(8,5,6,2)` so collision follows the visible
+  tabletop rather than the owner lane.
+- Shortened the west fixture collision to x=1..6, leaving cell `(7,4)` as the
+  visible passage behind the desk.
+- Added `ORACLE_DESK_SEAT` at cell `(10,4)` / world `(168,72)`, facing down,
+  with a west-side stand offset and the prompt “Sit at your desk”. It is not in
+  the clients' waiting-seat pool.
+- Generated an original red velvet owner chair from the approved room and desk
+  references. `normalize_shop_oracle_desk_chair.py` deterministically produces
+  exact 32x48 body and foreground layers, mounted at room `(152,40)` with
+  nearest filtering. The source, prompt and native preview are retained.
+
+Chair collision
+---------------
+`Seat` was previously only an interaction `Area2D`, so the player walked
+straight through both waiting chairs. Each seat now contains a small solid base
+on dedicated physics layer 6 (bit 32), and the player collision mask includes
+that layer. Client actors keep their existing world-only mask, so waiting-seat
+navigation and occupancy are unchanged while the player must walk around the
+painted chair base.
+
+Concept-style tracker
+---------------------
+Replaced the opaque full-width text strip with a transparent centred row based
+on `oracle_inc_gameplay_mockup.png`. It now uses one time plaque and five
+individual icon/value chips for coin, insight, actions, credibility and
+suspicion. Six original SVG icons under `art/ui/hud/` use the room's brass,
+violet, cyan, green and crimson colour language. The values remain code-native
+labels refreshed from `GameState`; only their presentation changed.
+
+Verification
+------------
+- Both chair PNGs pass 32x48 RGBA/alpha checks: 43-colour body and 17-colour
+  foreground.
+- `test_navigation` proves the entrance route reaches the owner chair without
+  crossing the desk, the real player body hits the first waiting chair, and all
+  three seats preserve prompt, facing, occupancy, movement-lock and stand-up
+  behaviour.
+- `world_smoke` verifies the mounted owner-chair layers, exact dimensions,
+  desk route, player-only chair collision, and live sit/stand interaction.
+- All 20 automated suites passed; the expected corrupt-save recovery warnings
+  remain unchanged. The complete world smoke route passed.
+- The updated shop asset manifest parses as JSON and `git diff --check` reports
+  no whitespace errors.
+- Live review captures are archived in the concept-art workspace as
+  `runtime_m22_shop_focus.png`, `runtime_m22_shop_waiting_chair_collision.png`,
+  `runtime_m22_shop_owner_desk_seated.png` and
+  `runtime_m22_shop_desk_access.png`.
+
+Next remains room-only: dedicated Oracle seated frames, an overlay-overlap
+check for the location banner and tracker, and a prompt/collision audit of every
+visible shop object. M21 street chunk 2 stays paused.

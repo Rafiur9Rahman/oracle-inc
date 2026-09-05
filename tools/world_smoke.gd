@@ -56,35 +56,35 @@ func _ready() -> void:
 
 func _test_shop_art_chunk() -> void:
 	var room: Node = _root.get_node("Stage/World").get_child(0)
-	_check_shop_art_chunk(
+	_check_room_art_chunk(
 		room,
 		&"ShopFloorChunk01",
 		Vector2(16, 64),
 		Vector2i(320, 144),
 		[&"Floorboards", &"Runner"],
 	)
-	_check_shop_art_chunk(
+	_check_room_art_chunk(
 		room,
 		&"CupboardChunk01",
 		Vector2(16, 0),
 		Vector2i(80, 96),
 		[&"Body", &"Foreground", &"LocalLight"],
 	)
-	_check_shop_art_chunk(
+	_check_room_art_chunk(
 		room,
 		&"WindowBaysChunk01",
 		Vector2(80, -32),
 		Vector2i(160, 96),
 		[&"RearWall", &"WindowBody", &"CurtainForeground", &"RainLight"],
 	)
-	_check_shop_art_chunk(
+	_check_room_art_chunk(
 		room,
 		&"NoticeDoorStorageChunk01",
 		Vector2(208, 0),
 		Vector2i(128, 96),
 		[&"DoorwayShadow", &"Body", &"Foreground", &"LocalLight"],
 	)
-	_check_shop_art_chunk(
+	_check_room_art_chunk(
 		room,
 		&"ConsultationDeskChunk01",
 		Vector2(112, 48),
@@ -92,7 +92,15 @@ func _test_shop_art_chunk() -> void:
 		[&"Body", &"Foreground", &"LocalLight"],
 		[&"Foreground", &"LocalLight"],
 	)
-	_check_shop_art_chunk(
+	_check_room_art_chunk(
+		room,
+		&"OracleDeskChairChunk01",
+		Vector2(152, 40),
+		Vector2i(32, 48),
+		[&"Body", &"Foreground"],
+		[&"Foreground"],
+	)
+	_check_room_art_chunk(
 		room,
 		&"WaitingNookChunk01",
 		Vector2(16, 80),
@@ -100,7 +108,7 @@ func _test_shop_art_chunk() -> void:
 		[&"Ground", &"Body", &"Foreground", &"LocalLight"],
 		[&"Foreground", &"LocalLight"],
 	)
-	_check_shop_art_chunk(
+	_check_room_art_chunk(
 		room,
 		&"RightStorageChunk01",
 		Vector2(288, 64),
@@ -108,7 +116,7 @@ func _test_shop_art_chunk() -> void:
 		[&"Ground", &"Body", &"Foreground", &"LocalLight"],
 		[&"Foreground", &"LocalLight"],
 	)
-	_check_shop_art_chunk(
+	_check_room_art_chunk(
 		room,
 		&"ShopFinishChunk01",
 		Vector2.ZERO,
@@ -122,8 +130,10 @@ func _test_shop_art_chunk() -> void:
 		_fail("shop evidence probe moved away from its painted drawer")
 	if room.call(&"coin_box_interaction_world") != Vector2(296, 168):
 		_fail("shop coin-box probe moved away from its reachable front edge")
+	if room.call(&"oracle_desk_seat_world") != Vector2(168, 72):
+		_fail("Oracle desk chair moved away from the painted owner position")
 
-func _check_shop_art_chunk(
+func _check_room_art_chunk(
 		room: Node,
 	chunk_name: StringName,
 	expected_position: Vector2,
@@ -132,25 +142,25 @@ func _check_shop_art_chunk(
 	actor_foreground_layers: Array = []) -> void:
 	var chunk := room.get_node_or_null(NodePath(chunk_name)) as Node2D
 	if chunk == null:
-		_fail("shop art chunk %s was not mounted" % chunk_name)
+		_fail("room art chunk %s was not mounted" % chunk_name)
 		return
 	if chunk.position != expected_position:
-		_fail("shop art chunk %s is off its authored grid position" % chunk_name)
+		_fail("room art chunk %s is off its authored grid position" % chunk_name)
 
 	for layer_name: StringName in layer_names:
 		var layer := chunk.get_node_or_null(NodePath(layer_name)) as Sprite2D
 		if layer == null or layer.texture == null:
-			_fail("shop art chunk %s is missing its %s layer" % [chunk_name, layer_name])
+			_fail("room art chunk %s is missing its %s layer" % [chunk_name, layer_name])
 			continue
 		if Vector2i(layer.texture.get_width(), layer.texture.get_height()) != expected_size:
-			_fail("shop art chunk %s has a mis-sized %s layer" % [chunk_name, layer_name])
+			_fail("room art chunk %s has a mis-sized %s layer" % [chunk_name, layer_name])
 		if layer.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST:
-			_fail("shop art chunk %s has a filtered %s layer" % [chunk_name, layer_name])
+			_fail("room art chunk %s has a filtered %s layer" % [chunk_name, layer_name])
 		if layer_name in actor_foreground_layers:
 			if layer.z_index <= 0:
-				_fail("shop art chunk %s has a %s layer below actors" % [chunk_name, layer_name])
+				_fail("room art chunk %s has a %s layer below actors" % [chunk_name, layer_name])
 		elif layer.z_index >= 0:
-			_fail("shop art chunk %s has a %s layer that can cover actors" % [chunk_name, layer_name])
+			_fail("room art chunk %s has a %s layer that can cover actors" % [chunk_name, layer_name])
 
 func _test_collision() -> void:
 	_player.teleport(Vector2(320, 112), &"right")
@@ -182,14 +192,15 @@ func _test_right_storage_interactions() -> void:
 func _test_player_seat() -> void:
 	var room: Node = _root.get_node("Stage/World").get_child(0)
 	var seats: Array = room.get_children().filter(func(n: Node) -> bool: return n is Seat)
-	if seats.size() != 2:
-		_fail("shop did not expose two usable waiting chairs")
+	if seats.size() != 3:
+		_fail("shop did not expose two waiting chairs and the Oracle desk chair")
 		return
-	var seat_cells: Array = seats.map(func(seat: Seat) -> Vector2i: return seat.seat_cell)
-	if not seat_cells.has(Vector2i(3, 7)) or not seat_cells.has(Vector2i(5, 7)):
+	var waiting: Array = seats.filter(func(seat: Seat) -> bool:
+		return seat.seat_cell in [Vector2i(3, 7), Vector2i(5, 7)])
+	if waiting.size() != 2:
 		_fail("waiting-chair interactions are not centered on the painted seats")
 		return
-	var seat := seats[0] as Seat
+	var seat := waiting[0] as Seat
 	_player.teleport(seat.global_position + seat.exit_offset, &"up")
 	await _frames(6)
 	var target: Node = _player.current_target()
@@ -209,6 +220,37 @@ func _test_player_seat() -> void:
 	seat.interact_with(_player)
 	if _player.is_seated() or seat.is_occupied():
 		_fail("second chair interaction did not stand and release the player")
+
+	# Use normal movement against the first visible waiting chair. Its AStar cell
+	# deliberately remains open for occupants, so only the player-only seat body
+	# can stop this approach from the south.
+	_player.teleport(Vector2(56, 150), &"up")
+	Input.action_press(&"move_up")
+	await _physics_frames(45)
+	Input.action_release(&"move_up")
+	if _player.global_position.y < 130.0:
+		_fail("player walked through the first waiting chair (y=%.1f)"
+			% _player.global_position.y)
+
+	# The beginning room now has an owner-side chair and a real route behind the
+	# desk, matching the concept instead of treating that space as a wall.
+	var owner := room.get_node_or_null(^"OracleDeskSeat") as Seat
+	if owner == null:
+		_fail("Oracle desk chair interaction did not mount")
+		return
+	var route: PackedVector2Array = room.nav_path(room.call(&"entrance_world"), owner.global_position)
+	if route.is_empty() or route[-1] != owner.global_position:
+		_fail("the Oracle desk chair is not reachable from the entrance")
+	_player.teleport(owner.global_position + owner.exit_offset, &"right")
+	await _frames(6)
+	if _player.current_target() != owner or owner.get_prompt() != "Sit at your desk":
+		_fail("facing the Oracle desk chair did not expose its prompt")
+		return
+	owner.interact_with(_player)
+	if not _player.is_seated() or _player.global_position != owner.global_position:
+		_fail("Oracle could not sit in the owner-side desk chair")
+		return
+	owner.interact_with(_player)
 
 func _test_lock() -> void:
 	_player.teleport(Vector2(160, 120), &"down")
@@ -333,6 +375,33 @@ func _test_market_round_trip() -> void:
 
 	# examine the notice board
 	var market: Node = _root.get_node("Stage/World").get_child(0)
+	_check_room_art_chunk(
+		market,
+		&"StreetShopfrontsChunk01",
+		Vector2.ZERO,
+		Vector2i(480, 112),
+		[&"RearWall", &"FacadeBody", &"AwningForeground", &"LocalLight"],
+		[&"AwningForeground", &"LocalLight"],
+	)
+	if market.call(&"shop_door_world") != Vector2(200, 104):
+		_fail("market shop door moved away from the painted Oracle threshold")
+
+	# The generated frontage must behave like the painted building: every cell
+	# is solid except the Oracle threshold.
+	_player.teleport(Vector2(160, 124), &"up")
+	Input.action_press(&"move_up")
+	await _physics_frames(45)
+	Input.action_release(&"move_up")
+	if _player.global_position.y < 116.0:
+		_fail("player entered the painted Market Street facade (y=%.1f)" % _player.global_position.y)
+
+	# The right-hand bread display is both legible art and a reachable prompt.
+	_player.teleport(Vector2(384, 122), &"up")
+	await _physics_frames(8)
+	var bakery: Node = _player.current_target()
+	if bakery == null or bakery.get_prompt() != "Look through the bakery window":
+		_fail("player could not examine the painted bakery window")
+
 	var board_pos: Vector2 = market.call(&"notice_board_world")
 	_player.teleport(board_pos + Vector2(0, -18), &"down")
 	await _frames(6)

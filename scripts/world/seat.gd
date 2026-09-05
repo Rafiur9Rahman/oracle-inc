@@ -14,6 +14,7 @@ var sit_facing: StringName = &"down"
 var exit_facing: StringName = &"down"
 var sit_offset := Vector2.ZERO
 var exit_offset := Vector2(0, 18)
+var sit_prompt := DEFAULT_PROMPT
 var front_texture: Texture2D
 var front_region := Rect2()
 
@@ -48,7 +49,7 @@ func get_prompt() -> String:
 		return STAND_PROMPT
 	if _room != null and _room.is_seat_taken(seat_cell):
 		return OCCUPIED_PROMPT
-	return DEFAULT_PROMPT
+	return sit_prompt
 
 ## Kept for the common interactable contract and test/tool callers.
 func interact() -> void:
